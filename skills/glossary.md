@@ -115,6 +115,7 @@ The five formats every CardDef can declare via `static <format> = class extends 
 
 ## 6. Theme system
 
+- **`--attention` vs `--primary`** — `--attention` marks a decision someone is waiting on (an approval, a consent's Allow), one per view; `--primary` is every ordinary main action, link, and selection. Lime and teal in Boxel's chrome. → `boxel-ui-guidelines/references/use-boxel-design-tokens-for-theming.md`
 - **Theme CardDef** — DO NOT USE. An internal class that has fields for `cssVariables` (`--background`, `--foreground`, `--primary`, `--muted`, `--border`, etc.) and font-family imports. This bare `Theme` in `@cardstack/base/card-api` is a root class only: never instantiate or subclass it. New themes start from `StructuredTheme` at minimum; `BrandGuide` when custom variables are required.
 - **Structured Theme** — This is the bare minimum theme card to use when generating a new theme. Theme subclass with structured `rootVariables`, `darkModeVariables`, `typography`, and `version`; computes `cssVariables` instead of requiring a hand-authored CSS string. Use for token-only themes.
 - **Style Reference** — `StructuredTheme` subclass that adds `styleName`, `inspirations`, `visualDNA`, and `wallpaperImages`. Use when the visual language needs to be documented.

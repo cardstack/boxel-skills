@@ -56,6 +56,15 @@ The full inventory — surfaces and their paired foregrounds, status fills, neut
     - `background-color: var(--primary); color: var(--primary-foreground);`
     - `background-color: var(--secondary); color: var(--secondary-foreground);`
 
+**Primary vs attention: one job each.** `--primary` is the main action of an ordinary screen (sign in, save, create, publish) and the theme's working accent: links (`--primary-ink`), selected controls, focus rings. `--attention` has one job: marking a decision someone is waiting on. An agent paused for approval, an application asking for access, an invitation awaiting a reply. The control that answers it (Approve, Allow, Continue) takes `--attention`/`--attention-foreground`; a frame around the pending decision may take its ring (`box-shadow: inset 0 0 0 1px var(--attention)`). Everything else on that screen stays `--primary`, including its links, checkboxes, and focus rings.
+
+- Not for warnings (`--warning`), errors or irreversible actions (`--destructive`), "new" badges, promotions, or decoration. A color that means "needs you" stops meaning it once it decorates.
+- One waiting decision per view gets the attention treatment. Several pending decisions stack behind the first, as the AI assistant's gate stack does, rather than each lighting up.
+- The decline beside it (Cancel, Deny, Not now) is a quiet secondary, never `--destructive`: declining is safe.
+- A risky permission inside the decision (write access, payment) is a `--warning` mark, not `--attention`. Otherwise the risk reads as the recommended choice.
+
+In Boxel's own chrome, primary is teal (`--boxel-highlight`) and attention is lime (`--boxel-lime`): the AI assistant's approval gates and the OAuth consent's Allow. A theme may choose other colors; the division of jobs stays.
+
 **Hue as ink.** When a word or mark must read *as* a hue on a neutral surface — a status label, a link, a colored icon — use the hue's ink token (`color: var(--success-ink)`, `color: var(--primary-ink)`) rather than the fill. Every fill has one (`--primary-ink`, `--secondary-ink`, `--accent-ink`, `--destructive-ink`, `--success-ink`, `--warning-ink`, `--info-ink`, `--attention-ink`). The default is the hue mixed 60% toward `--foreground`, so it darkens on light surfaces and lightens on dark ones, and a theme that sets only `--success` still gets a readable `--success-ink`. Ink tokens belong on `--background`, `--card`, and `--muted`; on a hue's own fill use its `--*-foreground`.
 
 ### Guaranteed Contrast Pairings

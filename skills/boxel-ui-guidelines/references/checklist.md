@@ -7,6 +7,7 @@ Before finalizing any card template, verify:
 - [ ] No raw `<select>` — use `<BoxelSelect>` or `<BoxelMultiSelect>`
 - [ ] Every color is a theme token, never a literal (`#hex`, `rgb()`, named colors — inside `linear-gradient()` and SVG `fill`/`stroke` too); semi-transparent variants come from `color-mix()` on a token, not `rgba()`
 - [ ] Every text, icon, border, and rule color sits on a surface the theme guarantees it against: a `--*-foreground` on its own `--*` fill, `--foreground` on `--background`/`--card`/`--muted`/the neutral surfaces, `--muted-foreground` or a `--*-ink` on `--background`/`--card`/`--muted`, or no color at all so `currentColor` inherits. An action/surface token (`--primary`, `--accent`, `--muted`, …) is never a foreground — it paints, its `--*-foreground` writes
+- [ ] `--attention` appears only on a decision someone is waiting on (its approve control and that decision's frame), at most one per view; ordinary primary actions, links, and selection use `--primary`, and risky permissions use `--warning`
 - [ ] Scoped styles use `<style scoped>` in templates
 - [ ] No `@import url(...)` inside `<style scoped>` — font imports belong to the Theme card: `StructuredTheme` derives Google Fonts links in `cssImports` from its font stacks; other stylesheets go in `customCssImports`
 - [ ] No fixed widths that ignore available space — use relative units or `max-width`
