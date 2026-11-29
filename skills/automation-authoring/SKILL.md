@@ -1,6 +1,6 @@
 ---
 name: automation-authoring
-description: 'Use when the user wants work done later, once or again and again: "every Monday", "each morning", "an hour from now", "tonight at 9", "keep this in sync", "check this every day", "when the deadline passes", "schedule", "automate". Takes the assistant from the request to an Automation card and its Realm Runner script: the card''s triggers (cron, a one-time run, a webhook), the limits each run keeps to, params, the outside calls a run may make, the automation surface and `realm.current.automation`, calling a keyed API through a `callApi` operation the person approves for automations, keeping a run''s state in the workspace, rules before AI with `realm.resolve` only for the cases rules can''t settle, batched AI with `realm.resolve.batch` (opted in with `batchedAI`) for requests nobody is waiting on, paging and retrying, logging with `console`, run milestones and the notable tasks inside each with `realm.progress`, outside calls that are safe to Preview (a `dryRun` check before each call that changes something, idempotency keys, data in the request rather than a link), and the Preview-first and confirm-in-chat rules before anything runs or spends.'
+description: 'Use when the user wants work done later, once or again and again: "every Monday", "each morning", "an hour from now", "tonight at 9", "keep this in sync", "check this every day", "when the deadline passes", "schedule", "automate". Takes the assistant from the request to an Automation card and its Realm Runner script: the card''s triggers (cron, a one-time run, a webhook), the limits each run keeps to, params, the outside calls a run may make, the automation surface and `realm.current.automation`, calling a keyed API through a `callApi` operation the person approves for automations, keeping a run''s state in the workspace, rules before AI with `realm.resolve` only for the cases rules can''t settle, batched AI (opted in with `batchedAI`, the same `realm.resolve` script, its requests sent together and the run picking up where it stopped) for requests that can wait, paging and retrying, logging with `console`, run milestones and the notable tasks inside each with `realm.progress`, outside calls that are safe to Preview (a `dryRun` check before each call that changes something, idempotency keys, data in the request rather than a link), and the Preview-first and confirm-in-chat rules before anything runs or spends.'
 boxel:
   kind: skill
   tools:
@@ -227,7 +227,7 @@ Tell the user the run's time in words and in the zone, with the weekday worked o
 
 ### `batchedAI`
 
-Leave `batchedAI` `false` unless the script sends AI requests nobody is waiting on, and the person agrees to have their answers in a later run (_Batched AI_, below). `true` lets the script call `realm.resolve.batch`; `batchDeadlineMinutes` (1 to 1440, 60 when absent) is how long a batch whose script sets no `by` may take. Turning `batchedAI` on after the automation is switched on pauses the automation until a direct writer of the workspace switches it on again and confirms, as raising a limit does.
+Leave `batchedAI` `false` unless the script's AI requests can wait, and the person agrees to have the run take longer, up to the deadline, to save on them (_Batched AI_, below). `true` has a run send its `realm.resolve` requests as batches; the script is the same either way. `batchDeadlineMinutes` (1 to 1440, 60 when absent) is how long a batch may take before Boxel sends its requests at the normal price. Turning `batchedAI` on after the automation is switched on pauses the automation until a direct writer of the workspace switches it on again and confirms, as raising a limit does.
 
 ## The script
 
@@ -241,7 +241,6 @@ The script runs on the **automation surface**: the Realm Runner methods a `run-r
 | `realm.cards.update`                                                                             | yes                                                                             |
 | `realm.operations.invoke`, `realm.operations.invokeBatchOperation`                               | yes; a `callApi` only for an operation the card's `operations` names            |
 | `realm.resolve`                                                                                  | yes, within `resolveCalls` and `aiCredits`                                      |
-| `realm.resolve.batch`                                                                            | when the card turns on `batchedAI`; a Preview sends it at once (_Batched AI_)   |
 | `realm.transform`                                                                                | yes, with no limit on how many calls a run makes (_Reshaping data_, below)      |
 | `realm.progress.plan`, `realm.progress.milestone`, `realm.progress.task`                         | only in a run                                                                   |
 | `console.log`, `console.info`, `console.warn`, `console.error`                                   | only in a run                                                                   |
@@ -266,7 +265,7 @@ How a run differs from a `run-realm-code` call:
 | Field            | Holds                                                                                                                        |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `url`            | the Automation card's URL                                                                                                    |
-| `trigger`        | `{ label, kind }`; `kind` is `cron`, `once`, `webhook`, `manual` for a Preview or a Run now, or `batch` for the run that picks up a batch's answers; the label of the last two is the kind |
+| `trigger`        | `{ label, kind }`; `kind` is `cron`, `once`, `webhook`, or `manual` for a Preview or a Run now, whose label is `manual`       |
 | `scheduledAt`    | when the trigger came due, or when a person started the run (ISO 8601)                                                       |
 | `lastSuccessAt`  | when the automation's last complete run started, or absent before the first; a Preview never counts                          |
 | `params`         | the card's params, name to value                                                                                             |
@@ -472,68 +471,61 @@ if (unclear.length) {
 
 ## Batched AI
 
-`realm.resolve.batch` sends `realm.resolve` requests together as one batch, at about half the price, to be answered any time before a deadline the script sets, at most 24 hours away. The run doesn't wait: it submits the batch, finishes and saves as usual. A later run of the automation, its **follow-up**, starts at the deadline and picks up the answers, so the answers reach the workspace no sooner than the deadline, however quickly the batch itself is answered.
+With `batchedAI` on, a run sends its `realm.resolve` requests together as a batch, at about half the price, to be answered any time before the card's `batchDeadlineMinutes`. The script doesn't change: it calls `realm.resolve` and uses the answer, the same with batching on or off. Write it for `realm.resolve`, test it with a Preview, and turn batching on when the requests can wait.
 
-**Opt in only for requests nobody is waiting on**: a nightly categorization, a weekly summary, a backlog worked through over days. Keep `realm.resolve` for anything the run itself needs before it can go on, and for anything a person expects to see soon after the run. A batch that isn't answered by its deadline is still paid for, and Boxel sends its requests again at the normal price, so batching saves money only when batches usually beat their deadline. Set deadlines of **an hour or more**, and shorter than the time between the automation's scheduled runs, so each batch's follow-up comes before the next run reads the same items. A batch still waiting for its answers doesn't hold back the next scheduled run, which would send the same items in a second batch.
+**How a run waits.** The run goes until its script waits on nothing but `realm.resolve` answers. Boxel sends every request it waits on as one batch, stops the script, and the run waits, holding no workspace changes yet. Once the batch is answered, or its deadline passes, Boxel runs the script again from the start and hands it, call by call, what each call got the first time, without sending anything again: the files it read, the cards it found, the operations it ran, and now the AI answers. So the script picks up where it stopped, and its log shows each line once. It's one run on the Automation card, with the wait shown in the milestone the script was in. The run saves its changes once, when the script finishes.
+
+**Opt in only for requests that can wait**: a nightly categorization, a weekly summary, a backlog worked through over days. Leave it off for an automation a person expects to see results from soon after its scheduled time. A batch that isn't answered by its deadline is still paid for, and Boxel sends its requests again at the normal price, so batching saves money only when batches usually beat their deadline. Set the deadline to **an hour or more**, and shorter than the time between the automation's scheduled runs, since the next scheduled run can start while one waits.
 
 ```js
-const { trigger, batch } = realm.current.automation;
-if (trigger.kind === "batch") {
-  // The follow-up starts in the batch's milestone, "Categorize tickets", with
-  // one result per request, in the order the requests were sent. Never submit
-  // again here, or each follow-up submits a new batch.
-  const pending = JSON.parse(await realm.fs.readText("state/pending.json"));
-  let saved = 0;
-  let failed = 0;
-  for (const [i, result] of batch.results.entries()) {
-    if ("error" in result) {
-      failed += 1; // its tickets stay untagged
-      continue;
-    }
-    // The script's own function: writes each ticket's category to its card
-    // and answers how many it wrote.
-    saved += await saveCategories(pending.chunks[i], result.output);
-  }
-  realm.progress.task(`Saved categories for ${saved} tickets`);
-  realm.progress.milestone("Save the cursor");
-  if (failed === 0) {
-    await realm.fs.writeText("state/cursor.json", JSON.stringify({ since: pending.readUpTo }));
-  } else {
-    // The cursor stays, so the next run reads the untagged tickets again.
-    realm.progress.task(`Left the cursor for ${failed} requests that got no answer`);
-  }
-  return;
-}
 realm.progress.plan(["Find untagged tickets", "Categorize tickets", "Save the cursor"]);
 realm.progress.milestone("Find untagged tickets");
+const { since } = JSON.parse(await realm.fs.readText("state/cursor.json"));
 // … rules settle what rules can, leaving `unclear`; `readUpTo` is the time
 // the run read tickets up to …
+realm.progress.milestone("Categorize tickets");
 const chunks = [];
 for (let i = 0; i < unclear.length; i += 100) {
   chunks.push(unclear.slice(i, i + 100)); // about 100 short tickets a request
 }
-const requests = chunks.map((chunk) => ({
-  instruction: "Categorize each ticket as billing, bug, or question.",
-  input: { tickets: chunk },
-  outputSchema: CATEGORIES_SCHEMA,
-}));
-await realm.fs.writeText("state/pending.json", JSON.stringify({ chunks, readUpTo }));
-await realm.resolve.batch(requests, {
-  by: new Date(Date.now() + 2 * 60 * 60 * 1000),
-  milestone: "Categorize tickets",
-});
+// All the requests at once, so they go in one batch.
+const answers = await Promise.allSettled(
+  chunks.map((chunk) =>
+    realm.resolve({
+      instruction: "Categorize each ticket as billing, bug, or question.",
+      input: { tickets: chunk },
+      outputSchema: CATEGORIES_SCHEMA,
+    }),
+  ),
+);
+let saved = 0;
+let failed = 0;
+for (const [i, answer] of answers.entries()) {
+  if (answer.status === "rejected") {
+    failed += 1; // its tickets stay untagged
+    continue;
+  }
+  // The script's own function: writes each ticket's category to its card
+  // and answers how many it wrote.
+  saved += await saveCategories(chunks[i], answer.value.output);
+}
+realm.progress.task(`Saved categories for ${saved} tickets`);
+realm.progress.milestone("Save the cursor");
+if (failed === 0) {
+  await realm.fs.writeText("state/cursor.json", JSON.stringify({ since: readUpTo }));
+} else {
+  // The cursor stays, so the next run reads the untagged tickets again.
+  realm.progress.task(`Left the cursor for ${failed} requests that got no answer`);
+}
 ```
 
-- **Each request is a `realm.resolve` request**, with the same limits, and its answer is keyed by its place in the list. A request takes many items, as a `realm.resolve` request does (_Rules before AI_). One batch holds at most 500 requests and 4 MiB of request JSON together.
-- **`by`** is the deadline, a `Date` or an ISO 8601 time, after now and at most 24 hours away. Without it, the deadline is the card's `batchDeadlineMinutes`. **`milestone`** names the run milestone the batch starts, `batched AI` when absent; put it in `realm.progress.plan` like any other milestone.
-- **A run submits one batch**, as its last step: the batch's milestone is where the run stops and the follow-up carries on. Put every request that can wait in that one call.
-- **It answers `{ batchId, requests, deadline, milestone }`** once the batch is submitted. The answers are not in the run that submits it.
-- **The follow-up** starts at the deadline, with `realm.current.automation.trigger.kind` `batch`. It runs the same script, acts as the person the submitting run acted as, and keeps to the same limits. It starts inside the batch's milestone, with the rest of the submitting run's plan, so the script reports tasks in it at once and marks its next milestone without declaring the plan again. Pausing the automation, or its waiting for a key approval, holds the follow-up. Resume starts it at once when the batch is finished or its deadline has passed, and otherwise at the deadline, acting as and charged to whoever resumed. Removing the automation drops it; the batch is paid for either way. Branch on the trigger's kind first thing, so the follow-up picks up the answers and never submits a batch of its own; the workspace holds whatever the submitting run saved.
-- **The answers are in `realm.current.automation.batch`**: `{ id, deadline, milestone, late, results }`, one result per request in the order the requests were sent, each `{ output, model }` or `{ error }`. The submitting run saves what each request covers (the items in each chunk) to a workspace file, and the follow-up reads that file to know where each answer goes. A request with an `error` has no answer: leave its items as they were and save the rest, and leave the cursor where it was, so the next run reads those items again.
-- **Late answers.** A batch that wasn't answered by its deadline, or that failed, expired or was canceled, or whose answers Boxel can't read or that are gone (30 days after the submit), has its requests sent again at the normal price before the script starts, and `batch.late` is `true`. The script reads those answers as it reads a batch's, from `results`, and needn't report them: Boxel reports in the batch's milestone whether the batch completed or its requests were sent at the normal price. The requests sent again count against the follow-up's `resolveCalls` before the script's own `realm.resolve` calls, and against its time limit. Set `resolveCalls` to the number of requests in one batch plus whatever the follow-up sends itself, and `seconds` to leave room for sending them: a follow-up whose requests pass the cap ends at the cap and saves nothing.
-- **The follow-up moves the cursor.** A complete follow-up is a complete run, so it moves `lastSuccessAt`; a script that works on "what changed since the last run" keeps its own cursor in a workspace file instead (_The workspace is the state_). The submitting run saves the time it read up to alongside the batch's items, and the follow-up moves the cursor to that time only once it has saved the answers. A follow-up that fails, or a batch that gets no follow-up, then leaves the cursor where it was, and the next run reads those items again.
-- **Limits.** Each request in the batch counts against `resolveCalls`, in the submitting run and again in a follow-up that sends it at the normal price, and the batch holds twice its worst case against `aiCredits`, so a missed deadline can't overspend. Set both for the batch's requests.
-- **A Preview submits no batch, and shows the whole flow.** In a Preview, `realm.resolve.batch` sends the requests at once, at the normal price, charged to the person who clicked, and answers with `batchId` `null`. Once the script finishes, the Preview runs it again as the batch's follow-up: `trigger.kind` is `batch`, the follow-up sees what the first pass saved, and `realm.current.automation.batch` holds `{ id, deadline, milestone, late, results }`, each result `{ output, model }` or `{ error }` in its request's place. The Preview shows what both passes would save, and both passes share the run's one time limit. The follow-up pass reads `batch` as a real follow-up does, with `id` `null` and `late` always `false`. So don't branch on `dryRun` around `realm.resolve.batch`, and keep a Preview's batch small: its requests cost the normal price. A Preview or a run of an automation whose card doesn't turn on `batchedAI` refuses `realm.resolve.batch`.
+- **Ask for answers together.** A batch holds every request the script waits on at that moment, so start the requests together (`Promise.all` or `Promise.allSettled` over the list) rather than awaiting each in a loop. A loop that awaits one request at a time sends one request per batch and waits for each. A run sends at most 5 batches; past that, its requests go at the normal price.
+- **The script must make the same calls when it runs again.** Build each request, file path and outside call from what the workspace and the run's own context hold, never from `Math.random()`. A script that makes different calls the second time fails the run, which saves nothing, and the next run catches up from the workspace. The script's clock reads the time the run started, so `new Date()` in a request asks the same thing again.
+- **An answer that fails** is that `realm.resolve` call's error, as it is without batching: catch it, leave its items as they were, and leave the cursor where it was so the next run reads them again.
+- **Late answers.** A batch that wasn't answered by its deadline, or that failed, expired or was canceled, or whose answers Boxel can't read, has its requests sent again at the normal price when the run goes on. The script needn't tell: Boxel reports in the run whether the batch completed or its requests were sent at the normal price.
+- **Pausing** the automation, or its waiting for a key approval, holds a waiting run. Resume lets it go on, acting as and charged to whoever resumed. Removing the automation cancels it; the batch is paid for either way.
+- **Limits.** Each request counts against `resolveCalls` once, and a batch holds twice its worst case against `aiCredits` until it is answered, so a missed deadline can't overspend. Each time the run goes on it gets the whole `seconds` limit.
+- **A Preview never batches.** It sends each `realm.resolve` at once, at the normal price, charged to the person who clicked, in one pass, so it shows what the run would save without waiting. Keep a Preview's AI requests small: they cost the normal price. Don't branch on `dryRun` around `realm.resolve`.
 
 ## Paging and retrying
 
@@ -663,12 +655,12 @@ The catalog's own example shows a card and script side by side: `automation/Auto
 - The card adopts from `@cardstack/catalog/automation/automation`, links a `.js` script in the same workspace, and sets every run limit and `monthlyCredits`.
 - Each trigger has a unique label and every field of its kind; times are wall-clock times in an IANA zone, ahead of now.
 - A webhook trigger names one of the workspace's incoming webhooks, the script checks `webhookPayload` before reading it, and a cron trigger on the same card catches up on missed deliveries.
-- The script calls only methods on the automation surface, starts with one literal `realm.progress.plan([...])` (after a batch's follow-up branch, which carries on the submitting run's plan and declares none), and writes no module, `realm.json` or Automation card.
+- The script calls only methods on the automation surface, starts with one literal `realm.progress.plan([...])`, and writes no module, `realm.json` or Automation card.
 - Each milestone whose outcome varies reports one to five tasks with `realm.progress.task`, in plain words that name what the task acted on, never one per loop iteration.
 - Each card's path comes from the item's key; the script compares before writing and writes a status instead of deleting.
 - Every outside call goes through an operation the card's `operations` names, checks `status`, and pages within a cap.
 - Each outside call that changes something sits behind a `realm.current.automation.dryRun` check that logs what the call would send, comes after the workspace writes the call depends on, carries the data in the request rather than a workspace URL, and sends an idempotency key built from the item's own id where the service reads one (where the service reads none, the script records each change on the item's card and looks the item up first where the service allows).
 - A later step reads what the run wrote with `realm.cards.get` on a path built from the item's key, or from a `Map` in the script, never with `realm.cards.search`.
 - Rules settle what rules can; a list of more than a few dozen items is reshaped with one `realm.transform` call, not a JavaScript loop or a call per item; `realm.resolve` gets one combined request with a closed schema.
-- `batchedAI` is on only for AI requests nobody is waiting on; the script branches on `trigger.kind === "batch"` first, saves what each request covers before it sends the requests in one `realm.resolve.batch` call as its last step with a deadline of an hour or more, makes the call in a Preview too (a Preview sends it at once and runs the follow-up), keeps the deadline shorter than the time between scheduled runs, and moves its workspace cursor in the follow-up, once the answers are saved, rather than relying on `lastSuccessAt`; the follow-up reads each answer from `realm.current.automation.batch.results`, leaves a request with an `error` for the next run, and the card's `resolveCalls` covers a late follow-up's requests.
+- `batchedAI` is on only for AI requests that can wait, with a deadline of an hour or more and shorter than the time between scheduled runs; the script is the one it would be without batching, starts its `realm.resolve` requests together, builds every call from the workspace and the run's context (never `Math.random()`), and catches a request's error and leaves the cursor for the next run.
 - The person confirms the trigger, the estimate and the monthly cap in the chat before anything runs, and each `realm.automations.preview`, `runNow` or `switchOn` call names the card's path as a string.
