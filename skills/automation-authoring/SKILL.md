@@ -236,7 +236,7 @@ Tell the user the run's time in words and in the zone, with the weekday worked o
 Leave `realms` out, or empty, unless the job reads data another workspace keeps, such as a roster or a calendar that several workspaces depend on.
 
 - **Reading only.** A run reads a listed workspace's files and cards and never writes there. Every save goes to the automation's own workspace.
-- **The payer administers each listed workspace.** Boxel turns the automation on, or resumes it, only for a person who is a realm administrator of every workspace the list names, and refuses anyone else, naming the workspace (`realm-not-administered`). If the payer later stops administering a listed workspace, Boxel stops the run's reads there and pauses the automation (`realm-access-lost`). A realm administrator of every listed workspace resumes it, or someone removes the workspace from the list.
+- **The payer administers each listed workspace.** Boxel turns the automation on, or resumes it, only for a person who is a realm administrator of every workspace the list names, and refuses anyone else, naming the workspace (`realm-not-administered`). A Preview or a Run now is refused the same way when the person who clicks isn't a realm administrator of every listed workspace, so the person who tests the automation needs that standing too. If the payer later stops administering a listed workspace, Boxel stops the run's reads there and pauses the automation (`realm-access-lost`). A realm administrator of every listed workspace resumes it, or someone removes the workspace from the list.
 - **Adding a workspace pauses a running automation** (`realms-changed`) until the payer resumes it, as raising a limit does. Removing one asks for nothing.
 - **The list never names** the automation's own workspace or the base and catalog workspaces, which every run reads already, or the same workspace twice.
 - **Each listed workspace sees the automation.** A listed workspace's realm config lists the automation under _Automations in other workspaces that read this workspace_, with its state and payer.
@@ -294,7 +294,7 @@ const person = await realm.cards.get(people.cards[0].id);
 - `realm.cards.search` takes `realm` to search one listed workspace; without `realm` it searches the automation's own. `realm.entries.search` takes `realms`, which may name the automation's own workspace beside the listed ones.
 - A card or file found in a listed workspace has its full URL as its `path`.
 - `realm.cards.get` returns a listed workspace's card as data, with its computed fields, exactly as that workspace stores and indexes it.
-- A write to a listed workspace throws. Copy what the run needs into the automation's own workspace, under paths built from the source's keys, so the next run finds the copy and compares.
+- A write to a listed workspace throws, and so does `realm.fs.copy` from one. Read the cards or files the run needs, and write the values the run keeps into the automation's own cards, under paths built from the source's keys, so the next run finds them and compares. Don't save another workspace's card file as it is: the card's relative `adoptsFrom` names a module the automation's workspace doesn't have.
 
 ### `realm.current.automation`
 
