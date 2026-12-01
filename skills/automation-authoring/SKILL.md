@@ -225,22 +225,27 @@ Tell the user the run's time in words and in the zone, with the weekday worked o
 
 `operations` lists each `callApi` operation a run may call, as the card type (`targetType`, a code ref) and the operation's name. Boxel refuses a run's call to any operation the list doesn't name (`operation-not-declared`), before sending anything. See _Calling an outside service_ below.
 
-### Other workspaces the runs read
+### Other workspaces the runs read or write
 
-`realms` lists other workspaces the runs read besides the automation's own, each as `{ "realm": "<workspace URL>" }`:
+`realms` lists other workspaces the runs reach besides the automation's own, each as `{ "realm": "<workspace URL>", "access": "read" }` or `"access": "write"`. `read` is the default when `access` is absent:
 
 ```json
-"realms": [{ "realm": "https://app.boxel.ai/school/roster/" }]
+"realms": [
+  { "realm": "https://app.boxel.ai/school/roster/", "access": "read" },
+  { "realm": "https://app.boxel.ai/school/attendance/", "access": "write" }
+]
 ```
 
-Leave `realms` out, or empty, unless the job reads data another workspace keeps, such as a roster or a calendar that several workspaces depend on.
+Leave `realms` out, or empty, unless the job reads data another workspace keeps, such as a roster or a calendar that several workspaces depend on, or keeps data in step across workspaces. Give a workspace `write` only when the run saves cards or files there: a sync that copies the roster into each workspace that keeps its own records of the same people, or a migration that moves a card type's instances to another workspace.
 
-- **Reading only.** A run reads a listed workspace's files and cards and never writes there. Every save goes to the automation's own workspace.
+- **`read` reads only.** A run reads a listed workspace's files and cards, and writes only to workspaces listed with `write` and to the automation's own workspace.
+- **`write` saves the way the automation's own workspace does.** The run's writes there wait for the end, are refused for modules, `realm.json`, policy cards and Automation cards, and delete nothing (_The script_, below). The `writes` limit counts the files the run saves in every workspace together.
+- **Each workspace saves on its own.** When the script finishes, Boxel saves each workspace's files together, all or none: each workspace listed with `write`, in the order of the list, then the automation's own workspace. When one workspace's save fails, Boxel saves nothing in the workspaces after it, and the run's log names the workspaces Boxel saved. So a run can end with some workspaces saved and the rest not: write the script so the next run finishes the job (_Writing to another workspace_, below).
 - **The payer administers each listed workspace.** Boxel turns the automation on, or resumes it, only for a person who is a realm administrator of every workspace the list names, and refuses anyone else, naming the workspace (`realm-not-administered`). A Preview or a Run now is refused the same way when the person who clicks isn't a realm administrator of every listed workspace, so the person who tests the automation needs that standing too. If the payer later stops administering a listed workspace, Boxel stops the run's reads there and pauses the automation (`realm-access-lost`). A realm administrator of every listed workspace resumes it, or someone removes the workspace from the list.
-- **Adding a workspace pauses a running automation** (`realms-changed`) until the payer resumes it, as raising a limit does. Removing one asks for nothing.
+- **Adding a workspace, or changing a workspace from `read` to `write`, pauses a running automation** (`realms-changed`) until the payer resumes it, as raising a limit does. Removing one, or changing one to `read`, asks for nothing.
 - **Archiving or deleting a listed workspace pauses the automation** (`read-realm-archived`, `read-realm-deleted`), and the pause names the workspace. Archiving a workspace stops every read there. After a realm administrator restores the workspace, or someone removes it from the list, a realm administrator of every listed workspace resumes the automation. A deleted workspace has to come off the list: a new workspace made later at the same address is one the payer never agreed to, so the automation doesn't read it.
 - **The list never names** the automation's own workspace or the base and catalog workspaces, which every run reads already, or the same workspace twice.
-- **Each listed workspace sees the automation.** A listed workspace's realm config lists the automation under _Automations in other workspaces that read this workspace_, with its state and payer.
+- **Each listed workspace sees the automation.** A listed workspace's realm config lists the automation under _Automations in other workspaces that read this workspace_, with its state, its payer, and _Reads_ or _Reads and writes_.
 
 ### `batchedAI`
 
@@ -254,8 +259,8 @@ The script runs on the **automation surface**: the Realm Runner methods a `run-r
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
 | `realm.cards.search`, `realm.cards.get`, `realm.fs.readText`, `realm.fs.list`, `realm.fs.exists` | yes, in the automation's own workspace and the workspaces `realms` lists        |
 | `realm.entries.search`                                                                           | yes, in the automation's own workspace and the workspaces `realms` lists        |
-| `realm.fs.writeText`, `realm.fs.writeBytes`, `realm.fs.replace`, `realm.fs.copy`                 | yes; `realm.fs.writeText` writes the file whole, whether or not the file exists |
-| `realm.cards.update`                                                                             | yes                                                                             |
+| `realm.fs.writeText`, `realm.fs.writeBytes`, `realm.fs.replace`, `realm.fs.copy`                 | yes, in the automation's own workspace and those `realms` lists with `write`; `realm.fs.writeText` writes the file whole, whether or not the file exists |
+| `realm.cards.update`                                                                             | yes, in the automation's own workspace and those `realms` lists with `write`    |
 | `realm.operations.invoke`, `realm.operations.invokeBatchOperation`                               | yes; a `callApi` only for an operation the card's `operations` names            |
 | `realm.resolve`                                                                                  | yes, within `resolveCalls` and `aiCredits`                                      |
 | `realm.transform`                                                                                | yes, with no limit on how many calls a run makes (_Reshaping data_, below)      |
@@ -270,7 +275,7 @@ A method off the list isn't defined in a run at all, so a call to one throws a `
 
 How a run differs from a `run-realm-code` call:
 
-- **Every save waits for the end.** Boxel holds a run's writes aside while the script runs and saves them together when the script finishes, all or none. A run that throws, reaches a limit or runs out of time saves nothing. Inside the run, a read of a file the run wrote returns the run's version, but `realm.cards.search` reads the index as it stood when the run started: it misses a card the run created and matches a card on the values it held before the run changed them. Keep what the run wrote in the script's own variables rather than searching for it again.
+- **Every save waits for the end.** Boxel holds a run's writes aside while the script runs and saves them together when the script finishes, all or none in each workspace. A run that throws, reaches a limit or runs out of time saves nothing. Inside the run, a read of a file the run wrote returns the run's version, but `realm.cards.search` reads the index as it stood when the run started: it misses a card the run created and matches a card on the values it held before the run changed them. Keep what the run wrote in the script's own variables rather than searching for it again.
 - **A run can't write code or settings.** Boxel refuses a run's write to a module (`.gts`, `.ts`, `.gjs`, `.js`), `realm.json`, a `RealmPolicy` card or an Automation card (`forbidden-path`). An automation never rewrites its own script or card.
 - **A run deletes nothing.** Mark a card done, archived or stale with a status field instead (_The workspace is the state_, below).
 - **The card's limits replace the interactive ones.** No 20-file, 200-update, 100-transform or 55-second limit; `writes`, `seconds` and the other caps bound the run instead.
@@ -294,7 +299,28 @@ const person = await realm.cards.get(people.cards[0].id);
 - `realm.cards.search` takes `realm` to search one listed workspace; without `realm` it searches the automation's own. `realm.entries.search` takes `realms`, which may name the automation's own workspace beside the listed ones.
 - A card or file found in a listed workspace has its full URL as its `path`.
 - `realm.cards.get` returns a listed workspace's card as data, with its computed fields, exactly as that workspace stores and indexes it.
-- A write to a listed workspace throws, and so does `realm.fs.copy` from one. Read the cards or files the run needs, and write the values the run keeps into the automation's own cards, under paths built from the source's keys, so the next run finds them and compares. Don't save another workspace's card file as it is: the card's relative `adoptsFrom` names a module the automation's workspace doesn't have.
+- A write to a workspace listed with `read` throws, and so does `realm.fs.copy` from one. Read the cards or files the run needs, and write the values the run keeps into the automation's own cards, or a workspace listed with `write`, under paths built from the source's keys, so the next run finds them and compares. Don't save another workspace's card file as it is into a workspace with other modules: the card's relative `adoptsFrom` names a module that workspace may not have.
+
+### Writing to another workspace
+
+A workspace listed with `write` takes the same writes as the automation's own, by full URL:
+
+```js
+const attendance = 'https://app.boxel.ai/school/attendance/';
+for (const person of people.cards) {
+  const key = person.id.split('/').pop();
+  const path = `${attendance}Student/${key}.json`;
+  if (await realm.fs.exists(path)) {
+    await realm.cards.update(path, { name: person.name });
+  } else {
+    await realm.fs.writeText(path, JSON.stringify(studentCard(person), null, 2));
+  }
+}
+```
+
+- `realm.fs.writeText`, `writeBytes`, `replace`, `copy` and `realm.cards.update` take a URL in a workspace listed with `write`, and answer that URL as `path`. A read of a file the run wrote there returns the run's version, as in the automation's own workspace.
+- **Keep every cross-workspace write idempotent.** Build each path from a stable key of the source (a person's id, an order number), never from a count, the time or a random value, and compare before writing, so a run that saved one workspace and not the next writes the same files again next time rather than a second copy. A run whose own workspace's save failed after another workspace's landed leaves that workspace ahead of the automation's own cards: the next run reads both and catches up.
+- **Put the record of what the run did last.** A cursor or a "synced at" card in the automation's own workspace saves after every other workspace, so the cursor moves only once the other workspaces have the data.
 
 ### `realm.current.automation`
 
@@ -700,7 +726,7 @@ The catalog's own example shows a card and script side by side: `automation/Auto
 - Each milestone whose outcome varies reports one to five tasks with `realm.progress.task`, in plain words that name what the task acted on, never one per loop iteration.
 - Each card's path comes from the item's key; the script compares before writing and writes a status instead of deleting.
 - Every outside call goes through an operation the card's `operations` names, checks `status`, and pages within a cap.
-- Each other workspace the script reads is listed in `realms`, the person who will pay is a realm administrator of every listed workspace, and the script reads those workspaces by full URL and writes only its own.
+- Each other workspace the script reads is listed in `realms`, each one it writes is listed with `"access": "write"`, the person who will pay is a realm administrator of every listed workspace, the script reaches those workspaces by full URL, and each cross-workspace write builds its path from a stable key and compares first.
 - Each outside call that changes something sits behind a `realm.current.automation.dryRun` check that logs what the call would send, comes after the workspace writes the call depends on, carries the data in the request rather than a workspace URL, and sends an idempotency key built from the item's own id where the service reads one (where the service reads none, the script records each change on the item's card and looks the item up first where the service allows).
 - A later step reads what the run wrote with `realm.cards.get` on a path built from the item's key, or from a `Map` in the script, never with `realm.cards.search`.
 - Rules settle what rules can; a list of more than a few dozen items is reshaped with one `realm.transform` call, not a JavaScript loop or a call per item; `realm.resolve` gets one combined request with a closed schema.
