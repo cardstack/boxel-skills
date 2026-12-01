@@ -267,12 +267,12 @@ named operations. On a **file**, a grant only ever admits `readSource` (§5).
 card, and a `read` grant never puts a card in anyone's search results. To let a
 teacher both open and list their classrooms, grant both (§7).
 
-**The card+json verbs reach the built-in behavior only.** A granted `update`,
-`delete` or `create` admits `PATCH`, `DELETE` and `POST` on the card+json
-routes — unless the type redeclares that operation, in which case the verb is
-refused to a caller the permissions declined, and the grant is used only
-through `_operations`. A card+json write that side-loads cards in `included` is
-refused to such a caller too, whatever the grants say. **A granted card+json
+**A granted `update`, `delete` or `create` admits the card+json `PATCH`,
+`DELETE` and `POST`**, and each runs the operation the card's type declares
+under that name, as `_operations` does: a type's soft `delete` withdraws the
+card whichever route removes it (`card-operations-authoring` §2). A card+json
+write that side-loads cards in `included` is refused to a caller the
+permissions declined, whatever the grants say. **A granted card+json
 write answers with the whole card.** A `POST` or `PATCH` answers with the
 card's indexed document without running the type's `read`, so no `output` a
 `read` declares narrows it, and a `PATCH` that changes nothing still answers
@@ -1392,7 +1392,8 @@ feedback". For such a visitor, `actor()` is `"anonymous"`.
   visitor may do, such as "submit this form", where a raw `update` lets them
   write any field (§14). A named operation is one invocation of its base: one
   write, counted once, made as the grant's acting user. Visitors reach it
-  through `_operations`; the card+json verbs run only the built-in behavior.
+  through `_operations`; a card+json verb runs only the `create`, `update` or
+  `delete` it is named for.
 - **An anonymous `query` grant must compile a filter** (§7). One that records
   `policy-not-filterable` opens search to nobody. It compiles twice: once with
   `actor() == "anonymous"` false, for signed-in callers, and once with
