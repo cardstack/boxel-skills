@@ -442,6 +442,26 @@ A `callApi` travels on a write request, so the caller needs write permission
 on the realm or a policy grant for the operation. It takes no
 `transformations`.
 
+**Lint the module after uploading it, before approving or invoking.** A
+`label` is at most 80 characters (§2). The `@operation` decorator throws for
+a label it refuses, so the module fails to load, the realm holds no
+definition for the type, and every operation on it disappears, not only the
+one with the long label. Each refusal then reads as a missing type:
+`boxel keys approve` answers `Refused (HTTP 404): no such realm, card or
+operation`, and `boxel operations invoke` answers `target-not-found` on the
+type or `unknown-operation` on a card of it. A problem lowering finds in the
+request itself (§4) leaves the type in place and makes only that operation
+invalid. `approve` leaves an invalid operation out of the batch, so naming
+it answers that it has nothing to approve, and invoking it is refused
+`invalid-operation`. `boxel lint <module file> --realm <url>` reports both
+kinds as `@cardstack/boxel-operations/call-api` errors, so run it before the
+approval:
+
+```sh
+boxel lint my-service.gts --realm <url>
+boxel keys approve "<share label>" --operation my-service#MyService --realm <url>
+```
+
 ### `params` — the payload schema
 
 Field classes for scalars, `linkTo(CardClass)` for a card identity:

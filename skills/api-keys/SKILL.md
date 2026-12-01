@@ -359,6 +359,11 @@ or another workspace's, even another card calling the same service.
   `boxel keys approve` (see
   [`api-integrations`](../api-integrations/SKILL.md) §8), which confirms a
   key's first send to a host in this window too.
+- **From a terminal, `boxel keys approve <name>` names what fills the slot:**
+  one of the user's keys by its name for a `{{userKey}}` slot, and their
+  share in the workspace by the share's **label** for an `{{apiKey}}` or
+  `{{apiKey:name}}` slot. [`api-integrations`](../api-integrations/SKILL.md)
+  §8 has the whole of it.
 
 ## In the AI assistant
 

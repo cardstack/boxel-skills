@@ -666,9 +666,36 @@ boxel operations invoke <card-url> <operation> --params '<its params, as JSON>'
 ```
 
 - **A `{{userKey}}` slot takes one of your keys by its name; an `{{apiKey}}`
-  slot takes your share in the workspace by its label**, so for an operation
-  written with `{{apiKey}}` the first argument is the label the workspace
-  knows the share by. `--slot` picks one slot when an operation has several.
+  or `{{apiKey:name}}` slot takes your share in the workspace by its label**,
+  so for an operation written with either the first argument is the label
+  the workspace knows the share by: the `--as` of `boxel keys share`, which
+  is the key's name only when the share was made without `--as`. Share,
+  then approve by the label:
+
+  ```bash
+  boxel keys share openrouter --realm <workspace-url> --as "OpenRouter"
+  boxel keys approve "OpenRouter" --operation <module>#<Class> --realm <workspace-url>
+  ```
+
+  Named by the key's name where the slots take a share, `approve` says so
+  and lists that key's shares in the workspace by label. Until you have a
+  share in the workspace, an operation that sends one isn't offered for
+  approval at all, so `approve` finds nothing to approve and says to share a
+  key first.
+- **`--slot` picks one slot when an operation has several.** Without it, the
+  key or share named fills every slot of its kind. The `name` in
+  `{{apiKey:name}}` names the slot, so one request can send two shares; it
+  doesn't pick one. Approve such an operation once per slot, `--slot
+  apiKey:<name>` each time, which works once each share's key has been sent
+  to that host. A first send is confirmed in the secure window, which
+  approves every slot of the operation and asks there which share fills
+  each.
+- **A refusal that the card type or operation doesn't exist** (`approve`'s
+  `Refused (HTTP 404): no such realm, card or operation`, `invoke`'s
+  `target-not-found` on a type or `unknown-operation` on a card) can mean the
+  module failed to load, which a `label` over 80 characters does
+  (`card-operations-authoring` §2). Run `boxel lint <module file> --realm
+  <workspace-url>`; the CLI prints the command beside the refusal.
 - **One confirmation approves up to a batch's worth.** A card with very many
   operations says how many are left, and running it again approves the rest.
 - **A key's first send to a host is confirmed in the secure window.** When
