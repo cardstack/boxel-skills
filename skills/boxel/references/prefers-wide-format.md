@@ -29,7 +29,7 @@ Concretely, set to `true` when the isolated view is:
 | **Dashboard / multi-card layout** (`layout-design-board`, KPI surfaces, moodboards) | Tile grids of child cards crowd at narrow widths. |
 | **Document / article card** (`pretext` multi-column layouts, magazine spreads) | Multi-column flow doesn't make sense in a single column. |
 | **Spatial / 3D layouts** (`layout-3d-card-carousel`, scene-runtime canvases) | Camera perspective needs viewport breadth to feel like a scene, not a card. |
-| **Routed page cards** (`link-host-mode-paths`) | Public URLs like `/about` /``/blog` /``/pricing` are full-page; they shouldn't render in a column. |
+| **Routed page cards** (`link-host-mode-paths`) | A published URL like `/about` always shows its page card full width. Set the flag so the page also looks like that in interact mode and in the host preview. |
 | **Spreadsheet / table-driven cards** (surfaces `Grid`, bxl computation surfaces) | Columns + scrolling need horizontal real estate. |
 | **Form cards with multi-column form layout** | Two-column edit grids fall back to single-column at narrow widths — defeating the layout choice. |
 | **Slide-deck / presentation cards** | The slide is the viewport; rendering it in a column loses aspect ratio. |
@@ -51,8 +51,7 @@ You're missing `prefersWideFormat = true` if:
 - The card's `isolated` view shows **side margins that crop the layout** (header band gets clipped, sidebar nav hides under operator chrome).
 - A multi-column grid **collapses to one column** when you didn't expect it (you set `grid-template-columns: 220px 1fr`, but only 220px shows and `1fr` is offscreen).
 - A 3D / canvas layout **looks like a postage stamp** instead of a hero.
-- A user opens the routed URL `/about` and **the page looks like a card in a frame** instead of a marketing landing page.
-- The host's `Format Preview` widget shows the card at "full" width but the published / interact view doesn't match.
+- The host's `Format Preview` widget shows the card at "full" width but the interact view doesn't match.
 
 If any of these — open the `.gts`, add `static prefersWideFormat = true;` near the top of the class body, save, refresh.
 
@@ -67,7 +66,7 @@ The fix is symmetric: drop the line, save, refresh.
 
 ## Where it interacts
 
-- **`link-host-mode-paths`** — every routed `path: "/about"` card MUST set `prefersWideFormat = true`. Published-realm URLs are intended to be full-page; without the static property the host shows operator-mode chrome on a *public* URL.
+- **`link-host-mode-paths`** — every routed `path: "/about"` card SHOULD set `prefersWideFormat = true`. A published URL draws its page card full width with or without the flag, but interact mode and the host preview draw it in a center column unless the card sets it.
 - **`app-card-home-with-search`** — the home CardDef sets it. The result-list sections (`@context.searchResultsComponent`) need width to render their child grids.
 - **`layout-sectioned-record-with-nav`** — pattern won't work without it. The 220px sticky nav + main content needs ≥800px.
 - **`layout-3d-card-carousel`** — perspective + per-card translateZ requires viewport width to feel spatial.
@@ -79,7 +78,7 @@ The default isn't `true` because *most* CardDefs are records — a Person, a Tas
 
 ## Source
 
-- The host reads `static prefersWideFormat` off the CardDef class. When `true`, the `isolated` rendering path skips the operator-mode chrome wrapper and gives the card the full available width. (In published-realm host mode the operator chrome doesn't exist anyway; this primarily affects operator/interact mode views.)
+- The host reads `static prefersWideFormat` off the CardDef class. When `true`, the `isolated` rendering path skips the operator-mode chrome wrapper and gives the card the full available width. On a published site the host always draws the primary card full width, so the flag affects interact mode, the host submode preview, and cards opened on top of a page.
 - Search the boxel monorepo for `prefersWideFormat` to see the rendering decision points.
 
 ## See also
