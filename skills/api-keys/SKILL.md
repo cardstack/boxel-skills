@@ -366,7 +366,9 @@ or another workspace's, even another card calling the same service.
   share`, not the name of the key it shares. The `name` in `{{apiKey:name}}`
   names the slot, so one request can take two shares; it doesn't pick a
   share. Named by the key's name instead, `approve` says so and lists that
-  key's shares in the workspace by label. Share, then approve by the label:
+  key's shares in the workspace by label. Until the user has a share in the
+  workspace, an operation that sends one isn't offered for approval at all,
+  so `approve` finds nothing to approve. Share, then approve by the label:
 
   ```bash
   boxel keys share openrouter --realm <workspace-url> --as "OpenRouter"
