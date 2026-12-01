@@ -330,18 +330,20 @@ boxel keys connect <name> --client <app> [--realm <url>]  # sign in at the servi
 ```
 
 `replace`, `delete` (`--yes` without a terminal), `unshare` and `swap` (put
-one of their keys into a realm's suspended share) work alike.
+one of their keys into a realm's suspended share) work alike. On a profile
+signed in with OAuth none of these runs without a terminal, `keys sign-in`
+included (below).
 
 **A stored or shared key fills nothing by itself.** Approving the operation in
 the secure window is what names a key for a slot. Storing or sharing a key
 without that approval leaves a slotted operation refused
 `binding-not-approved`.
 
-**Managing keys needs a browser sign-in.** `boxel profile list` shows how the
+**From the CLI, changing a key needs a browser sign-in.** `boxel profile list` shows how the
 active profile signed in (`Sign-in: Matrix` or `Sign-in: OAuth`).
 
 - **Signed in with Matrix:** the CLI keeps a sign-in to manage keys. A profile
-  added with `boxel profile add` through the browser already has one;
+  signed in with Matrix through the browser already has one;
   otherwise `boxel keys sign-in` opens Boxel's sign-in in the browser and
   waits. Run at a terminal, a change that finds no sign-in opens it itself;
   run without one, it refuses and says to run `boxel keys sign-in`.
@@ -352,8 +354,9 @@ active profile signed in (`Sign-in: Matrix` or `Sign-in: OAuth`).
   refuses, so you can't run it from your own shell. Give the user the
   commands to run in their own terminal. Say first that each one asks them to
   sign in in the browser, and ask for as few as the task needs: the `share` or
-  `connect` itself, not a `list` beforehand to check. In the app, the secure
-  window needs no extra sign-in.
+  `connect` itself, not a `list` beforehand to check. Don't switch or add a
+  profile to get round it: which sign-in to use is the user's call. In the
+  app, the user adds and shares keys in the secure window instead.
 
 **Who types the value.** Never ask for a key's value, repeat it, or put it in
 a command line.

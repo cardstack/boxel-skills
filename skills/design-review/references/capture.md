@@ -19,13 +19,18 @@ atom and edit in the app; a browser that is unavailable from a terminal), do not
 was captured and list the uncaptured views by name. From a terminal, write captures to the session
 scratch folder and delete them after scoring; none belong in the realm or the repo.
 
-**A browser the session drives starts signed out.** Before driving it to a card in a private realm,
-open it at the URL `boxel browse --print-url <card-path>` prints. On a boxel-cli profile signed in
-with OAuth that URL carries no sign-in: it lands on Boxel's sign-in page, so ask the user to sign
-that browser in once and wait for them (a browser profile that persists stays signed in for later
-reviews). Never type a password yourself. `boxel capture` (`screenshot`) and `boxel test` need no
-signed-in browser, so use them for every view they can take. The boxel-cli plugin's
-`browser-sign-in` skill has the details.
+**From a terminal, a browser the session drives starts signed out.** How it gets signed in to a
+private realm depends on how the boxel-cli profile signed in (`npx boxel profile list`):
+
+- **OAuth:** open it at the URL `npx boxel browse --print-url <card-path>` prints, where
+  `<card-path>` is the card's path on the realm server (`<owner>/<realm>/<Card>/<id>`). The URL
+  holds no credential and lands on Boxel's sign-in page, so ask the user to sign that browser in
+  once and wait for them (a browser profile that persists stays signed in for later reviews).
+- **Matrix:** the printed URL is a login token. Never run `--print-url` yourself; follow the
+  boxel-cli plugin's `browser-sign-in` skill.
+
+Never type a password yourself. `npx boxel screenshot` needs no signed-in browser on either, so
+use it for every view it can take.
 
 If capture fails entirely, say so and stop. A code-only review reads as a real review and is not one.
 

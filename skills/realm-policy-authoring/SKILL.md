@@ -137,7 +137,8 @@ removes the policy. A well-formed pointer to the wrong card fails closed.
   published copy of `realm.json`; the published realm answers on its own
   permissions. The source realm keeps its pointer.
 
-**Any writer of the realm can repoint it** — at another policy, at none, or at
+**Any writer of the realm can repoint it** (except through an OAuth
+connection, below) — at another policy, at none, or at
 a policy card in a realm they cannot read. The realm applies whatever it names
 on the server's authority. So the policy constrains callers the realm's
 permissions decline; it does not constrain the realm's own writers, and a
@@ -156,21 +157,29 @@ A profile signed in with OAuth can't change what a realm's policy admits,
 whatever its permissions. The realm refuses with 403 ("An app connected with
 OAuth may not change …") any write that:
 
-- creates, changes or removes a `RealmPolicy` card, in any realm;
+- creates, changes or removes a `RealmPolicy` card in any realm, or the card
+  the realm's `policy` names, whatever its type;
 - changes `realm.json`'s `policy`, `config` or type, or removes `realm.json`;
 - changes anything in a `realm.json` whose type is a `RealmConfig` subclass.
 
 `realm.json`'s other fields, such as its name, icon and `hostRoutingRules`,
 stay writable while its type is the base `RealmConfig`.
 
-No retry, other path or other tool gets past the refusal. Instead:
+No retry, and no other command or tool on this profile, gets past the
+refusal. Don't switch or add a profile to get round it, and never ask for a
+password: which sign-in to use is the user's call. Instead:
 
-1. Write the change out in full for the user: the policy card's JSON, or the
-   `realm.json` attributes that change.
-2. Ask them to make it in the Boxel app, where their own sign-in writes it.
-3. Leave those files unchanged in the local workspace. The realm refuses a
-   push that carries one as a whole, so none of the other files in it are
-   written either.
+1. Write the change out in full for the user in your reply, not as a file in
+   the workspace: the policy card's JSON, or the `realm.json` attributes that
+   change.
+2. Ask them to make it in the Boxel app, where their own sign-in writes it:
+   in code mode, or by asking the AI assistant there.
+3. Leave those files unchanged in the local workspace. If you already changed
+   them, put them back: delete a policy card you added, and return
+   `realm.json` to the realm's copy (`boxel file read realm.json --realm
+   <url>`). Otherwise every later push carries them, and the realm refuses
+   every card and module in it along with them (images and other binary
+   files still go).
 4. Carry on with the rest of the work, and check the policy (§9, §10) once
    they say it's saved.
 
@@ -1451,7 +1460,8 @@ also shown each key's label and owner; someone who only writes the policy card
   using, and the keys that will refuse them until their owners allow it.
   **Save** saves it; **Don't save** leaves the policy as it was, the save
   reports as failed, and the next save of the change asks again.
-- **From the CLI**, the list is printed and a terminal is asked;
+- **From the CLI**, on a profile signed in with Matrix (one signed in with
+  OAuth is refused before this, §1), the list is printed and a terminal is asked;
   `--confirm-shared-keys` saves after printing it, and without a terminal the
   write is refused, naming the flag.
 - **The confirmation covers exactly the list shown.** A share bound, or a
