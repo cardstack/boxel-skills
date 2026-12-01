@@ -666,9 +666,20 @@ boxel operations invoke <card-url> <operation> --params '<its params, as JSON>'
 ```
 
 - **A `{{userKey}}` slot takes one of your keys by its name; an `{{apiKey}}`
-  slot takes your share in the workspace by its label**, so for an operation
-  written with `{{apiKey}}` the first argument is the label the workspace
-  knows the share by. `--slot` picks one slot when an operation has several.
+  or `{{apiKey:name}}` slot takes your share in the workspace by its label**,
+  so for an operation written with either the first argument is the label
+  the workspace knows the share by: the `--as` of `boxel keys share`, not the
+  key's name. The `name` in `{{apiKey:name}}` names the slot; it doesn't pick
+  a share. `boxel keys share openrouter --realm <workspace-url> --as
+  "OpenRouter"` is approved as `boxel keys approve "OpenRouter" --operation
+  <module>#<Class> --realm <workspace-url>`. `--slot` picks one slot when an
+  operation has several.
+- **A refusal that the card type or operation doesn't exist** (`approve`'s
+  `Refused (HTTP 404): no such realm, card or operation`, `invoke`'s
+  `target-not-found` on a type or `unknown-operation` on a card) can mean the
+  module failed to load, which a `label` over 80 characters does
+  (`card-operations-authoring` §2). Run `boxel lint <module file> --realm
+  <workspace-url>`; the CLI prints the command beside the refusal.
 - **One confirmation approves up to a batch's worth.** A card with very many
   operations says how many are left, and running it again approves the rest.
 - **A key's first send to a host is confirmed in the secure window.** When
