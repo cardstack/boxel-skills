@@ -155,6 +155,41 @@ that already
 resolves on the class, such as `displayName` — except an inherited operation of
 the same name, which is how a subclass overrides one.
 
+### `create`, `update` and `delete` — what every write route runs
+
+A type that declares `create`, `update` or `delete` changes more than
+`operations()`. Every route that writes a card carries the write out as the
+operation its verb is named for, as the card's type declares it: the card+json
+`POST`, `PATCH` and `DELETE`, `/_atomic`, the card+source write and removal,
+and an automation run's writes. The host saves and deletes cards through those
+routes, so a `delete` declared on `transform` archives the card when a user
+picks Delete. The most specific declaration in the card's adoption chain runs,
+for a realm writer and for a caller a grant admits alike (§6).
+
+- **A route's payload is the card resource it was sent** — `attributes`,
+  `relationships`, `meta` — not a params object. A declared `create` or
+  `update` with `params` reads them out of that resource in its `input`;
+  `` bxl`{body: (.attributes.body // .body)}` `` serves a route and an
+  `operations()` call alike.
+- **A declared `create` decides where the new card lands.** A `POST`, an
+  `/_atomic` add or a card+source write of a new card lands where the `create`
+  mints it, and nothing is written at the path the request names. The answer
+  carries the minted `id` (on card+source, the `Location` header).
+- **Each route answers as it always does.** A `PATCH` answers with the card as
+  the declaration left it, and a `DELETE` answers 204 though the card was only
+  withdrawn. An `output` would reshape the `/_operations` answer alone, so the
+  decorator refuses one on a card's `create`, `update` or `delete` (§4).
+- **The declaration writes that card alone.** A card+json write that
+  side-loads cards in `included` is refused with 400 for every caller; send
+  each side-loaded card as a create of its own.
+- **A declaration that adds only description** — a `label`, `nonGrantable`,
+  `optimistic` — leaves the route's own write in place: the card+json merge and
+  its side-loads, the bytes a card+source write was sent.
+- **A name the route can't carry out on the card it names is refused**, and
+  nothing is written (a card+json write answers 405): an `update` or `delete`
+  declared on a behavior that writes nothing, such as `read`, or on a
+  `create`, which leaves a new card rather than changing the one named.
+
 ### `callApi` — a request to an outside service
 
 The request is data. The realm server builds it from the declaration and the
@@ -793,10 +828,10 @@ A redeclaration with no clauses is the built-in behavior, so `update` and
 `delete` (and a clause-free `appendContainsMany`) can be marked this way. The
 built-in `create` can't: the decorator requires `of` on every `create`, and a
 `create` with `of` is a declared create of that type, not the built-in one.
-Any `update`, `create` or `delete` a type declares also takes the card+json
-verb of that name away from a caller the realm admits through a grant, since a
-verb reaches the built-in only (§6). `readSource` and the name `query` cannot
-be declared, so neither can be marked.
+Every write route resolves its verb to the redeclaration (§2), so a marked
+`update` or `delete` keeps a caller a grant admits from the card+json `PATCH`
+or `DELETE` as well.
+`readSource` and the name `query` cannot be declared, so neither can be marked.
 
 The value must be a boolean. Anything else is refused by the decorator when
 the class is defined.
@@ -1270,6 +1305,11 @@ answer locally from `canWrite` instead: it says yes to an operation the type
 does not carry and to a card that is gone, where the gate says no, and it is
 no answer at all for an operation built on a read.
 
+**An answer covers every route that writes the card.** The host's editor and
+its Delete send the card+json `PATCH` and `DELETE`, which run the declaration
+`operations()` runs (§2), so a control gates on `canInvoke` whichever of them
+it writes through.
+
 **`canInvoke` surfaces no `conditional`.** It answers `allowed`, so a
 conditional answer reads as `true`. On the raw `_capabilities` answer,
 `conditional: true` appears only for a create against a type whose matched
@@ -1371,6 +1411,7 @@ findings has no runnable form, and invoking it is refused with
 | `invalid-link-strategy`   | A `links` value its base can't apply — including `none` on a `read` (§2) |
 | `html-without-rendering`  | `html` on a base other than `read` or `query`, which serves no prerendered HTML |
 | `invalid-html-declaration`| `html` that isn't an object naming prerendered formats, each `shareable` or `unshareable` |
+| `output-on-card-route-write` | `output` on a card's `create`, `update` or `delete`, which every write route answers in its own way (§2) |
 | `invalid-label`           | A `label` that isn't a single short line of plain text (§2)         |
 | `invalid-request`         | A `callApi` request that can't be sent as written: a relative URL, a `*` in the host, a `path` value no `{name}` takes, an object where text is sent, a `form` that isn't an object of named fields, two bodies, a body on `GET` |
 | `invalid-slot`            | Something that looks like a slot and isn't — `{{apiKey\|rot13}}`     |
@@ -1383,7 +1424,8 @@ findings has no runnable form, and invoking it is refused with
 
 The decorator refuses several of these where the class is defined — a
 reserved name, a base the def type does not carry,
-a `links`, `html` or `label` it can't apply — so a module that declares one throws as
+a `links`, `html` or `label` it can't apply, an `output` on a card's `create`,
+`update` or `delete` — so a module that declares one throws as
 it evaluates, and author code rarely records them. Lowering checks
 them again because a stored definition outlives the code that built it. A
 `read` whose declaration carries findings serves every format data-only.
@@ -1598,12 +1640,12 @@ the same `lid` mints a second card. Their card+json `POST` targets the realm
 root; one aimed at a directory beneath it answers 404. A caller who may read
 the realm names their own cards, as any writer does.
 
-**The card+json verbs reach the built-in behavior only.** For a caller the
-realm admits through a grant, a `PATCH` merges and a `DELETE` removes whatever
-the type declares under those names, so a type that redeclares `update`,
-`create` or `delete` has that verb refused to such a caller, and the grant is
-used through `operations()`. A card+json write that side-loads cards in
-`included` is refused to them too.
+**A grant reaches a write the same way on every route.** The card+json verbs,
+`/_atomic` and card+source run the `create`, `update` or `delete` the card's
+type declares for a caller a grant admits, as for a realm writer (§2): a grant
+on a declared soft `delete` admits the `DELETE` too, and it withdraws the card.
+A card+json write that side-loads cards in `included` is refused to a caller a
+grant admits.
 
 **An `output` projection shapes an operation's answer and nothing more.** A
 field left out of one is still reachable through the card's plain read, its
