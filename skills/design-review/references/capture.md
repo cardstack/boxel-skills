@@ -19,6 +19,14 @@ atom and edit in the app; a browser that is unavailable from a terminal), do not
 was captured and list the uncaptured views by name. From a terminal, write captures to the session
 scratch folder and delete them after scoring; none belong in the realm or the repo.
 
+**A browser the session drives starts signed out.** Before driving it to a card in a private realm,
+open it at the URL `boxel browse --print-url <card-path>` prints. On a boxel-cli profile signed in
+with OAuth that URL carries no sign-in: it lands on Boxel's sign-in page, so ask the user to sign
+that browser in once and wait for them (a browser profile that persists stays signed in for later
+reviews). Never type a password yourself. `boxel capture` (`screenshot`) and `boxel test` need no
+signed-in browser, so use them for every view they can take. The boxel-cli plugin's
+`browser-sign-in` skill has the details.
+
 If capture fails entirely, say so and stop. A code-only review reads as a real review and is not one.
 
 **A blank region in a capture is a finding.** An animation's resting state is its final state

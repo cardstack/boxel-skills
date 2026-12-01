@@ -1,6 +1,6 @@
 ---
 name: realm-policy-authoring
-description: 'Use when writing, linking, or debugging a realm policy — "let teachers read their own classrooms", "let anyone signed in create a ticket", "why does this grant admit nobody", "point this realm at a policy", "anyone may read", "a public form", "why was this caller refused", "should I grant update", "is snapshot ok here". The reference for a `RealmPolicy` card: rules and grants, the create lane, file and source-read grants, `where` in the `policy` BXL profile, which `query` grants compile to a search filter, `snapshot: true`, every issue code, `validate` and `explain`, anonymous callers and rate limits, the refusals a caller sees, and the judgment calls. Activates on `RealmPolicy`, `PolicyRule`, `OperationGrant`, `"policy"` in `realm.json`, `where`, `actor()`, `nonGrantable`, `readSource`, `operation-not-permitted`, `policy-not-filterable`, `module-not-granted`, `partial-match`, `unsnapshotted-policy-read`, `explain`, `explainDraft`, `policy-not-in-force`, `actingUser`, `blocklist`, `rateLimitRequests`, `rate-limited`.'
+description: 'Use when writing, linking, or debugging a realm policy — "let teachers read their own classrooms", "let anyone signed in create a ticket", "why does this grant admit nobody", "point this realm at a policy", "anyone may read", "a public form", "why was this caller refused", "should I grant update", "is snapshot ok here". The reference for a `RealmPolicy` card: rules and grants, the create lane, file and source-read grants, `where` in the `policy` BXL profile, which `query` grants compile to a search filter, `snapshot: true`, every issue code, `validate` and `explain`, anonymous callers and rate limits, the refusals a caller sees, and the judgment calls. Activates on `RealmPolicy`, `PolicyRule`, `OperationGrant`, `"policy"` in `realm.json`, `where`, `actor()`, `nonGrantable`, `readSource`, `operation-not-permitted`, `policy-not-filterable`, `module-not-granted`, `partial-match`, `unsnapshotted-policy-read`, `explain`, `explainDraft`, `policy-not-in-force`, `actingUser`, `blocklist`, `rateLimitRequests`, `rate-limited`, "An app connected with OAuth may not change".'
 boxel:
   kind: skill
 ---
@@ -145,6 +145,34 @@ realm writer can learn whether a compiling policy sits at a URL (a 500 against
 an ordinary refusal) and exercise its grants against cards they control. A
 policy's rules are not secret from the writers of other realms on the server.
 **Never put a value that must stay secret in a predicate.**
+
+### From a boxel-cli profile signed in with OAuth
+
+This applies only when you change a realm through boxel-cli. `boxel profile
+list` shows how the active profile signed in (`Sign-in: OAuth`, or `"signIn"`
+under `--json`).
+
+A profile signed in with OAuth can't change what a realm's policy admits,
+whatever its permissions. The realm refuses with 403 ("An app connected with
+OAuth may not change …") any write that:
+
+- creates, changes or removes a `RealmPolicy` card, in any realm;
+- changes `realm.json`'s `policy`, `config` or type, or removes `realm.json`;
+- changes anything in a `realm.json` whose type is a `RealmConfig` subclass.
+
+`realm.json`'s other fields, such as its name, icon and `hostRoutingRules`,
+stay writable while its type is the base `RealmConfig`.
+
+No retry, other path or other tool gets past the refusal. Instead:
+
+1. Write the change out in full for the user: the policy card's JSON, or the
+   `realm.json` attributes that change.
+2. Ask them to make it in the Boxel app, where their own sign-in writes it.
+3. Leave those files unchanged in the local workspace. The realm refuses a
+   push that carries one as a whole, so none of the other files in it are
+   written either.
+4. Carry on with the rest of the work, and check the policy (§9, §10) once
+   they say it's saved.
 
 ## 2. The card shape
 
