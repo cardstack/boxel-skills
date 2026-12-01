@@ -359,21 +359,11 @@ or another workspace's, even another card calling the same service.
   `boxel keys approve` (see
   [`api-integrations`](../api-integrations/SKILL.md) §8), which confirms a
   key's first send to a host in this window too.
-- **From a terminal, `boxel keys approve <name>` names what fills the slot.**
-  For a `{{userKey}}` slot that is one of the user's keys, by the key's name.
-  For an `{{apiKey}}` or `{{apiKey:name}}` slot it is a share in the
-  workspace, by the share's **label**: the `--as` given to `boxel keys
-  share`, not the name of the key it shares. The `name` in `{{apiKey:name}}`
-  names the slot, so one request can take two shares; it doesn't pick a
-  share. Named by the key's name instead, `approve` says so and lists that
-  key's shares in the workspace by label. Until the user has a share in the
-  workspace, an operation that sends one isn't offered for approval at all,
-  so `approve` finds nothing to approve. Share, then approve by the label:
-
-  ```bash
-  boxel keys share openrouter --realm <workspace-url> --as "OpenRouter"
-  boxel keys approve "OpenRouter" --operation <module>#<Class> --realm <workspace-url>
-  ```
+- **From a terminal, `boxel keys approve <name>` names what fills the slot:**
+  one of the user's keys by its name for a `{{userKey}}` slot, and their
+  share in the workspace by the share's **label** for an `{{apiKey}}` or
+  `{{apiKey:name}}` slot. [`api-integrations`](../api-integrations/SKILL.md)
+  §8 has the whole of it.
 
 ## In the AI assistant
 

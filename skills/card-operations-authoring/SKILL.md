@@ -416,8 +416,8 @@ one with the long label. Each refusal then reads as a missing type:
 operation`, and `boxel operations invoke` answers `target-not-found` on the
 type or `unknown-operation` on a card of it. A problem lowering finds in the
 request itself (§4) leaves the type in place and makes only that operation
-invalid, which
-`approve` leaves out of the batch and an invocation is refused
+invalid. `approve` leaves an invalid operation out of the batch, so naming
+it answers that it has nothing to approve, and invoking it is refused
 `invalid-operation`. `boxel lint <module file> --realm <url>` reports both
 kinds as `@cardstack/boxel-operations/call-api` errors, so run it before the
 approval:
