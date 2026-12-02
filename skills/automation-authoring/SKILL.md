@@ -207,7 +207,7 @@ Tell the user the run's time in words and in the zone, with the weekday worked o
 | `callApiCalls`   | Outside calls   | `callApi` operations, counted one per call                                                         |
 | `responseBytes`  | Data received   | bytes read from outside services, all calls together (the card shows megabytes)                    |
 | `resolveCalls`   | AI requests     | `realm.resolve` calls                                                                              |
-| `aiCredits`      | AI spending     | credits the run's AI requests may cost, each counted at its most until the cost is in              |
+| `aiCredits`      | AI spending     | credits the run's AI requests may cost, each counted at its most (a token for every byte of the request, and `maxTokens` of output, at the model's highest rates) until the cost is in |
 | `writes`         | Saves           | files the run saves, card instances included                                                       |
 | `seconds`        | Run time        | seconds the script may run, at most 1200                                                           |
 | `dailyCredits`   | Credits a day   | credits the automation may spend in a day, counting runs, AI and storage; at most `monthlyCredits` |
@@ -542,9 +542,41 @@ if (unclear.length) {
 ```
 
 - **One request for the whole set of items**, never one per item: each call counts against `resolveCalls`.
-- **`realm.resolve({ instruction, input, outputSchema, maxTokens })`** answers `{ output, model }`, with `output` matching `outputSchema`. The schema is an `object` whose objects list every property in `required` and set `additionalProperties: false`. `instruction` is at most 2,000 characters, and `input` at most 128 KiB, so trim long text before sending it. `maxTokens` bounds the answer: 2,048 when absent, at most 4,096. Size each batch so both fit, about 100 short items a request, and send a larger set as several requests, each counted against `resolveCalls`.
+- **`realm.resolve({ instruction, input, outputSchema, maxTokens })`** answers `{ output, model }`, with `output` matching `outputSchema`. The schema is an `object` whose objects list every property in `required` and set `additionalProperties: false`. `instruction` is at most 2,000 characters, and `input` at most 128 KiB, so trim long text before sending it. `maxTokens` bounds the answer: 2,048 when absent, at most 4,096. Size each batch so both fit, about 100 short items a request, and send a larger set as several requests, each counted against `resolveCalls`. Work that needs more than these limits, or a model that reasons, names a model (_Choosing the model_, below).
 - **No `webSearch` in a run.** Boxel refuses a run's AI request that searches the web, since Boxel can't price the request before sending it.
-- **Set `resolveCalls` and `aiCredits` for the batch**: one or two requests a run, and enough credits for the input the run sends. A script with no `realm.resolve` sets both to `0`.
+- **Set `resolveCalls` and `aiCredits` for the requests the script makes**: one or two a run for a combined request like the one above, one per item for work that has to go item by item (_Choosing the model_, below), and enough credits for the input the run sends. A script with no `realm.resolve` sets both to `0`.
+
+### Choosing the model
+
+A request that names no model asks a small, fast model, which suits sorting and repairing data. Analysis that needs a model that reasons, a long prompt, or a long answer names one with the `model` option. These options work only in an automation run, a Preview included: a script run by hand through `run-realm-code` is refused when it names one. The request is still a `realm.resolve`: billed to the run as AI credits, counted against `resolveCalls` and `aiCredits`, and written the same way whether batched AI is on or off.
+
+```js
+const { output } = await realm.resolve({
+  model: "anthropic/claude-haiku-5.5",
+  reasoning: { effort: "high" },
+  system: analysisGuide, // long text every request in the run shares
+  instruction: "Analyse the forecast for this resort.",
+  input: { resort, conditions },
+  outputSchema: forecastSchema,
+  schemaInPrompt: true,
+  maxTokens: 64000,
+});
+if (!isValidForecast(output)) {
+  throw new Error(`The analysis of ${resort.name} doesn't match its schema`);
+}
+```
+
+| Option | What it does |
+| --- | --- |
+| `model` | An OpenRouter model id from the models the AI assistant offers, or the default model, `openai/gpt-4.1-mini`, by name. Boxel refuses any other before sending, and the refusal lists the models it takes. |
+| `reasoning` | `{ effort: 'low' \| 'medium' \| 'high' }` for a model that reasons. The reasoning is left out of the answer, but its tokens count toward `maxTokens` and are billed as output, so leave room for them: a high effort can think for tens of thousands of tokens. |
+| `system` | Long guidance sent before the request: up to 1,000,000 characters with a named model, 32,000 without. Requests in a run that share the same `system` share a prefix the provider caches, so a request sent after the cache is written pays less to read it. Keep the text the same, byte for byte, across the run's requests. |
+| `schemaInPrompt` | `true` writes `outputSchema` into the prompt rather than enforcing it strictly. Use it for a schema too large or too rich for strict output (any JSON Schema, up to 256 KiB). Boxel takes the JSON object out of the answer, and the script checks it against the schema. |
+
+- **Larger limits with a named model.** A request that names a model takes an `instruction` of up to 64,000 characters, up to 2 MiB of `input` and `error` (the error a script passes as evidence for a repair), and a `maxTokens` of up to 256,000. Naming the default model gets these limits too. The model's own limits still apply: its context window holds the whole request plus `maxTokens`, and `maxTokens` can't pass what the model writes in one answer. A request past either is refused before the model runs. It costs no credits but counts against `resolveCalls`, and its error names the limit and the fix, for example _"the request doesn't fit anthropic/claude-haiku-5.5's context window of 200,000 tokens … Send less (split the input across several requests), lower maxTokens, or name a model with a larger context window"_.
+- **A request past the default model's limits says how to fix it.** Its error names the limit and how much more a request that names a model takes. Name a model, rather than trimming input the work needs.
+- **`aiCredits` counts each request at its most** until its cost is in: a token for every byte of the request, `system` text included, and `maxTokens` of output, at the model's highest rates (for input, the higher of its prompt and cache-write rates). The prompt cache lowers what a request is billed, never what it holds against `aiCredits`. A large `maxTokens` on a strong model holds many credits per request, and requests in flight together hold theirs at once, so size `aiCredits` for the requests a run sends together, not only for what they usually cost.
+- **Requests in flight together.** Start the requests together with `Promise.all`. With a shared `system`, send one request first and the rest together after it answers: requests that start together each write the cache rather than read it. A run sends up to 8 at once, as many as Boxel lets one person have in flight; the rest wait for a slot. Each may take up to 10 minutes, and all of them share the run's `seconds`, at most 1,200. A run of many slow requests sends fewer, splits the work across runs, or turns on batched AI.
 
 ## Batched AI
 
@@ -606,6 +638,7 @@ if (failed === 0) {
 - **Late answers.** A batch that wasn't answered by its deadline, or that failed, expired or was canceled, or whose answers Boxel can't read, has its requests sent again at the normal price when the run goes on. The script needn't tell: Boxel reports in the run whether the batch completed or its requests were sent at the normal price.
 - **Pausing** the automation, or its waiting for a key approval, holds a waiting run; a run that is going on after its batch finishes first. Resume lets it go on, acting as and charged to whoever resumed. Removing the automation cancels it; the batch is paid for either way.
 - **Size the limits for the batch.** Each request counts against `resolveCalls` once. A batch holds twice its requests' worst case against `aiCredits` until it is answered, so a missed deadline can't overspend: set `aiCredits` to at least twice what the run's requests can cost at the normal price. A batch that would pass `aiCredits` isn't sent, and the run's requests go at the normal price from then on, saying so only in the run's log, so a card sized for the normal price never batches. The times the script runs share the run's one `seconds` limit, each running the script from the start again, and a late batch's requests are sent again at the normal price inside it before the script runs, so leave `seconds` room for the script to run a few times and for those requests.
+- **One model per batch.** The options in _Choosing the model_ batch like any request, and the script doesn't change. A batch goes to one model, so requests waiting together that name different models go at the normal price, and the run goes on batching the requests it waits on next.
 - **A Preview never batches.** It sends each `realm.resolve` at once, at the normal price, charged to the person who clicked, in one pass, so it shows what the run would save without waiting. Keep a Preview's AI requests small: they cost the normal price. Don't branch on `dryRun` around `realm.resolve`.
 - **A Run now batches**, as a scheduled run does, so with `batchedAI` on its changes land only once its batch is answered, up to the deadline. Don't offer a Run now to a person who wants the work done now on a card with batched AI on; a Preview shows the result at once.
 
@@ -744,6 +777,6 @@ The catalog's own example shows a card and script side by side: `automation/Auto
 - Each other workspace the script reads is listed in `realms`, each one it writes is listed with `"access": "write"`, the person who will pay is a realm administrator of every listed workspace, the script reaches those workspaces by full URL, and each cross-workspace write builds its path from a stable key and compares first.
 - Each outside call that changes something sits behind a `realm.current.automation.dryRun` check that logs what the call would send, comes after the workspace writes the call depends on, carries the data in the request rather than a workspace URL, and sends an idempotency key built from the item's own id where the service reads one (where the service reads none, the script records each change on the item's card and looks the item up first where the service allows).
 - A later step reads what the run wrote with `realm.cards.get` on a path built from the item's key, or from a `Map` in the script, never with `realm.cards.search`.
-- Rules settle what rules can; a list of more than a few dozen items is reshaped with one `realm.transform` call, not a JavaScript loop or a call per item; `realm.resolve` gets one combined request with a closed schema.
+- Rules settle what rules can; a list of more than a few dozen items is reshaped with one `realm.transform` call, not a JavaScript loop or a call per item; `realm.resolve` gets one combined request with a closed schema, or names a model (with `schemaInPrompt` and the script checking the answer) when the work needs more than the default model's limits.
 - `batchedAI` is on only for AI requests that can wait, with a deadline of an hour or more and shorter than the time between scheduled runs, and `aiCredits` at least twice what the run's requests cost at the normal price; the script is the one it would be without batching, starts its `realm.resolve` requests together, builds every call from the workspace and `realm.current.automation` (times from `scheduledAt`, never the clock or `Math.random()`), and catches a request's error and leaves the cursor for the next run.
 - The person confirms the trigger, the estimate and the monthly cap in the chat before anything runs, and each `realm.automations.preview`, `runNow` or `switchOn` call names the card's path as a string.
