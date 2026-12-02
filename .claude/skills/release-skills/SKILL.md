@@ -33,9 +33,19 @@ LAST=$(git tag --list 'v*' --sort=-v:refname | head -1)
 CURRENT=$(git show origin/main:.codex-plugin/plugin.json | jq -r .version)
 echo "last tag $LAST, manifest $CURRENT"
 git log --oneline "$LAST..origin/main"
+
+# The release boxel pins, read from a cardstack/boxel checkout.
+BOXEL=/path/to/boxel
+git -C "$BOXEL" fetch origin
+PIN=$(git -C "$BOXEL" show origin/main:.claude-plugin/marketplace.json \
+  | jq -r '.plugins[] | select(.name=="boxel-skills") | .source.ref')
+echo "boxel pins $PIN"
 ```
 
-- No commits since `$LAST`: there is nothing to release. Stop and say so.
+A tag exists only for a published release, because the workflow's drafts have none. So `$LAST` is the newest published release.
+
+- Boxel's pin is behind `$LAST`: the pin PR for that release was never opened, or never merged. Look for an open one first (`gh pr list -R cardstack/boxel --search "Pin boxel-skills in:title"`). If there is none, run step 4 with `V=${LAST#v}` before anything else.
+- No commits since `$LAST`: there is nothing new to release. Stop and say so, after handling the pin check above.
 - Manifest already ahead of `$LAST` (a bump merged without a release): skip step 1 and run the workflow.
 - Otherwise the next version is a patch bump of `$CURRENT` (`0.1.24` → `0.1.25`) unless the person asks for another one.
 
@@ -46,8 +56,7 @@ git log --oneline "$LAST..origin/main"
 ```sh
 V=0.1.25   # the new version, without the v
 git switch -c "release-v$V" origin/main
-jq --arg v "$V" '.version = $v' .codex-plugin/plugin.json > /tmp/codex-plugin.json \
-  && mv /tmp/codex-plugin.json .codex-plugin/plugin.json
+perl -pi -e "s/\"version\": \"\Q$CURRENT\E\"/\"version\": \"$V\"/" .codex-plugin/plugin.json
 git diff   # one line changed
 git commit -am "Set the Codex manifest version to $V for the v$V release"
 git push -u origin "release-v$V"
@@ -56,16 +65,18 @@ gh pr create -R "$REPO" --base main \
   --body "Bumps the version so the Release workflow can draft v$V from main."
 ```
 
-If `jq` reformats other lines, make the edit by hand instead: the diff should be the version line only.
+Don't rewrite the file with `jq`. It reformats the `capabilities` array, and the diff should be the version line only.
 
 Then wait for the PR to merge before step 2. CI here is `Validate plugin`. Don't merge it yourself unless the person tells you to.
 
 ## 2. Run the Release workflow
 
 ```sh
+SINCE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 gh workflow run release.yml -R "$REPO" --ref main
-# The run takes a few seconds to appear; list again if this picks up the previous one.
-RUN=$(gh run list -R "$REPO" --workflow release.yml -L 1 --json databaseId --jq '.[0].databaseId')
+# The run takes a few seconds to appear: repeat until RUN is not empty.
+RUN=$(gh run list -R "$REPO" --workflow release.yml --created ">=$SINCE" -L 1 \
+  --json databaseId --jq '.[0].databaseId // empty')
 gh run watch -R "$REPO" "$RUN" --exit-status
 ```
 
@@ -74,13 +85,18 @@ When it succeeds, the run summary links the draft. Find it with `gh release view
 When it fails:
 
 - `v<version> already exists. Bump version on main first.` The bump from step 1 hasn't merged, or the version was already released. Check `main`'s manifest.
-- `A release named v<version> already exists, maybe as a draft.` An earlier run left a draft. Publish that one (step 3) if it was drafted from the commit you want, or delete it with `gh release delete "v$V" -R "$REPO"` and run again.
+- `A release named v<version> already exists, maybe as a draft.` An earlier run left a draft. Its target commit is `gh release view "v$V" -R "$REPO" --json targetCommitish --jq .targetCommitish`. Publish that draft (step 3) if the target is the commit you want, or delete it with `gh release delete "v$V" -R "$REPO"` and run again.
 
 Commits merged to `main` after step 1 are included too: the draft targets `main`'s HEAD when the workflow runs.
 
 ## 3. Publish the draft
 
-**Publishing deploys the skills to production. Confirm with the person before you publish, even if they asked for the release as a whole.** Show them the draft URL and the commits going out (`git log --oneline "$LAST..v$V"` after fetching tags, or the draft's generated notes).
+**Publishing deploys the skills to production. Confirm with the person before you publish, even if they asked for the release as a whole.** Show them the draft URL and the commits going out. The draft has no tag yet, so list them from the commit the draft targets:
+
+```sh
+TARGET=$(gh release view "v$V" -R "$REPO" --json targetCommitish --jq .targetCommitish)
+git fetch origin && git log --oneline "$LAST..$TARGET"
+```
 
 The workflow doesn't publish the draft itself: a release published with the workflow's `github.token` starts no other workflow, so the production sync would never run. A person publishes it from the release page, or you publish it with the person's own `gh` credentials, which do trigger workflows:
 
@@ -88,16 +104,18 @@ The workflow doesn't publish the draft itself: a release published with the work
 gh release edit "v$V" -R "$REPO" --draft=false --latest
 ```
 
-Then check that both `release: published` workflows ran on the tag and passed:
+Then watch both `release: published` workflows on the new tag until they finish. For a `release` run, `--branch` matches the tag. Repeat the list until it shows both workflows:
 
 ```sh
-gh run list -R "$REPO" --event release -L 4 \
-  --json workflowName,headBranch,status,conclusion,url \
-  --jq '.[] | "\(.workflowName) \(.headBranch) \(.status) \(.conclusion) \(.url)"'
+gh run list -R "$REPO" --event release --branch "v$V" \
+  --json databaseId,workflowName --jq '.[] | "\(.databaseId) \(.workflowName)"'
+gh run watch -R "$REPO" <id> --exit-status   # once for each run
 ```
 
 - **Sync to Workspace** pushes `skills/` to the production realm. If it failed, the in-app assistant is still on the previous release. Read the logs (`gh run view <id> -R "$REPO" --log-failed`) and re-run it once the cause is fixed (`gh run rerun <id> -R "$REPO"`).
 - **Check plugin version** fails if the tag doesn't match the manifest version. That can only happen with a release made by hand. Boxel refuses to pin such a release, so bump the version again and cut a new release rather than pinning this one.
+
+Go on to step 4 only when both runs are green. The pin PR's body says production already syncs from the release.
 
 ## 4. Move the pin in cardstack/boxel
 
@@ -110,12 +128,13 @@ Edit the `ref` of the `boxel-skills` entry in both files, and change nothing els
 
 ```sh
 git switch -c "bump-boxel-skills-v$V" origin/main
-sed -i "s/\"ref\": \"$LAST\"/\"ref\": \"v$V\"/" \
+OLD=$(jq -r '.plugins[] | select(.name=="boxel-skills") | .source.ref' .claude-plugin/marketplace.json)
+perl -pi -e "s/\"ref\": \"\Q$OLD\E\"/\"ref\": \"v$V\"/" \
   .claude-plugin/marketplace.json .agents/plugins/marketplace.json
 git diff   # exactly two lines, one per file
 ```
 
-The `sed` assumes the `boxel-skills` entry is the only one in each file that pins `$LAST`. Read the diff to confirm it changed those two lines and nothing else.
+The edit reads the old ref from the file, so it works however far behind the pin is. It assumes no other entry pins the same ref, so read the diff to confirm it changed those two lines and nothing else.
 
 Run the gate locally before you push. It fetches the pinned tag and checks that both refs agree and that the tag's Codex manifest version equals the tag:
 

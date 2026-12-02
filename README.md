@@ -37,7 +37,7 @@ A release is a published GitHub release whose tag is `v<version>`, where `<versi
 
 Claude Code and Codex users get a release once the boxel monorepo moves its pin: the `ref` of the `boxel-skills` entry in both `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`. The monorepo's Software Factory and test suites read the same tag. The pin must name a published release: the monorepo's tests clone the tag, and a draft has none.
 
-An agent session started in this repository can walk all four steps with the `release-skills` project skill (`.claude/skills/release-skills/SKILL.md`), which also checks that each step landed and opens the boxel pin PR.
+A Claude Code or Codex session started in this repository can walk all four steps with the `release-skills` project skill (`.claude/skills/release-skills/SKILL.md`; Codex reads it through the `.agents/skills` symlink). The skill checks that each step landed and opens the boxel pin PR.
 
 ## Layout
 
