@@ -644,6 +644,11 @@ is reported with the code lowering gives it (`slot-out-of-place`,
 `label` and on a URL that isn't `https:` (a local stub's, while
 developing).
 
+On a boxel-cli profile signed in with OAuth, every `boxel keys` command
+below asks the user to sign in in the browser and runs only in their own
+terminal, `--yes` or not. Who runs which command is in
+[`card-operations-authoring`](../card-operations-authoring/SKILL.md) §2.
+
 The user approves and checks the operations from the CLI too. For the PR
 inbox in §6, defined in `pr-inbox.gts` in the workspace (`--operation` takes
 the module relative to `--realm`, or its full URL):
@@ -703,8 +708,8 @@ boxel operations invoke <card-url> <operation> --params '<its params, as JSON>'
   the window's approval for that batch and finishes when the window does, so
   it needs someone at the browser and can't run in a script, `--yes` or not.
   An approval that only reuses where the key already goes finishes in the
-  terminal. `boxel keys swap` works the same way. Run without a terminal,
-  any approval needs `--yes`. The window approves every slot of an
+  terminal. `boxel keys swap` works the same way. Run without a terminal on
+  a profile signed in with Matrix, any approval needs `--yes`. The window approves every slot of an
   operation, so `--slot` works only where the key already goes.
 - **`pending`** lists the approvals that need approving again: one whose
   request changed since it was approved (even before any call has found it),

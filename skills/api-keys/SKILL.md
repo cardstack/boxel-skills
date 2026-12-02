@@ -713,7 +713,10 @@ and connects an account through it; registering the app with the service, as
 above, comes first. The client secret is typed at a masked prompt in the
 user's own terminal (or read from a file they name with `--key-file`), never
 given as an argument or passed through the chat, and no command prints a
-token. Who runs which command, and the browser sign-in these need, are in
+token. On a boxel-cli profile signed in with OAuth, each `boxel keys`
+command asks the user to sign in in the browser and runs only in their own
+terminal, never from yours. Who runs which command, and the browser sign-in
+these need, are in
 [`card-operations-authoring`](../card-operations-authoring/SKILL.md) §2:
 
 ```bash

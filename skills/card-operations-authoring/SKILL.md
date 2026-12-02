@@ -1,6 +1,6 @@
 ---
 name: card-operations-authoring
-description: 'Use when adding an operation to a card — "let users add a comment / invite a guardian / create a linked X from this card", "batch create and link", "append to a log without loading the card", "a saved search on this card type", "hide the button if they can''t". Covers declaring `@operation` as data (the base operations, `params`, the typed references, the sugar clauses and the `bxl` escape hatch, `links`, `html`, `label`), `callApi` requests with credential slots, invoking through `operations()` and `atomic()`, `nonGrantable`, what a policy does to a batch and to a search, hiding a control with `@context.canInvoke` and `_capabilities`, what lowering refuses, and the refusals a caller sees. Activates on `@operation`, `callApi`, `google-service-account`, "Google Sheets API", `{{userKey}}`, `{{apiKey}}`, `binding-not-approved`, `operations(`, `atomic(`, `appendContainsMany`, `appendLine`, `nonGrantable`, `operation-not-permitted`, `policyScopedRealms`, `canInvoke`, `_capabilities`, "card operation", "named operation".'
+description: 'Use when adding an operation to a card — "let users add a comment / invite a guardian / create a linked X from this card", "batch create and link", "append to a log without loading the card", "a saved search on this card type", "hide the button if they can''t". Covers declaring `@operation` as data (the base operations, `params`, the typed references, the sugar clauses and the `bxl` escape hatch, `links`, `html`, `label`), `callApi` requests with credential slots, invoking through `operations()` and `atomic()`, `nonGrantable`, what a policy does to a batch and to a search, hiding a control with `@context.canInvoke` and `_capabilities`, what lowering refuses, and the refusals a caller sees. Activates on `@operation`, `callApi`, `google-service-account`, "Google Sheets API", `{{userKey}}`, `{{apiKey}}`, `binding-not-approved`, `operations(`, `atomic(`, `appendContainsMany`, `appendLine`, `nonGrantable`, `operation-not-permitted`, `policyScopedRealms`, `canInvoke`, `_capabilities`, "card operation", "named operation", "An app connected with OAuth may not change realm.json''s policy or config".'
 boxel:
   kind: skill
 ---
@@ -365,25 +365,41 @@ boxel keys connect <name> --client <app> [--realm <url>]  # sign in at the servi
 ```
 
 `replace`, `delete` (`--yes` without a terminal), `unshare` and `swap` (put
-one of their keys into a realm's suspended share) work alike.
+one of their keys into a realm's suspended share) work alike. On a profile
+signed in with OAuth none of these runs without a terminal, `keys sign-in`
+included (below).
 
 **A stored or shared key fills nothing by itself.** Approving the operation in
 the secure window is what names a key for a slot. Storing or sharing a key
 without that approval leaves a slotted operation refused
 `binding-not-approved`.
 
-**Changing a key needs the CLI signed in to manage keys.** A profile added
-with `boxel profile add` through the browser already is; otherwise
-`boxel keys sign-in` opens Boxel's sign-in in the browser and waits. Run at a
-terminal, a change that finds no sign-in opens it itself; run without one, it
-refuses and says to run `boxel keys sign-in`. `boxel keys status` says which.
+**From the CLI, changing a key needs a browser sign-in.** `boxel profile list` shows how the
+active profile signed in (`Sign-in: Matrix` or `Sign-in: OAuth`).
+
+- **Signed in with Matrix:** the CLI keeps a sign-in to manage keys. A profile
+  signed in with Matrix through the browser already has one;
+  otherwise `boxel keys sign-in` opens Boxel's sign-in in the browser and
+  waits. Run at a terminal, a change that finds no sign-in opens it itself;
+  run without one, it refuses and says to run `boxel keys sign-in`.
+  `boxel keys status` says which.
+- **Signed in with OAuth:** every `boxel keys` command, `list` and `show`
+  included, opens a browser sign-in for that one command and keeps nothing
+  (`keys sign-in` and `keys status` only say so). Without a terminal it
+  refuses, so you can't run it from your own shell. Give the user the
+  commands to run in their own terminal. Say first that each one asks them to
+  sign in in the browser, and ask for as few as the task needs: the `share` or
+  `connect` itself, not a `list` beforehand to check. Don't switch or add a
+  profile to get round it: which sign-in to use is the user's call. In the
+  app, the user adds and shares keys in the secure window instead.
 
 **Who types the value.** Never ask for a key's value, repeat it, or put it in
 a command line.
 
 - In Claude Code, have the user run `boxel keys add <name>` (or `replace`) in
-  their own terminal, or run it yourself with `--key-file <path>` for a file
-  the user names. The other commands you can run.
+  their own terminal, or, on a profile signed in with Matrix, run it yourself
+  with `--key-file <path>` for a file the user names. The other commands you
+  can run on a profile signed in with Matrix.
 - In the app, open the secure window with the `open-secure-window` tool
   ([`api-keys`](../api-keys/SKILL.md)); the user types the value there.
 
@@ -515,6 +531,12 @@ query filters. A link to the person acting is a `params` member declared
 approver, a threshold, a default — without hard-coding it. A realm that
 configures no such setting refuses the invocation rather than resolving the
 marker to nothing.
+
+A `realmConfig` value is set in `realm.json`'s `config`. From a boxel-cli
+profile signed in with OAuth the realm refuses that change: write out the
+`config` entries and ask the user to set them in the Boxel app, as
+[`realm-policy-authoring`](../realm-policy-authoring/SKILL.md) §1 ("From a
+boxel-cli profile signed in with OAuth") describes.
 
 ### The sugar clauses
 
