@@ -37,6 +37,8 @@ A release is a published GitHub release whose tag is `v<version>`, where `<versi
 
 Claude Code and Codex users get a release once the boxel monorepo moves its pin: the `ref` of the `boxel-skills` entry in both `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`. The monorepo's Software Factory and test suites read the same tag. The pin must name a published release: the monorepo's tests clone the tag, and a draft has none.
 
+An agent session started in this repository can walk all four steps with the `release-skills` project skill (`.claude/skills/release-skills/SKILL.md`), which also checks that each step landed and opens the boxel pin PR.
+
 ## Layout
 
 - `skills/` — the skills realm's root, synced to `https://app.boxel.ai/skills/`, so `skills/boxel/SKILL.md` is served at `https://app.boxel.ai/skills/boxel/SKILL.md`. It holds the skill trees (`<name>/SKILL.md` + `references/`), read by Claude Code, Codex, boxel-cli and the in-app AI assistant, beside the realm's own files: `index.md` (the entry document), `realm.json` and `index.json`.
