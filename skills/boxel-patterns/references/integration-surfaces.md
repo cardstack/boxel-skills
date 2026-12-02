@@ -327,7 +327,7 @@ Local CLI for realm sync, watching, checkpoints, federated search, and scripted 
 npx boxel profile [list|add|switch|remove|migrate]              Profile / environment management
 
 npx boxel realm create <name> <display-name>                    Create a realm on the server
-npx boxel realm list [--all-accessible|--hidden] [--json]       List realms in current profile
+npx boxel realm list [--all-accessible|--hidden] [--json]       List realms in current profile (--all-accessible and --hidden need a profile signed in with Matrix)
 npx boxel realm remove <realm-url>                              Remove a realm (destructive)
 npx boxel realm wait-for-ready --realm <url> [--timeout <ms>]   Block until the realm's index queue has drained (not a health check)
 npx boxel realm cancel-indexing --realm <url> [--cancel-pending] Cancel indexing jobs
