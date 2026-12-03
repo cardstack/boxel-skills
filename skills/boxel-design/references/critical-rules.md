@@ -116,10 +116,10 @@ the URL/ImageDef pair or `ImageSourceField` ([`base-field-catalog.md`](../../box
 
 Every element should demonstrate:
 
-- **Intentionality** — clear rationale for each decision (and you should be able to articulate it in stage 1 of the playbook).
+- **Intentionality** — clear rationale for each decision (and you should be able to articulate it in stage 2 of the playbook, the mockup).
 - **Craft** — obsessive attention to detail.
 - **Innovation** — at least one fresh perspective.
 - **Coherence** — a unified vision throughout.
 - **Surprise** — something unexpected yet perfect.
 
-If the final card has none of those, the design-playbook stage 1 wasn't run honestly — the "internal taste-maker" was satisfied with the LLM default. Go back and redo stage 1 with a more demanding taste-maker held in mind.
+If the final card has none of those, the design-playbook's mockup stage wasn't run honestly — the "internal taste-maker" was satisfied with the LLM default. Go back and redo the mockup with a more demanding taste-maker held in mind.

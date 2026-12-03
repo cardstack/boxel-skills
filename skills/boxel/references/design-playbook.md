@@ -1,10 +1,10 @@
-# Design Playbook — Mockup → Extract → Tokenize → Derive
+# Design Playbook — Theme → Mockup → Refine → Derive
 
-> This playbook replaces the "build a fitted layout from a recipe" approach. It puts the design FIRST and the system SECOND — the inverse of theme-first. Use it for any CardDef whose visual identity matters. Skip for utility cards.
+> This playbook replaces the "build a fitted layout from a recipe" approach. The design decisions come first and live in the Theme; the templates arrange them on its tokens. Use it for any card a person will look at. Skip it only for utility cards.
 
 ## Why this exists
 
-The cards that look best in this workspace share one thing: **they were designed by an agent that hadn't been told what design rules to follow.** Direct hex colors. Named fonts. Specific pixel sizes. Real editorial decisions.
+The cards that look best in this workspace share one thing: **they were designed by an agent that hadn't been told what design rules to follow.** A specific palette. Named fonts. Deliberate sizes. Real editorial decisions.
 
 Modern Sonnet/Opus models have strong intrinsic visual taste from training on Pentagram-quality work. When unconstrained, they reach for those decisions. When the skill tree prescribes tokens, ratios, layout patterns, the ceiling drops to "fine." This playbook keeps that taste in charge: the Theme holds the decisions taste makes, decided first, and the mockup arranges them.
 
@@ -198,9 +198,9 @@ The production agent copies these specs. Without them, fitted/embedded/atom land
 
 | Stage | Goal | Deliverable | Variables? |
 |---|---|---|---|
-| 1. Mockup | Make it look right at full size | `static isolated` template, hardcoded everything | NO |
-| 2. Extract | Capture the design DNA | A `StructuredTheme` (or richer) whose `rootVariables` ARE the mockup's palette | — |
-| 3. Tokenize | Make it editable through the theme | Rewrite isolated to consume `var(--*)` references | YES (now) |
+| 1. Theme first | Decide the design DNA | A catalog Theme that fits, or a new `StructuredTheme` (or richer) holding the palette, fonts and radius, linked from every instance | — |
+| 2. Mockup | Make it look right at full size | `static isolated` template on the Theme's tokens | YES |
+| 3. Refine | Fix what looks wrong in the theme | Changes to the Theme card; the template keeps reading tokens | YES |
 | 4. Derive | Take the identity to constrained formats | `fitted` + `embedded` + (optional) `atom`, all consuming the theme. **Fitted MUST feature the card's media.** | YES |
 
 Push to the realm after each stage so you can compare visually.
@@ -211,7 +211,7 @@ Push to the realm after each stage so you can compare visually.
 
 ## Stage 1 — Theme first
 
-**Decide the Theme before the first template.** The catalog search the build already ran covers `Theme`: when a catalog Theme fits the feel, link it from every instance and move on. Otherwise write a new one now, from the feel the prompt or the user chose ("calm and green", "warm and bookish", or the *How should it feel?* answer): that feel is the decision. When the request names no feel, choose one that suits the subject and name it in the last message: a missing feel is a decision left to you, not a reason to skip the Theme. Only a utility card (a settings or data-only record) keeps Boxel's defaults and links no Theme.
+**Decide the Theme before the first template.** Search the catalog for a `Theme` instance (`catalog-reuse`: an instance search, for content to point a relationship at), or use the one an earlier search found: when a catalog Theme fits the feel, link it from every instance and move on. Otherwise write a new one now, from the feel the prompt or the user chose ("calm and green", "warm and bookish", or the *How should it feel?* answer): that feel is the decision. When the request names no feel, choose one that suits the subject and name it in the last message: a missing feel is a decision left to you, not a reason to skip the Theme. Only a utility card (a settings or data-only record) keeps Boxel's defaults and links no Theme.
 
 Put every decision the feel implies into the theme: the palette, the faces, the radius. The Theme card IS the design DNA, and the mockup reads it.
 
@@ -318,14 +318,14 @@ If any answer is "no", iterate before stage 3.
 
 The mockup already reads the Theme, so refining is a change to the Theme card, not to the template: a colour or font that looks wrong is changed there, and every card follows.
 
-- Before you call the build done, search the styles of every `.gts` you wrote for `#`, `rgb(`, `hsl(` and `oklch(` (the build check's item 13). Each hit moves into the theme under its contract role and the template uses the token: `var(--foreground)`, `var(--background)`, `var(--accent)` and so on.
+- Before you call the build done, search the `<style>` blocks of every `.gts` you wrote for `#`, `rgb`, `hsl`, `oklch` and named colours such as `white` or `black` (the build check's item 13 lists the allowed exceptions). Each hit moves into the theme under its contract role and the template uses the token: `var(--foreground)`, `var(--background)`, `var(--accent)` and so on.
 - A `font-family` written in a template → `var(--boxel-heading-font-family)` and friends; if it sat on an `h1`, delete the declaration — `CardContainer` already gives `h1`/`h2`/`h3` their roles, the root the body role, and `small` the caption role (see the contract reference)
 - A `letter-spacing: 0.22em` on an eyebrow → `var(--boxel-eyebrow-letter-spacing)`
-- A `box-shadow` you used twice → the nearest `var(--shadow-lg)` / `var(--shadow-xl)`; if used once, leave inline
+- A `box-shadow` → the nearest `var(--shadow-sm)` … `var(--shadow-xl)`; a shadow is never inline, because its colour is a literal
 
 **Do not add what `CardContainer` already provides.** The host wraps every render in a themed container that sets, on the root, `background-color: var(--background)`, `color: var(--foreground)`, and the whole `body` typography role (family, size, weight, line-height, letter-spacing), and via `@layer reset` gives `h1` the `heading` role, `h2` `sectionHeading`, `h3` `subheading`, `small` the `caption` role, `h4`–`h6` the body size, and zero margins to headings and `p`. Once your theme carries those values, do not add the matching declarations to the template — not as tokens, not as literals. Write a declaration only where the design deviates — an `h2` that should read as the `heading` role, a `span` styled as an eyebrow, a `fitted` root that switches to `--card` / `--card-foreground`. Full list: `boxel-ui-guidelines/references/theme-token-contract.md`, "What CardContainer already applies".
 
-**Rule of two, for sizes, spacing and shadows:** if a value appears once, leave it inline; if it appears twice or more, it belongs in a theme field. A colour is never inline: it is always a theme token. A value with no contract role is either inlined or, if the design truly needs it as a variable, a reason to use `BrandGuide` and its `customCssVariables`.
+**Rule of two, for sizes and spacing:** if a value appears once, leave it inline; if it appears twice or more, it belongs in a theme field. A colour is never inline: it is always a theme token. A value with no contract role is either inlined or, if the design truly needs it as a variable, a reason to use `BrandGuide` and its `customCssVariables`.
 
 Every instance links the Theme (`cardInfo.theme`), or its card type computes `cardTheme`. Push the updated `.gts` and the instance JSON.
 
@@ -415,9 +415,8 @@ When the build is done, run the builder's pass/fail [build check](../../design-r
 
 ## When to skip the playbook
 
-- Utility cards (lookup tables, internal config)
+- Utility cards: lookup tables, internal config, settings or data-only records, and cards whose primary surface is the edit form rather than the read view
 - Field types not meant to be rendered on their own (compound fields wrapped by a parent)
-- Cards whose primary surface is the edit form, not the read view
 
 For everything else — anything a user will SEE — run the playbook.
 

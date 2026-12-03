@@ -78,9 +78,9 @@ raster; without it the service returns SVG).
   hero (`?text=Paris%2C+Texas+still`), a name alone in a tile. When one URL also serves a small
   avatar, label it for the panel, never with initials. A slot name alone (`image1`) is not a label.
 - **Colours:** from the theme, without `#`: a surface two steps off the page (`--muted`, not `--card`)
-  and the muted text colour, so the placeholder stays quieter than the content around it. With no
-  theme yet (a stage-1 mockup), `e5e7eb` and `6b7280`, switched to the theme's once it exists; the
-  colours are fixed in the URL, so a later theme change means rewriting them.
+  and the muted text colour, so the placeholder stays quieter than the content around it. Only a utility
+  card has no theme; it uses `e5e7eb` and `6b7280`. The colours are fixed in the URL, so a later
+  theme change means rewriting them.
 - **Size:** about twice the largest size it is shown at, shaped like the slot: poster 2:3
   (`600x900`), still 16:9 (`1280x720`), full-width hero 16:9 (`1920x1080`), listing or dish 4:3
   (`800x600`), avatar or product 1:1 (`400x400`).

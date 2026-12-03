@@ -211,7 +211,7 @@ The fitted format keeps the preview compact in the 13.75rem rail.
 - **Scroll-spy via `IntersectionObserver` is a follow-up improvement.** Most cards land first with click-only highlight (set `activeSection` in the click handler). Wire IntersectionObserver later only if real users complain that the active state drifts during free scrolling.
 - **`scroll-margin-top` on section wrappers.** Without it, scrolled-to sections land flush with the nav rail top edge. Set 1–2rem so the section title has breathing room above.
 - **The nav header is sticky inside an `overflow-y: auto` rail.** That works on most browsers; old iOS Safari occasionally needs `-webkit-overflow-scrolling: touch` on the rail. Skip unless your audience demands it.
-- **Theme tokens for `.nav-btn.active`.** Use the theme's primary color (or a section-specific accent), not a hard-coded purple. Theming a 6-color palette is part of the design playbook stage 2.
+- **Theme tokens for `.nav-btn.active`.** Use the theme's primary color (or a section-specific accent), not a hard-coded purple. Choosing the palette is part of the design playbook's stage 1, the Theme.
 - **Mobile fallback.** At <800px, the grid collapses; the nav rail goes above the main, becomes a horizontal scroller. Test before shipping; otherwise the rail breaks the page.
 
 ## Source

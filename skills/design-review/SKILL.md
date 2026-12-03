@@ -450,12 +450,11 @@ Report as one block per card, then iterate the failing formats alone.
 
 ## Reviewing work in progress
 
-A review run on a Stage 1 or 2 mockup, before the build is themed, sees deliberately hardcoded work:
-real hex, named fonts, no `var(--*)`, one or two instances per CardDef. **Both are the correct state
-at that point and neither is a finding.** Judge the layout on the content that is there; "needs more
-rows to evaluate" is not a review. Do not report literal colours, a missing theme link or
-untokenized values: tokenizing early pushes the build to fix values before the design is settled.
-This applies only before theming. A review of finished work (*Scoring existing work*) never uses it.
+A review run on a Stage 2 mockup sees a first pass: one or two instances per CardDef, and a Theme
+that is not refined yet. **That is the correct state at that point and not a finding.** Judge the
+layout on the content that is there; "needs more rows to evaluate" is not a review. The mockup is
+already on the Theme's tokens, so a literal colour or a missing theme link is a finding at any stage.
+A review of finished work (*Scoring existing work*) never uses this section.
 
 What *is* fair game at every stage: everything visual, plus `border-radius`, `border`, `box-shadow`
 or `overflow: hidden` on a format's outermost element, which the host owns

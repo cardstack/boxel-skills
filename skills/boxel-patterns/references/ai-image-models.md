@@ -48,4 +48,4 @@ When the user asks for ChatGPT-style images instead of Gemini, route through Ope
 | In-card AI image generation feature | OpenRouter proxy + `UploadImageCommand` into the realm |
 | Generic placeholder gradient | CSS `linear-gradient(...)`, no model needed |
 
-For card-side image generation patterns, see `boxel-patterns/patterns/integrate-openrouter-image-generation/` and the brand-guided imagery section in `boxel/references/design-playbook.md` Stage 1.
+For card-side image generation patterns, see `boxel-patterns/patterns/integrate-openrouter-image-generation/` and the brand-guided imagery section in `boxel/references/design-playbook.md` Stage 2.

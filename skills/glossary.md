@@ -169,9 +169,9 @@ The five formats every CardDef can declare via `static <format> = class extends 
 
 The 4-stage recommended process for any user-facing card:
 
-1. **Stage 1 — Mockup with no variables.** Direct hex colors, named fonts, specific pixel sizes. Trust intrinsic taste. Pentagram art-director / internal-taste-maker brief.
-2. **Stage 2 — Extract theme DNA.** Audit the mockup; pull out color tokens, typography pair, spacing rhythm, asset direction.
-3. **Stage 3 — Tokenize.** Replace direct hexes/fonts/sizes with `var(--*)` references; build a Theme card whose fields hold them under the token contract names.
+1. **Stage 1 — Theme first.** Link a catalog Theme that fits the feel, or write a `StructuredTheme` holding the palette, fonts and radius; link it from every instance.
+2. **Stage 2 — Mockup on its tokens.** The isolated template, on `var(--*)` tokens from its first line. Trust intrinsic taste. Pentagram art-director / internal-taste-maker brief.
+3. **Stage 3 — Refine in the theme.** A colour or font that looks wrong changes in the Theme card; the template keeps reading tokens.
 4. **Stage 4 — Derive fitted + embedded.** Walk the 16 named fitted sizes, verify type hierarchy + composition holds; build embedded from the most rest-friendly cell.
 
 → `boxel/references/design-playbook.md`

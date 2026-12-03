@@ -1,7 +1,7 @@
 ### Theme-First Principle
 
-- Decide whether the card needs a specific Theme or Brand Guide before generating code or styling. (See 3.1 Theme Linking Rules)
-- No theme link is needed for default styling: `boxel-ui`'s `theme.css` supplies every token's default, so an instance with no `cardInfo.theme` renders with the Boxel defaults.
+- Decide the card's Theme or Brand Guide before generating code or styling; only a utility card goes without one. (See 3.1 Theme Linking Rules)
+- Mechanically, no theme link is needed for default styling: `boxel-ui`'s `theme.css` supplies every token's default, so an instance with no `cardInfo.theme` renders with the Boxel defaults.
 - A linked Theme is layered over those defaults, not substituted for them: `theme.css` re-declares the token contract at every themed card boundary (`[data-boxel-theme-scope]`), so a Theme only overrides the tokens it defines and the rest reset to the light or dark defaults instead of inheriting from the surrounding chrome or an outer theme. Two things do pass through the boundary: the `--theme-*` typography knobs, which are deliberately left unset there, and the `--boxel-*` palette variables the defaults are written in. An ancestor that redefines a palette variable therefore changes what the reset tokens compute to inside the nested card; only a `BrandGuide` custom variable, a bare `Theme`, or host CSS can do that.
 - All CSS in production card templates must use theme variables (no hardcoded colors/spacing/fonts). (See 3.2 Canonical Theme Variables)
 - Theme linkage usually lives at `relationships.cardInfo.theme` on the card instance. CardDefs can also compute `cardTheme` from a parent object, realm default, or business rule.

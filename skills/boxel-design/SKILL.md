@@ -18,7 +18,7 @@ Visual decisions for Boxel cards.
 3. **Stage 3 — Refine** in the theme card: a colour or font that looks wrong changes there, not in the template. Stages 1 to 3 are one build, and the card is not done until the theme card is linked and no colour literal is left.
 4. **Stage 4 — Derive embedded + fitted** from the established visual identity. Fitted MUST feature the card's media if any.
 
-Read it in full before any user-facing card design. This skill (`boxel-design`) used to host a menu-driven discovery process; that was removed because curated style menus cap intrinsic LLM design taste at the menu authors' ceiling. Stage 1's "internal taste-maker held in mind" is the antidote — trust the model's taste, push past defaults.
+Read it in full before any user-facing card design. This skill (`boxel-design`) used to host a menu-driven discovery process; that was removed because curated style menus cap intrinsic LLM design taste at the menu authors' ceiling. Stage 2's "internal taste-maker held in mind" is the antidote — trust the model's taste, push past defaults.
 
 ## Check after the first mockup
 
@@ -145,7 +145,7 @@ never replace them. On `Surface:` the value is one of the names in
 [`surface-types.md`](references/surface-types.md), written exactly so; leave the line out when no surface
 fits. A skip records the one it took. The build reads all three lines as given: the look steers the
 mockup, the surface sets the shell, and the real-details line decides what the build may write about the user's
-business (the design-playbook's Stage 1 and critical-rules' *Never invent proof* both read it).
+business (the design-playbook's Stage 2 mockup and critical-rules' *Never invent proof* both read it).
 
 With no brief, the answers stay in the conversation and the build uses them.
 

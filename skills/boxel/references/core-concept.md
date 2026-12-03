@@ -325,7 +325,7 @@ The host renders against `this.cardTheme`. The DEFAULT computeVia just passes th
 });
 ```
 
-Boxel's default token values come from `theme.css` and need no Theme card. When a card should use a specific Theme, there are two ways to install it — pick whichever fits the schema:
+Boxel's default token values come from `theme.css` and need no Theme card; only a utility card should rely on them alone. To give a card its Theme, there are two ways to install it — pick whichever fits the schema:
 
 **(A) Per-instance assignment via `cardInfo.theme`.** The user (or your seed JSON) links a Theme on the instance. The default computeVia picks it up. Simplest case — covers most card types without a natural parent to inherit from.
 
