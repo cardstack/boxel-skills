@@ -1,6 +1,6 @@
 ---
 name: api-keys
-description: 'Use when a card or the AI assistant needs a user''s API key, or a key shared into a workspace — "this card needs my GitHub token", "the forecast operation was refused binding-not-approved", "let the user add their key", "share my key with this workspace", "add a key button". Also "sign in to GitHub from this card", "connect my account", "the operation was refused credential-rejected", "the service rejected my key", "should I register a GitHub App or an OAuth App". Covers getting a key from the user only through Boxel''s secure window, with the open-secure-window tool: opening it from a card through `@context.toolContext` or from the assistant, its modes (enter a key, replace the key an operation sends, share a key, connect an account through OAuth, approve a card''s requests for automations or also for when the card is opened, review what changed in them), passing only the operation the card is blocked on and letting the window gather the card''s other operations into one approval, what the tool answers, the blocked-popup fallback, telling the user to check the address bar, what to do when the service rejects a key (stop polling, offer Try again, and Reconnect, which opens the window to replace the key), OAuth clients and connections (when to use a connection rather than a static key, what the card declares, opening connect mode, `credential-rejected` and its reasons, sharing a client into a workspace, and why GitHub takes a GitHub App), and never asking for a credential in the chat or building a form for one. Also covers asking first with `@context.keyReadiness` — the answers (`ready`, `needs-connect`, `needs-approval`, `needs-reapproval`, `needs-admin`, `needs-sign-in`, `rate-limited`, `over-budget`), what a card shows for each and what the secure window can fix, and treating `undefined` as "not known yet" so prerendered HTML never shows Connect. Also covers a call refused for the key owner''s limits (`rate-limited`, `over-budget`, `rate-limit-unavailable`): backing off by `retryAfterSeconds` and saying the limit is reached without naming a budget. Activates on "approve", "Allow", "review changes", `needs-approval`, `needs-reapproval`, `open-secure-window`, `OpenSecureWindowTool`, `keyReadiness`, "secure window", "API key", "enter a key", "replace a key", "share a key", "OAuth", "connect", "Reconnect", "GitHub App", `{{userKey}}`, `{{apiKey}}`, `binding-not-approved`, `interactive-use-not-approved`, `anonymous-use-not-approved`, "On a schedule and when the card is opened", "people who aren''t signed in", "anonymous cap", `credential-rejected`, `rate-limited`, `over-budget`.'
+description: 'Use when a card or the AI assistant needs a user''s API key, or a key shared into a workspace — "this card needs my GitHub token", "the forecast operation was refused binding-not-approved", "let the user add their key", "share my key with this workspace", "add a key button". Also "sign in to GitHub from this card", "connect my account", "the operation was refused credential-rejected", "the service rejected my key", "should I register a GitHub App or an OAuth App". Covers getting a key from the user only through the Boxel popup, with the open-secure-window tool: opening it from a card through `@context.toolContext` or from the assistant, its modes (enter a key, replace the key an operation sends, share a key, connect an account through OAuth, approve a card''s requests for automations or also for when the card is opened, review what changed in them), passing only the operation the card is blocked on and letting the window gather the card''s other operations into one approval, what the tool answers, the blocked-popup fallback, telling the user to check the address bar, what to do when the service rejects a key (stop polling, offer Try again, and Reconnect, which opens the window to replace the key), OAuth clients and connections (when to use a connection rather than a static key, what the card declares, opening connect mode, `credential-rejected` and its reasons, sharing a client into a workspace, and why GitHub takes a GitHub App), and never asking for a credential in the chat or building a form for one. Also covers asking first with `@context.keyReadiness` — the answers (`ready`, `needs-connect`, `needs-approval`, `needs-reapproval`, `needs-admin`, `needs-sign-in`, `rate-limited`, `over-budget`), what a card shows for each and what the Boxel popup can fix, and treating `undefined` as "not known yet" so prerendered HTML never shows Connect. Also covers a call refused for the key owner''s limits (`rate-limited`, `over-budget`, `rate-limit-unavailable`): backing off by `retryAfterSeconds` and saying the limit is reached without naming a budget. Activates on "approve", "Allow", "review changes", `needs-approval`, `needs-reapproval`, `open-secure-window`, `OpenSecureWindowTool`, `keyReadiness`, "Boxel popup", "popup", "API key", "enter a key", "replace a key", "share a key", "OAuth", "connect", "Reconnect", "GitHub App", `{{userKey}}`, `{{apiKey}}`, `binding-not-approved`, `interactive-use-not-approved`, `anonymous-use-not-approved`, "On a schedule and when the card is opened", "people who aren''t signed in", "anonymous cap", `credential-rejected`, `rate-limited`, `over-budget`.'
 boxel:
   kind: skill
   tools:
@@ -11,8 +11,8 @@ boxel:
 
 # Getting a key from the user
 
-A user's API key is typed in exactly one place: **Boxel's secure window**, a
-popup whose address bar shows Boxel's secure address (`secure.boxel.ai` in
+A user's API key is typed in exactly one place: **the Boxel popup**, a
+window whose address bar shows Boxel's secure address (`secure.boxel.ai` in
 production). Never in the app page, a card, a field, a form, a file or the
 chat. Card code runs in the app page and can read everything there, so a key
 typed anywhere else is exposed to every card the user opens. A card can draw
@@ -47,7 +47,7 @@ It answers `status`:
 
 - **`opened`** — the window is open.
 - **`blocked`** — the browser's popup blocker stopped it. The app shows the
-  user a small dialog with an **Open the secure window** button, which opens
+  user a small dialog with an **Open the popup** button, which opens
   the same window on their click, and names the address to check. Nothing else
   for the caller to do.
 
@@ -94,7 +94,7 @@ export class WeatherStation extends CardDef {
           reason: 'Weather Station needs your forecast service key',
         });
       } catch (e) {
-        // e.g. a Boxel deployment that offers no secure window
+        // e.g. a Boxel deployment that offers no popup
         this.problem = e instanceof Error ? e.message : String(e);
       }
     };
@@ -110,7 +110,7 @@ export class WeatherStation extends CardDef {
 ```
 
 - `execute` throws when the window can't be opened for what it was given (a
-  deployment with no secure window, a card that isn't saved yet); show the
+  deployment with no popup, a card that isn't saved yet); show the
   message rather than leaving the click silent.
 - Name the card and the operation, not the service's URL: the window shows the
   destination from the operation's declaration on the server.
@@ -120,8 +120,8 @@ export class WeatherStation extends CardDef {
   window has no handle back to the page.
 - Whether people who aren't signed in may use a key is a setting on the key
   itself, its owner's to make: the **People who aren't signed in** checkbox
-  when adding it (`enter-key`), or later from the key's page in the secure
-  window, each with two optional anonymous caps, the calls a day and the calls
+  when adding it (`enter-key`), or later from the key's page in the Boxel
+  popup, each with two optional anonymous caps, the calls a day and the calls
   a month all visitors together may make with the key across every workspace
   it is shared into. An empty cap field means no cap, and turning anonymous
   use off clears both. Visitors are always limited by their address, and
@@ -178,9 +178,9 @@ re-rendering when the answer lands.
 | Answer                | Means                                                                                                          | The card shows                                                                                                                                                              |
 | --------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ready`               | The call will have its key                                                                                     | The data; call the operation                                                                                                                                                |
-| `needs-connect`       | None of the user's keys may be sent where the operation sends                                                  | A **Connect** button that opens the secure window in `approve` mode for this operation; its key choice adds a key, and `connect` mode is for a service the user signs in to |
-| `needs-approval`      | The user has a key that could be sent there, but the operation isn't approved here, or not for use from a card | An **Allow** button that opens the secure window in `approve` mode for this operation                                                                                       |
-| `needs-reapproval`    | What the operation sends changed since it was approved                                                         | A **Review changes** button that opens the secure window in `review-changes` mode for this operation                                                                        |
+| `needs-connect`       | None of the user's keys may be sent where the operation sends                                                  | A **Connect** button that opens the Boxel popup in `approve` mode for this operation; its key choice adds a key, and `connect` mode is for a service the user signs in to   |
+| `needs-approval`      | The user has a key that could be sent there, but the operation isn't approved here, or not for use from a card | An **Allow** button that opens the Boxel popup in `approve` mode for this operation                                                                                         |
+| `needs-reapproval`    | What the operation sends changed since it was approved                                                         | A **Review changes** button that opens the Boxel popup in `review-changes` mode for this operation                                                                          |
 | `needs-admin`         | A key the workspace provides isn't set up for this, and the user can't set it up                               | "An administrator of this workspace needs to set this up", no button                                                                                                        |
 | `needs-sign-in`       | Nobody is signed in, and the key the operation needs isn't available to signed-out visitors                    | Sign in. A card meant for visitors shows it when the share's key doesn't allow people who aren't signed in, or the slot takes the user's own key (`api-integrations` §2)                          |
 | `credential-rejected` | The service rejected the key, and the realm server is holding it back until its next retry                     | That the service rejected the key, with Try again and Reconnect (`replace-key`)                                                                                             |
@@ -292,7 +292,7 @@ export class WeatherStation extends CardDef {
 ```
 
 - **The card learns what changed only through readiness.** When the user
-  comes back to the app from the secure window, every readiness answer on the
+  comes back to the app from the Boxel popup, every readiness answer on the
   page is asked again, and the template re-renders with the new one. Don't
   poll it, and don't read anything from the tool's result beyond `opened` /
   `blocked`.
@@ -393,12 +393,14 @@ the first step.
   the card, don't open it again: say the operation stays refused from the
   chat unless it is allowed under **On a schedule and when the card is opened**.
 - **In the same reply, say what you opened and why**: which card needs which
-  key, that the user enters it in Boxel's secure window, and that the window's
-  address bar should show Boxel's secure address. If the tool answered
-  `blocked`, tell them to use the **Open the secure window** button.
+  key, that the user enters the key in the Boxel popup, and that the popup's
+  address bar should show Boxel's secure address. Call the window "the
+  Boxel popup" or "the popup", the words the app uses, never by the tool's
+  name. If the tool answered `blocked`, tell the user to use the **Open the
+  popup** button.
 - **Never ask for a credential in the chat.** No "paste your API key here", no
   "send me your token". If the user pastes one anyway, don't use or repeat it;
-  tell them to enter it in the secure window instead, and to replace the key
+  tell them to enter it in the Boxel popup instead, and to replace the key
   with the service, since it has been exposed.
 - **Never build something that collects a key**: no field, form, card or file
   for one, and no suggestion to make one.
@@ -542,7 +544,7 @@ connection's has its own reasons, under [OAuth connections](#oauth-connections).
   {{/if}}
   ```
 
-- **The key is replaced in Boxel's secure window, from a Reconnect button.**
+- **The key is replaced in the Boxel popup, from a Reconnect button.**
   Replacing the key clears the rejection at once, without waiting for a
   retry the service accepts, so show **Reconnect** beside Try again, and have
   it open the window with `mode: 'replace-key'`, naming the card and the
@@ -571,7 +573,7 @@ connection's has its own reasons, under [OAuth connections](#oauth-connections).
         reason: 'The forecast service rejected your key',
       });
     } catch (e) {
-      // e.g. a Boxel deployment that offers no secure window
+      // e.g. a Boxel deployment that offers no popup
       this.problem = e instanceof Error ? e.message : String(e);
     }
   };
@@ -602,12 +604,12 @@ connection's has its own reasons, under [OAuth connections](#oauth-connections).
 ## OAuth connections
 
 Many services sign a person in through OAuth instead of handing out a key. Two
-kinds of key carry it, and both live in the secure window like any other:
+kinds of key carry it, and both live in the Boxel popup like any other:
 
 - An **OAuth client** is an app registered with the service: its client id and
   secret, its sign-in and token addresses, the permissions (scopes) it asks
-  for and the API hosts it serves. Whoever registered it adds it in the secure
-  window (`enter-key`, kind **Sign-in app (OAuth)**). Most clients are for people to sign
+  for and the API hosts it serves. Whoever registered it adds it in the Boxel
+  popup (`enter-key`, kind **Sign-in app (OAuth)**). Most clients are for people to sign
   in through; a `client_credentials` client gets tokens for itself, with no
   person signing in.
 - An **OAuth connection** is one person's sign-in through a client. It is a
@@ -658,7 +660,7 @@ window picks the client from the operation's destination.
 when the operation is refused for the user's own key (as above) and the card
 signs in rather than taking a pasted key. Connect mode always makes a **new**
 connection; signing an existing one in again is its **Reconnect** button on
-the user's key page in the secure window, which keeps its approvals. The window lists the clients that serve the operation's
+the user's key page in the Boxel popup, which keeps its approvals. The window lists the clients that serve the operation's
 destination — those shared into the workspace, or Boxel's own when the
 workspace shares none for that service, then the user's own — each with the
 permissions it asks for. When the list leads with the workspace's one client
@@ -692,7 +694,7 @@ approved for automations only never sees this refusal: it is refused
 [What a stored key does](#what-a-stored-key-does)).
 
 **Sharing a client into a workspace.** A workspace writer registers one app
-with the service, adds it in the secure window, and shares it into the
+with the service, adds it in the Boxel popup, and shares it into the
 workspace with `share-key`, like any key. Connect mode then offers it to
 everyone who can read the workspace, and each teammate signs in with their own
 account. The client secret is stored once and nobody else sees it; replacing it
@@ -735,16 +737,16 @@ boxel keys connect my-forge --client Forge --realm <workspace-url>
 boxel keys connect my-github --client platform:github
 ```
 
-`--api-host` names the API addresses the client serves, so the secure window
+`--api-host` names the API addresses the client serves, so the Boxel popup
 offers it for operations sent there. `connect` names a shared client by its
 label with `--realm`, one of your own by its key name, and one of Boxel's as
 `platform:<name>`. It opens the service's sign-in page and waits. The service
 sends the browser back through the realm server's `/_oauth/callback` to a
-page of Boxel's secure window, which asks the user to **Continue in the
+page of the Boxel popup, which asks the user to **Continue in the
 terminal** and hands the sign-in back to the CLI; the CLI finishes it with
 its own sign-in, so the browser needn't be signed in to Boxel. The command
-ends once the connection is saved. Like a connection made in the secure
-window, it doesn't by itself let an operation send it (see
+ends once the connection is saved. Like a connection made in the Boxel
+popup, it doesn't by itself let an operation send it (see
 [What a stored key does](#what-a-stored-key-does)).
 
 **For GitHub, a card that only reads uses Boxel's app.** Boxel registers its
