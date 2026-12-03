@@ -4,8 +4,9 @@ import MarkdownField from '@cardstack/base/markdown';
 
 // 🧩 PATTERN: Theme-first workflow.
 //
-// Step 0 (before writing this file): decide whether Boxel defaults are enough.
-// Step 1 (only if a specific Theme is wanted): link cardInfo.theme to it.
+// Step 0 (before writing this file): pick the Theme. Only a utility card keeps
+// Boxel's defaults with no Theme.
+// Step 1: link cardInfo.theme to it from every instance.
 // Step 2 (in this template): use theme tokens exclusively.
 // Step 3: preview to verify.
 

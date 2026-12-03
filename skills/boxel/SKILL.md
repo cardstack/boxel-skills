@@ -76,7 +76,7 @@ Tweaking an existing field?   → extends BaseFieldName
 
 ```
 Simple/vague request (≤3 sentences, "build a X") → run the 500-Word Sprint below before emitting code
-Specific/detailed request                        → skip the sprint, implement directly
+Specific/detailed request                        → skip the sprint, implement directly (a card a person will look at still goes through boxel-design and the design-playbook first)
 ```
 
 ## ⚡ 500-Word Sprint (for vague requests)
@@ -117,7 +117,7 @@ Subsystems (load when used):
 - `references/query-systems.md` — Query syntax, the `on` rule, filter types, and the display surfaces: `@context.searchResultsComponent` (entry-rooted) and `getCards`; the one "Limits and ceilings" table (getCards 100 rows / 2 realms, query fields 500/2000).
 - `references/searchable-fields.md` — The `searchable` field option (`true | string | string[]`) controlling which `linksTo`/`linksToMany` targets are pulled into the search doc (contained always in; links opt-in); dotted-path routing; why a filter past a non-searchable link returns zero rows with `meta.incomplete` instead of an error.
 - `references/fitted-formats.md` — Four sub-formats (badge/strip/tile/card), size classification. Quick reference only.
-- **`references/design-playbook.md`** — **The recommended way to design any user-facing card.** Four-stage process: (1) mockup with no variables, (2) extract theme DNA, (3) tokenize, (4) derive fitted/embedded. Includes the verbatim design-challenge framing (Pentagram art director + internal taste-maker) and the "fitted features the media" rule. Trust your intrinsic design taste; this is a process, not a CSS rulebook.
+- **`references/design-playbook.md`** — **The recommended way to design any user-facing card.** Four-stage process: (1) Theme first, linked or written, (2) mockup on its tokens, (3) refine in the theme, (4) derive fitted/embedded. Includes the verbatim design-challenge framing (Pentagram art director + internal taste-maker) and the "fitted features the media" rule. Trust your intrinsic design taste; this is a process, not a CSS rulebook.
 - `references/container-query-fitted-layout.md` — Mandatory implementation standard for every `fitted` template. Prefer `FittedCard` from `@cardstack/boxel-ui/components` for standard compositions (implements the standard internally; tune via `--fc-*` variables). When hand-rolling: single-root `.fit` grid querying the host-provided `fitted-card` container (never create your own container on the root), container-query sub-formats, `pow()` typography variables, `minmax(0, 1fr)` body rows, and `min-height: 0` overflow discipline. Derive the visual layout from the design playbook first, then implement fitted with this guide.
 - `references/delegated-rendering.md` — Card-to-card rendering, clickable cards, Pret UI Select/Combobox dropdowns, custom edit controls.
 - `references/command-development.md` — Command structure, host commands, OpenRouter, generated binary file persistence, progress.

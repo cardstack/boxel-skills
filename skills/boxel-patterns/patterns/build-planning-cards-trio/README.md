@@ -8,7 +8,7 @@ validated: source-proven
 
 **When to use:** Any time you're about to write 2+ related CardDefs from scratch. The institutional-meerkat batch (10 kits, 70 CardDefs) skipped this stage and produced visually thin fitted views as a result. If you're tempted to "just start with `Product extends CardDef`," stop and write the plan trio first.
 
-**The insight:** The agent has strong intrinsic design taste at stage 1 of the design playbook (mockup pass), but only if the schema gives it something to compose with. Thin schemas (name + description + date) produce thin designs — three lines of text with nothing visually distinctive. Stage 0 forces the agent to identify the SIGNATURE field of each CardDef (the hero image, the price, the rating, the brand mark) and to write sample data rich enough that real design choices have to be made.
+**The insight:** The agent has strong intrinsic design taste at the mockup stage of the design playbook (stage 2), but only if the schema gives it something to compose with. Thin schemas (name + description + date) produce thin designs — three lines of text with nothing visually distinctive. Stage 0 forces the agent to identify the SIGNATURE field of each CardDef (the hero image, the price, the rating, the brand mark) and to write sample data rich enough that real design choices have to be made.
 
 The three plan cards split the planning workload into reviewable artifacts:
 
@@ -185,6 +185,6 @@ Before declaring a MicroMockups card done, audit against:
 ## See also
 
 - `boxel/references/design-playbook.md` "Planning before code — Stage 0" — the textual definition of what each plan card contains + ASCII templates.
-- `theme-first-workflow` — runs AFTER stage 0, before stage 1 mockup.
+- `theme-first-workflow` — runs AFTER stage 0; it is stage 1 of the design playbook, before the mockup.
 - `app-card-home-with-search` — the production card-family entry point; built from the plan trio's deliverables.
 - `cardinfo-override-title` — applies to plan cards too (use the document title).
