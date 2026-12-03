@@ -59,10 +59,9 @@ import { Stat } from '@cardstack/pretui/components/stat';
 import { Chip } from '@cardstack/pretui/components/chip';
 import { EmptyState } from '@cardstack/pretui/components/empty-state';
 
-<Stat @label='Total km' @value={{@model.totalKm}} @roll={{false}} />
-<Chip @label={{entry.kind}} />
+<Stat @label='Total km' @value={{@model.totalKm}} />
 {{#each @model.entries as |entry|}}
-  …
+  <Chip @label={{entry.kind}} />
 {{else}}
   <EmptyState @title='No entries yet' @message='Add the first one in edit view.' @size='s' />
 {{/each}}
