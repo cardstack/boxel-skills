@@ -52,26 +52,30 @@ of truth for what's available and what each component is called.
 
 ## The three display components almost every card needs
 
-A card that only shows its data still has UI elements, and Pret UI has a component for the three most common ones. Their arguments are here, so they need no write-up read. The procedure's component search (`specType: 'component'`, one query per element) still runs first, for these and every other element: it is how you find the rest.
+A card that only shows its data still has UI elements, and Pret UI has a component for the three most common ones: `Stat`, `Chip` and `EmptyState`. The procedure's component search (`specType: 'component'`, one query per element) still runs first, for these and every other element: it finds them, and it finds a closer match when there is one (for example `StatusChip` for a status). Read their write-ups in the same run as the others (step 3).
 
 ```gts
 import { Stat } from '@cardstack/pretui/components/stat';
 import { Chip } from '@cardstack/pretui/components/chip';
 import { EmptyState } from '@cardstack/pretui/components/empty-state';
 
-<Stat @label='Total km' @value={{@model.totalKm}} />
-{{#each @model.entries as |entry|}}
-  <Chip @label={{entry.kind}} />
+<Stat @label='Pages read' @value={{@model.pagesRead}} />
+{{#if @model.books.length}}
+  <ul>
+    {{#each @model.books as |book|}}
+      <li>{{book.title}} <Chip @label={{book.genre}} /></li>
+    {{/each}}
+  </ul>
 {{else}}
-  <EmptyState @title='No entries yet' @message='Add the first one in edit view.' @size='s' />
-{{/each}}
+  <EmptyState @title='No books yet' @message='Add the first one in edit view.' @size='s' />
+{{/if}}
 ```
 
 Before you send the write, check the template, the card's and each field's:
 
-1. Every `{{else}}` of an `{{#each}}` holds an `EmptyState`, not a `<p>` or `<li>` with "No … yet".
-2. Every category or status value (a kind, a type, done / to do) is a `Chip`.
-3. Every headline number with a label is a `Stat`.
+1. Every empty-list message is an `EmptyState`, outside the list: `{{#if}}` the list, `{{else}}` the `EmptyState`. Not a `<p>` or `<li>` with "No … yet".
+2. Every category or status value (a genre, a type, done / to do) is a `Chip`, unless the search returned a closer match (`StatusChip` for a status).
+3. Every headline number with a label is a `Stat`, unless the search returned a closer match.
 4. Every other element went through the procedure below; anything hand-built is named in your reply as a gap.
 
 ## Procedure
