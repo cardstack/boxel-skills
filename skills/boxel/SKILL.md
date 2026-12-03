@@ -76,7 +76,7 @@ Tweaking an existing field?   → extends BaseFieldName
 
 ```
 Simple/vague request (≤3 sentences, "build a X") → run the 500-Word Sprint below before emitting code
-Specific/detailed request                        → skip the sprint, implement directly
+Specific/detailed request                        → skip the sprint, implement directly (a card a person will look at still goes through boxel-design and the design-playbook first)
 ```
 
 ## ⚡ 500-Word Sprint (for vague requests)

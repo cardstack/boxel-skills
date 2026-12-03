@@ -162,7 +162,7 @@ The five formats every CardDef can declare via `static <format> = class extends 
 - **`data-theme`** — Attribute on `<html>` or any element that switches the semantic tokens to their `dark` or `light` defaults for that subtree. The only scheme switch with a `light` counterpart; there is no automatic `prefers-color-scheme` in `theme.css`. → `boxel/references/theme-design-system.md` §3.3
 - **scheme island** — A region inside a card stamped `data-theme='dark'` or `'light'` so it renders in the opposite scheme from its surroundings; the island gets the card's palette in that scheme, from the linked Theme's `darkModeVariables` when there is one. Beyond the attribute, the island's root sets its own surface (`background-color` with the paired `-foreground`), since flipping tokens paints nothing. → `boxel/references/theme-design-system.md` §3.3
 - **`--boxel-color-scheme`** — Inherited signal (`light`/`dark`) set by `data-theme`. A Theme's `darkModeVariables` are emitted under a style container query on it, so a card's dark values follow the nearest ancestor's scheme. → `boxel/references/theme-design-system.md` §3.3
-- **theme-first workflow** — Decide whether Boxel defaults are sufficient or a specific Theme is wanted before writing the card. Link via `cardInfo.theme` only when a specific Theme is wanted; templates use tokens from line one. → `theme-first-workflow`
+- **theme-first workflow** — Link or write the Theme before writing a card a person will look at (Boxel defaults only for a utility card). Link via `cardInfo.theme` or a computed `cardTheme`; templates use tokens from line one. → `theme-first-workflow`
 - **drop-in CSS themes** — Per-theme CSS files override `--*` tokens at runtime; no JS branching. → `theme-css-token-redefinition`
 
 ## 7. Design playbook
@@ -457,7 +457,7 @@ Install the namespaced CLI published from the Boxel monorepo with `npm install -
 
 In rough priority order:
 
-- **Theme first.** Decide whether Boxel defaults are sufficient or a specific Theme is wanted before writing the card. Templates use `var(--*)` tokens, never hard-coded colors; default styling needs no Theme link. → `theme-first-workflow`
+- **Theme first.** Link or write the Theme before writing a card a person will look at; Boxel defaults with no Theme link are only for a utility card. Templates use `var(--*)` tokens, never hard-coded colors. → `theme-first-workflow`
 - **Boxel built-in feature work uses the Boxel Brand Guide.** Base cards, host-facing Boxel UI, and Boxel-branded catalog material use `@cardstack/base/Theme/boxel-brand-guide` as the style source.
 - **`cardInfo.theme` is the per-instance override** (wins over computed `cardTheme`).
 - **Override `cardTitle` when there's a primary field.** Respect `cardInfo.name` first.

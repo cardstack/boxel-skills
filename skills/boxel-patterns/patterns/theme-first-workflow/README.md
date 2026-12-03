@@ -4,7 +4,7 @@ validated: source-proven
 
 # theme-first-workflow — Decide the theme strategy BEFORE building the card
 
-**What this gives you:** A repeatable starting sequence for any new card or app — decide whether Boxel's defaults are sufficient or a specific Theme is wanted, then write the card definition with theme tokens baked in from line one. Link a Theme through `cardInfo.theme` only in the specific-Theme case. The result: cards that ship looking right without unnecessary Theme relationships or hard-coded styling.
+**What this gives you:** A repeatable starting sequence for any new card or app — link a catalog Theme that fits or write a new one, then write the card definition with theme tokens baked in from line one. Only a utility card (a settings or data-only record) keeps Boxel's defaults with no Theme link. The result: cards that ship looking right, with no hard-coded styling.
 
 **When to use:** Whenever a user asks for a new card, a card family, or an app — before you write the first line of `.gts`. This is meant to run as **step 0** of creating a card, designing one, or any "build me a …" intent.
 
@@ -22,7 +22,7 @@ If you skip this step and build the card with hard-coded colors, you've wasted t
 
 ### Step 0 — Decide the theme strategy
 
-Use Boxel defaults when the card does not need a distinct visual or brand identity; do not create or link a Theme in that case. When a specific Theme is wanted, choose among these options in order of preference:
+Use Boxel defaults, with no Theme, only for a utility card (a settings or data-only record). A card a person will look at gets a Theme; choose among these options in order of preference:
 
 1. **Reuse an existing Theme.** Most realms already have a couple. Browse `<realm>/Theme/*.json` or search with `npx boxel search` filtered on the Theme class. Pick by `styleName` / `visualDNA` fields.
 2. **Copy and edit.** Take an existing structured Theme (`StyleReference`, `DetailedStyleReference`, `BrandGuide` — anything descending from `StructuredTheme`), copy its instance into the workspace with `run-realm-code` (`realm.fs.copy` in the same realm; from another realm, such as the catalog, the two-run copy in `source-code-editing`), and edit its structured fields (`rootVariables`, `darkModeVariables`, `typography`, and on a `BrandGuide` the palette and mark fields). On those cards `cssVariables` and `cssImports` are computed from the structured fields, so never edit them directly. Catalog Themes have a "Copy and Edit" menu item built in.
@@ -75,7 +75,7 @@ The relationship key is **`cardInfo.theme`** with a literal dot — not nested `
 });
 ```
 
-Use whichever fits the schema. If Boxel's default styling is sufficient, omit both approaches. If a specific Theme is wanted and there is no justified computed source, set `cardInfo.theme` on the instances that should use it.
+Use whichever fits the schema. Only a utility card omits both approaches. When there is no justified computed source, set `cardInfo.theme` on the instances that should use it.
 
 **For nested app folders, prefer an absolute Theme URL** in `cardInfo.theme.links.self`. Relative paths can resolve ambiguously when the consumer is deeper than expected. Absolute URLs (`https://realms-staging.stack.cards/ctse/<realm>/Theme/<slug>`) always resolve to the same target. Use a relative path only after you've verified it works in the live app for that specific folder depth.
 
@@ -99,7 +99,7 @@ No hard-coded `#7b61ff`, no `font-family: 'Inter'`. Tokens only. `theme.css` pro
 
 ### Step 3 — Verify via preview
 
-After writing the card and a sample instance, preview it in the live app (see `boxel-environment/SKILL.md`). Confirm that an unthemed instance uses the Boxel defaults, or, when a specific Theme was selected, that the Theme is applied; a missing or incorrect `cardInfo.theme` link is a common cause when the selected Theme does not appear.
+After writing the card and a sample instance, preview it in the live app (see `boxel-environment/SKILL.md`). Confirm that the Theme is applied; a missing or incorrect `cardInfo.theme` link is a common cause when the selected Theme does not appear.
 
 **Standard theme tokens to expect (from catalog Themes):**
 

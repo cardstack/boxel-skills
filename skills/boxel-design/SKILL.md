@@ -13,9 +13,9 @@ Visual decisions for Boxel cards.
 
 [`boxel/references/design-playbook.md`](../boxel/references/design-playbook.md) is the canonical four-stage design workflow:
 
-1. **Stage 1 — Mockup pass** with no variables. Use the verbatim Pentagram-art-director / internal-taste-maker brief, then run the *Check after the first mockup* below. Hardcoded `#hex`, real fonts, real px sizes. Write the design first; theme tokens come later.
-2. **Stage 2 — Extract theme** from the mockup (rule of two — tokenize if a value appears twice+). A `StructuredTheme` (or richer) whose `rootVariables` ARE the design's palette.
-3. **Stage 3 — Tokenize isolated** with `var(--*)` references. Pixel-identical to stage 1.
+1. **Stage 1 — Theme first.** Decide the palette and fonts before any template: link a catalog Theme that fits the feel (search the catalog for `Theme`), or write a `StructuredTheme` (or richer) with them, and link it from every instance (`cardInfo.theme`). Taste goes here: real colours, real fonts.
+2. **Stage 2 — Mockup pass** with the verbatim Pentagram-art-director / internal-taste-maker brief, then the *Check after the first mockup* below. Every colour, font and radius is a `var(--*)` from the theme; sizes and layout are free. No `#hex` in a template, ever.
+3. **Stage 3 — Refine** in the theme card: a colour or font that looks wrong changes there, not in the template. Stages 1 to 3 are one build, and the card is not done until the theme card is linked and no colour literal is left.
 4. **Stage 4 — Derive embedded + fitted** from the established visual identity. Fitted MUST feature the card's media if any.
 
 Read it in full before any user-facing card design. This skill (`boxel-design`) used to host a menu-driven discovery process; that was removed because curated style menus cap intrinsic LLM design taste at the menu authors' ceiling. Stage 1's "internal taste-maker held in mind" is the antidote — trust the model's taste, push past defaults.
