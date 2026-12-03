@@ -50,6 +50,31 @@ This rule is intentionally not a fixed HTML→component mapping. The
 catalog's inventory changes over time and the spec readMe is the source
 of truth for what's available and what each component is called.
 
+## The three display components almost every card needs
+
+A card that only shows its data still has UI elements, and Pret UI has a component for the three most common ones. Their arguments are here, so they need no write-up read. The procedure's component search (`specType: 'component'`, one query per element) still runs first, for these and every other element: it is how you find the rest.
+
+```gts
+import { Stat } from '@cardstack/pretui/components/stat';
+import { Chip } from '@cardstack/pretui/components/chip';
+import { EmptyState } from '@cardstack/pretui/components/empty-state';
+
+<Stat @label='Total km' @value={{@model.totalKm}} @roll={{false}} />
+<Chip @label={{entry.kind}} />
+{{#each @model.entries as |entry|}}
+  …
+{{else}}
+  <EmptyState @title='No entries yet' @message='Add the first one in edit view.' @size='s' />
+{{/each}}
+```
+
+Before you send the write, check the template, the card's and each field's:
+
+1. Every `{{else}}` of an `{{#each}}` holds an `EmptyState`, not a `<p>` or `<li>` with "No … yet".
+2. Every category or status value (a kind, a type, done / to do) is a `Chip`.
+3. Every headline number with a label is a `Stat`.
+4. Every other element went through the procedure below; anything hand-built is named in your reply as a gap.
+
 ## Procedure
 
 1. **Enumerate first.** Before any search, read the brief and your
@@ -205,7 +230,8 @@ The component supplies behaviour and accessibility; the app's theme and Look sup
 ## Self-audit before finishing
 
 Re-read your finished template. For each interactive or form-shaped
-HTML element it contains, ask: would I have searched the catalog for
+HTML element it contains, and each display element (a tag or pill, a
+stat, a done mark, an empty state), ask: would I have searched the catalog for
 this if I were writing it from scratch? If yes, did I? Replace any raw
 HTML primitive that has a spec'd equivalent, and any boxel-ui component
 that has a Pret UI replacement, re-run lint/parse, and
