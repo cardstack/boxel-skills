@@ -66,7 +66,7 @@ model call, a host service, or code around a fetch is a command.
 
 **No card code reaches a key the user or the realm holds.** A `callApi`
 credential slot is filled by the realm server, from an approval its key's
-owner gave in the secure window (§2), and the free-form proxy
+owner gave in the Boxel popup (§2), and the free-form proxy
 (`SendRequestViaProxyCommand`) never fills one. Never put a key in card code.
 
 ## 2. Declaring
@@ -238,7 +238,7 @@ let { status, issues } = await operations(repo).openIssues({ label: 'bug' });
 | `form`     | A form body, `{ name: value }`, sent as `application/x-www-form-urlencoded`, for an API that takes only that (Twilio, Stripe). See below |
 | `method`   | `GET`, `POST`, `PUT`, `PATCH` or `DELETE`. Absent: `GET`, or `POST` when there is a body |
 | `perInstance` | Optional. `true` when each card needs its own approval (one webhook URL per channel card). Approved from the card (`cardId`), never the type; `keyReadiness` on the type answers `undefined` |
-| `keyKind`  | Optional. The kind of key the slots take: `'static'` (a key or token pasted as it is), `'google-service-account'` (a Google service account's key file, from which Boxel mints Google access tokens) or `'oauth'` (an account connected through a sign-in app), for every slot or by slot name (`{ token: 'oauth' }`; an unnamed slot is `userKey` or `apiKey`). Only a key of that kind is approved for the slot, and the secure window asks for that kind when the user adds one. Absent, any kind may be approved — see [`api-integrations`](../api-integrations/SKILL.md) |
+| `keyKind`  | Optional. The kind of key the slots take: `'static'` (a key or token pasted as it is), `'google-service-account'` (a Google service account's key file, from which Boxel mints Google access tokens) or `'oauth'` (an account connected through a sign-in app), for every slot or by slot name (`{ token: 'oauth' }`; an unnamed slot is `userKey` or `apiKey`). Only a key of that kind is approved for the slot, and the Boxel popup asks for that kind when the user adds one. Absent, any kind may be approved — see [`api-integrations`](../api-integrations/SKILL.md) |
 | `output`   | Optional. Maps the response, `{status, headers, body}`, to the object the caller gets back — an object, never a list or a bare value |
 
 A request carries one body: `json`, `graphql` or `form`. The body's content
@@ -322,7 +322,7 @@ declaration grammar has credential slots — `{{userKey}}` for the invoking
 user's key, `{{apiKey}}` for one the realm holds, `{{apiKey:name}}` for a named
 one, `|basic` for the HTTP Basic form — written inside a header, query, `path`,
 JSON body or form value string. A slot is filled only from an **approval**: the key's
-owner approves the operation, in this realm, in Boxel's secure window (every
+owner approves the operation, in this realm, in the Boxel popup (every
 operation on the card at once; see [`api-keys`](../api-keys/SKILL.md)), naming
 which of their keys fills it. Until then the operation is refused
 `binding-not-approved` and nothing is sent. The approval also says where the
@@ -341,9 +341,9 @@ takes the automation shape: the card renders fields an automation writes.
 operation with no slot works without any approval. The slot rules lowering
 enforces are in §4.
 
-**A user keeps their own keys in Boxel's secure window or the Boxel CLI,
+**A user keeps their own keys in the Boxel popup or the Boxel CLI,
 never in a card.** Not in a field, a card's source, `realm.json` or the chat.
-In the app, a card or the assistant opens the secure window with the
+In the app, a card or the assistant opens the Boxel popup with the
 `open-secure-window` tool ([`api-keys`](../api-keys/SKILL.md)). A key belongs to the user,
 not to a realm. The realm server stores it sealed and never hands the value
 back; `replace` swaps in a new value. A share puts a reference to one of the
@@ -370,7 +370,7 @@ signed in with OAuth none of these runs without a terminal, `keys sign-in`
 included (below).
 
 **A stored or shared key fills nothing by itself.** Approving the operation in
-the secure window is what names a key for a slot. Storing or sharing a key
+the Boxel popup is what names a key for a slot. Storing or sharing a key
 without that approval leaves a slotted operation refused
 `binding-not-approved`.
 
@@ -391,7 +391,7 @@ active profile signed in (`Sign-in: Matrix` or `Sign-in: OAuth`).
   sign in in the browser, and ask for as few as the task needs: the `share` or
   `connect` itself, not a `list` beforehand to check. Don't switch or add a
   profile to get round it: which sign-in to use is the user's call. In the
-  app, the user adds and shares keys in the secure window instead.
+  app, the user adds and shares keys in the Boxel popup instead.
 
 **Who types the value.** Never ask for a key's value, repeat it, or put it in
 a command line.
@@ -400,7 +400,7 @@ a command line.
   their own terminal, or, on a profile signed in with Matrix, run it yourself
   with `--key-file <path>` for a file the user names. The other commands you
   can run on a profile signed in with Matrix.
-- In the app, open the secure window with the `open-secure-window` tool
+- In the app, open the Boxel popup with the `open-secure-window` tool
   ([`api-keys`](../api-keys/SKILL.md)); the user types the value there.
 
 **A Google service account is a key whose token is what gets sent.** The
@@ -441,7 +441,7 @@ the slot where Google takes a bearer token:
   `rejected`. The same code comes when Google's token endpoint kept failing,
   with `err.meta.reason` `unavailable`, and the message says asking again
   later may work. Branch on the code and the reason; show the message.
-- **Entering one.** In the secure window, the user chooses the key file under
+- **Entering one.** In the Boxel popup, the user chooses the key file under
   **Google service account**, which a card that declares
   `keyKind: 'google-service-account'` asks for without a choice. From a terminal:
   `boxel keys add <name> --kind google-service-account --key-file <path>
@@ -1539,10 +1539,10 @@ try {
 | `precondition-unverifiable`| A conditional write the realm could not decide                |
 | `payload-too-large`        | Over the realm's ceiling for a card or file                   |
 | `wrong-entry-point`        | Reached the operation core with a `query`, or sent a `callApi` in a read-only (`QUERY`) batch |
-| `binding-not-approved`     | A `callApi` carrying a credential slot that no approval fills for this caller in this realm (never approved, or its key or grant was removed) — nothing was sent. The key's owner approves it in the secure window ([`api-keys`](../api-keys/SKILL.md)) |
+| `binding-not-approved`     | A `callApi` carrying a credential slot that no approval fills for this caller in this realm (never approved, or its key or grant was removed) — nothing was sent. The key's owner approves it in the Boxel popup ([`api-keys`](../api-keys/SKILL.md)) |
 | `share-suspended`          | A slot filled from a workspace's share that is suspended (its owner lost write access, a writer suspended it, or its key was deleted) — nothing was sent; a direct writer resumes it or swaps a key in |
-| `binding-needs-reapproval` | The operation sends something other than what was approved for a slot — nothing is sent until its key's owner reviews the change in the secure window |
-| `interactive-use-not-approved` | A slotted `callApi` invoked from a card, the assistant or the CLI whose approval is for automations only — nothing was sent. The key's owner can allow it in the secure window's `approve` mode, under **On a schedule and when the card is opened** |
+| `binding-needs-reapproval` | The operation sends something other than what was approved for a slot — nothing is sent until its key's owner reviews the change in the Boxel popup |
+| `interactive-use-not-approved` | A slotted `callApi` invoked from a card, the assistant or the CLI whose approval is for automations only — nothing was sent. The key's owner can allow it in the Boxel popup's `approve` mode, under **On a schedule and when the card is opened** |
 | `credential-rejected`      | The key a `callApi` slot sends can't be used. Either the service rejected it (it answered 401), after which calls with that key to that service aren't sent except a periodic retry; or a key that mints its tokens couldn't get one, and nothing was sent: an OAuth connection or a Google service account (see the Google recipe above), and `err.meta.reason` says why (`rejected`: the key's owner reconnects or replaces it; `needs-admin`: the OAuth client needs its administrator; `unavailable`: try later). Stop polling; see [`api-keys`](../api-keys/SKILL.md) |
 | `not-during-render`        | A `callApi` invoked while a card renders — nothing was sent   |
 | `guard-refused`            | The realm server refused the `callApi`'s destination: not https, a private address, a request outside its declared destination, or a token endpoint such as Google's, which only the platform calls, so nothing was sent; or a redirect hop that was refused or one too many (the request had already reached the vendor) |

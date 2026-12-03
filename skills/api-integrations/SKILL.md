@@ -9,8 +9,8 @@ boxel:
 
 A card never holds or sends a key itself. It declares each request as a
 **`callApi` operation**: data the realm server builds and sends, with any key
-filled in by the realm server from an approval the key's owner gave in Boxel's
-secure window. This skill decides the shape of an integration; the operation
+filled in by the realm server from an approval the key's owner gave in the Boxel
+popup. This skill decides the shape of an integration; the operation
 grammar is in [`card-operations-authoring`](../card-operations-authoring/SKILL.md)
 §2, and getting the key from the user is in [`api-keys`](../api-keys/SKILL.md).
 
@@ -32,7 +32,7 @@ be sent, but the vendor decides what a key can do.
 ## 2. Live card or automation
 
 A request carrying a slot is sent in one of two shapes. The key's owner
-picks which when they approve it in the secure window, under **When calls run**:
+picks which when they approve it in the Boxel popup, under **When calls run**:
 
 - **Automation.** An Automation card's script runs on the realm server on a
   schedule, as the person who switched the automation on, calls the vendor
@@ -67,7 +67,7 @@ Card code is not sandboxed per realm origin, which is what would close this.
 So approve interactive use only for responses that aren't private, with a key
 scoped read-only at the vendor. Private data comes through an automation:
 readers get only what its runs wrote into the realm, behind the realm's own read
-permissions. The secure window says this in the one confirmation it asks for
+permissions. The Boxel popup says this in the one confirmation it asks for
 when the user picks **On a schedule and when the card is opened**.
 
 **Interactive calls count against the key's limits** (§5): a rate limit per
@@ -87,7 +87,7 @@ other people's to set, and a visitor is served only when all three hold:
 - the key's owner allows people who aren't signed in to use the key: a
   setting on the key itself, made when adding it (the **People who aren't
   signed in** checkbox in the window's add-key page, or `boxel keys add …
-  --anonymous`) or later from the key's page in the secure window or
+  --anonymous`) or later from the key's page in the Boxel popup or
   `boxel keys anonymous <name> on` ([`api-keys`](../api-keys/SKILL.md), §8);
 - the operation is approved for **On a schedule and when the card is
   opened**, and the share's limits have room.
@@ -173,7 +173,7 @@ operations and writes the fields. Writing them is in
 [`automation-authoring`](../automation-authoring/SKILL.md). Writing the
 Automation card schedules nothing: it runs once a direct writer of the
 workspace switches it on, as that person, and every operation its runs call is
-approved by the key's owner in the secure window. Until both happen, the card
+approved by the key's owner in the Boxel popup. Until both happen, the card
 shows no data, so say so to the user rather than promising data, and don't
 make a card over private data live to get the data sooner.
 
@@ -218,7 +218,7 @@ import {
   slot by its name (`keyKind: { token: 'oauth' }`); an unnamed slot's name is
   `userKey` or `apiKey`. Only a key of that kind can be approved for the
   slot, and a key approved before the declaration is asked to be approved
-  again. When the user adds a key for the card, the secure window asks for
+  again. When the user adds a key for the card, the Boxel popup asks for
   that kind without making them choose, or goes straight to connecting an
   account for `'oauth'`. Left out, any kind of key can be approved, and the
   window offers every kind that can work: all three, except that a `|basic`
@@ -240,7 +240,7 @@ import {
   window says any request to that host can be sent with the key.
 
 **All of a card's operations are approved together.** When a card asks for
-one, the secure window shows every operation on the card that needs approving,
+one, the Boxel popup shows every operation on the card that needs approving,
 grouped by where it sends, with one key choice and one confirmation. Editing
 one operation's request later asks the user about that one again; editing its
 `label` or `output` asks nothing.
@@ -604,8 +604,8 @@ Boxel, and the call spends none of Boxel's credits:
 - **In an automation, the key belongs to the payer.** An automation's run acts
   as the person who turned the automation on, so `{{userKey}}` takes that
   person's key. Add the type and operation to the automation's **Outside
-  services**, and have that person approve the operation in Boxel's secure
-  window ([`api-keys`](../api-keys/SKILL.md)). **On a schedule only** is
+  services**, and have that person approve the operation in the Boxel
+  popup ([`api-keys`](../api-keys/SKILL.md)). **On a schedule only** is
   enough for an automation. Until that person approves, Boxel refuses every
   call with `binding-not-approved`.
 - **Which limits apply.** The automation's **Outside calls** and **Data
@@ -624,8 +624,8 @@ Boxel, and the call spends none of Boxel's credits:
 ## 7. Testing locally
 
 A local Boxel stack sends `http:` requests only to local hosts, so point the
-operation's `url` at a local stub while developing, approve it in the secure
-window at `https://localhost:4208/secure`, and switch the URL to the vendor's
+operation's `url` at a local stub while developing, approve it in the Boxel
+popup at `https://localhost:4208/secure`, and switch the URL to the vendor's
 before sharing the card. Changing the URL changes the request, so the
 operation is approved again. A live card's calls are served once the
 operation is approved with **On a schedule and when the card is opened**, so it can be
@@ -692,7 +692,7 @@ boxel operations invoke <card-url> <operation> --params '<its params, as JSON>'
   `{{apiKey:name}}` names the slot, so one request can send two shares; it
   doesn't pick one. Approve such an operation once per slot, `--slot
   apiKey:<name>` each time, which works once each share's key has been sent
-  to that host. A first send is confirmed in the secure window, which
+  to that host. A first send is confirmed in the Boxel popup, which
   approves every slot of the operation and asks there which share fills
   each.
 - **A refusal that the card type or operation doesn't exist** (`approve`'s
@@ -703,7 +703,7 @@ boxel operations invoke <card-url> <operation> --params '<its params, as JSON>'
   <workspace-url>`; the CLI prints the command beside the refusal.
 - **One confirmation approves up to a batch's worth.** A card with very many
   operations says how many are left, and running it again approves the rest.
-- **A key's first send to a host is confirmed in the secure window.** When
+- **A key's first send to a host is confirmed in the Boxel popup.** When
   approving would send a key somewhere it has never been sent, the CLI opens
   the window's approval for that batch and finishes when the window does, so
   it needs someone at the browser and can't run in a script, `--yes` or not.
@@ -726,7 +726,7 @@ boxel operations invoke <card-url> <operation> --params '<its params, as JSON>'
 - **`--interactive` on `approve`** approves interactive use as well as
   automations, as **On a schedule and when the card is opened** does. A share's first
   interactive approval also takes `--daily-budget <calls>`, the share's daily
-  budget. When the approval needs a new grant, the secure window it opens
+  budget. When the approval needs a new grant, the Boxel popup it opens
   starts on interactive use. Re-approving an operation that is approved for
   interactive use takes `--interactive` too: without it the CLI refuses,
   rather than returning a live card to automations only. For each operation
