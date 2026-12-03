@@ -52,7 +52,7 @@ of truth for what's available and what each component is called.
 
 ## The three display components almost every card needs
 
-A card that only shows its data still has UI elements, and Pret UI has a component for the three most common ones: `Stat`, `Chip` and `EmptyState`. The procedure's component search (`specType: 'component'`, one query per element) still runs first, for these and every other element: it finds them, and it finds a closer match when there is one (for example `StatusChip` for a status). Read their write-ups in the same run as the others (step 3).
+A card that only shows its data still has UI elements, and Pret UI has a component for the three most common ones: `Stat`, `Chip` and `EmptyState`. The procedure's component search still runs first, for these and every other element: it finds them, and it finds a closer match when there is one (for example `StatusChip` for a status). Search once: one `run-realm-code` script with a `specType: 'component'` query per element (step 2), then one more run for the write-ups (step 3), then write. Don't search again for an element you already searched.
 
 ```gts
 import { Stat } from '@cardstack/pretui/components/stat';
@@ -76,7 +76,7 @@ Before you send the write, check the template, the card's and each field's:
 1. Every empty-list message is an `EmptyState`, outside the list: `{{#if}}` the list, `{{else}}` the `EmptyState`. Not a `<p>` or `<li>` with "No … yet".
 2. Every category or status value (a genre, a type, done / to do) is a `Chip`, unless the search returned a closer match (`StatusChip` for a status).
 3. Every headline number with a label is a `Stat`, unless the search returned a closer match.
-4. Every other element went through the procedure below; anything hand-built is named in your reply as a gap.
+4. Every other element the search returned a Pret UI Spec for uses that component, not a hand-built stand-in; anything you hand-build is named in your reply as a gap.
 
 ## Procedure
 
