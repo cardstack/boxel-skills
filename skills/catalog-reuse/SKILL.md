@@ -87,9 +87,9 @@ next run writes.
 1. **Search in one script.** Search Specs for the entity the card is, and put
    the broadened query of step 5 (`OR` alternates, no `specType`) in the same
    script, so the broadening costs no turn of its own. Return
-   `{ url, ref, specType, cardTitle }` for each hit, and the `readMe` of the
-   top two or three. A component search (`specType: 'component'`, in the catalog realm, Pret UI
-   included) returns the `readMe` of every hit: you use a component from it. The card's own attributes (a first name, a headline) are
+   `{ url, ref, specType, cardTitle, readMe }` for every hit, a component
+   search's (`specType: 'component'`, in the catalog realm, Pret UI included)
+   as well: you decide from the `readMe`, and you use a component from it. The card's own attributes (a first name, a headline) are
    not needs of their own: the search for the entity covers them.
 2. **Decide from the `readMe`.** Adopt a hit by its `ref` (link, contain or
    extend, as in the Parts table), or refuse it naming the mismatch. Read
@@ -262,10 +262,9 @@ and `ref` are usually what settle it. Judging on the title alone is how a Spec
 that answered the need gets discarded.
 
 Keep what a script returns small: everything it returns stays in the
-conversation for every later turn. Return `{ url, ref, specType, cardTitle }`
-for each hit, and the `readMe` only of the few hits you are choosing between.
-Component Spec hits are the exception: return the `readMe` of each, since
-you use the component from it.
+conversation for every later turn. Return `{ url, ref, specType, cardTitle, readMe }`
+for every hit, and nothing more: the `readMe` is what you decide from, and
+what you use a component from.
 Ask for `limit: 10` per term; a need that ten best-first hits do not answer
 needs a better term, not a longer list.
 
@@ -298,7 +297,13 @@ let found = await realm.entries.search(
 );
 let contract = await realm.fs.readText('cards/legal/contract.gts');
 return {
-  hits: found.entries.map(({ url, ref, cardTitle }) => ({ url, ref, cardTitle })),
+  hits: found.entries.map(({ url, ref, specType, cardTitle, readMe }) => ({
+    url,
+    ref,
+    specType,
+    cardTitle,
+    readMe,
+  })),
   contract,
 };
 ```
