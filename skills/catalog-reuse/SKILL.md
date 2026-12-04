@@ -94,12 +94,11 @@ next run writes.
 2. **Choose from the `cardDescription` and the `readMe`.** A hit fits when
    either says it does what you need. Adopt it by its `ref` (link, contain or
    extend, as in the Parts table), or refuse it naming the mismatch.
-3. **Use it from its `readMe`.** A hit's `readMe` carries its API (a Pret UI
-   component's carries its contract, the args it takes), so using it needs no
-   further call. Read source only where the reading budget below says the
-   chosen operation needs it. If a Pret UI component's `readMe` holds only its
-   import line, read its write-up before you use it, as
-   `boxel-ui-component-discovery` step 3 says.
+3. **Use it from its `readMe`.** A hit's `readMe` carries its API, so using it
+   needs no further call. Read source only where the reading budget below says
+   the chosen operation needs it. A Pret UI component's `readMe` carries its
+   contract in a **Contract:** block; when it has none, read the component's
+   write-up before you use it, as `boxel-ui-component-discovery` step 3 says.
 4. **Write in the next run.**
 
 A control or display element in the card's template is `boxel-ui-component-discovery`'s search,
@@ -263,8 +262,9 @@ Read each hit's `specType`, `cardTitle`, `cardDescription`, and `readMe`. A text
 match is a candidate, not a decision. The `cardDescription` and the `readMe`
 are the source of truth for whether a hit fits: it fits when either says it
 does what you need. `realm.entries.search` returns both on each entry, so
-choosing needs no follow-up read. The `readMe` also carries the hit's API, a
-Pret UI component's contract included, so using it needs none either.
+choosing needs no follow-up read. The `readMe` also carries the hit's API, so
+using it needs none either; a Pret UI component's `readMe` with no **Contract:**
+block is the exception (step 3 of *One card* above).
 Judging on the title alone is how a Spec that answered the need gets
 discarded.
 
