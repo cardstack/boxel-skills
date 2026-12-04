@@ -87,16 +87,21 @@ next run writes.
 1. **Search in one script.** Search Specs for the entity the card is, and put
    the broadened query of step 5 (`OR` alternates, no `specType`) in the same
    script, so the broadening costs no turn of its own. Return
-   `{ url, ref, specType, cardTitle }` for each hit, and the `readMe` of the
-   top two or three. The card's own attributes (a first name, a headline) are
+   `{ url, ref, specType, cardTitle, cardDescription, readMe }` for every hit,
+   a component search's (`specType: 'component'`, in the catalog realm, Pret UI
+   included) as well. The card's own attributes (a first name, a headline) are
    not needs of their own: the search for the entity covers them.
-2. **Decide from the `readMe`.** Adopt a hit by its `ref` (link, contain or
-   extend, as in the Parts table), or refuse it naming the mismatch. Read
-   source only where the reading budget below says the chosen operation needs
-   it.
-3. **Write in the next run.**
+2. **Choose from the `cardDescription` and the `readMe`.** A hit fits when
+   either says it does what you need. Adopt it by its `ref` (link, contain or
+   extend, as in the Parts table), or refuse it naming the mismatch.
+3. **Use it from its `readMe`.** A hit's `readMe` carries its API, so using it
+   needs no further call. Read source only where the reading budget below says
+   the chosen operation needs it. A Pret UI component's `readMe` carries its
+   contract in a **Contract:** block; when it has none, read the component's
+   write-up before you use it, as `boxel-ui-component-discovery` step 3 says.
+4. **Write in the next run.**
 
-A control in the card's template is `boxel-ui-component-discovery`'s search,
+A control or display element in the card's template is `boxel-ui-component-discovery`'s search,
 not a second catalog search.
 
 ## Reuse strategy: classify, then operate
@@ -254,15 +259,19 @@ Deeper query semantics: `boxel/references/query-systems.md`,
 ## Evaluating hits
 
 Read each hit's `specType`, `cardTitle`, `cardDescription`, and `readMe`. A text
-match is a candidate, not a decision. The `readMe` is the source of truth — it
-carries the API contract, and `realm.entries.search` returns it in full on each
-entry, so judging needs no follow-up read. `cardDescription` is often empty, so `readMe`
-and `ref` are usually what settle it. Judging on the title alone is how a Spec
-that answered the need gets discarded.
+match is a candidate, not a decision. The `cardDescription` and the `readMe`
+are the source of truth for whether a hit fits: it fits when either says it
+does what you need. `realm.entries.search` returns both on each entry, so
+choosing needs no follow-up read. The `readMe` also carries the hit's API, so
+using it needs none either; a Pret UI component's `readMe` with no **Contract:**
+block is the exception (step 3 of *One card* above).
+Judging on the title alone is how a Spec that answered the need gets
+discarded.
 
 Keep what a script returns small: everything it returns stays in the
-conversation for every later turn. Return `{ url, ref, specType, cardTitle }`
-for each hit, and the `readMe` only of the few hits you are choosing between.
+conversation for every later turn. Return
+`{ url, ref, specType, cardTitle, cardDescription, readMe }` for every hit, and
+nothing more: you choose from the `cardDescription` and the `readMe`.
 Ask for `limit: 10` per term; a need that ten best-first hits do not answer
 needs a better term, not a longer list.
 
@@ -295,7 +304,16 @@ let found = await realm.entries.search(
 );
 let contract = await realm.fs.readText('cards/legal/contract.gts');
 return {
-  hits: found.entries.map(({ url, ref, cardTitle }) => ({ url, ref, cardTitle })),
+  hits: found.entries.map(
+    ({ url, ref, specType, cardTitle, cardDescription, readMe }) => ({
+      url,
+      ref,
+      specType,
+      cardTitle,
+      cardDescription,
+      readMe,
+    }),
+  ),
   contract,
 };
 ```

@@ -50,6 +50,10 @@ This rule is intentionally not a fixed HTML→component mapping. The
 catalog's inventory changes over time and the spec readMe is the source
 of truth for what's available and what each component is called.
 
+## A card that only shows its data
+
+A card that only shows its data still has UI elements: a list, a tag, a number with a label, an empty-list message. The procedure's component search runs for these as for controls. Search once: one `run-realm-code` script with a `specType: 'component'` query per element in the catalog realm `@cardstack/catalog/`, never the Pret UI realm (step 2), returning each hit's `ref`, `cardDescription` and `readMe`, not only its title. Then write. Before you send the write, check the template, the card's and each field's: every element the search returned a Pret UI Spec for uses that component, not a hand-built stand-in, and anything you hand-build is named in your reply as a gap.
+
 ## Procedure
 
 1. **Enumerate first.** Before any search, read the brief and your
@@ -107,6 +111,9 @@ of truth for what's available and what each component is called.
      workspace the user can read, and a component Spec that a user
      wrote in a workspace is not a catalog component. The catalog realm
      is `@cardstack/catalog/`, or the catalog URL from your context.
+     Pret UI's component Specs are in the catalog realm too: the Pret UI
+     realm (`@cardstack/pretui/`) holds only their source and write-ups,
+     and a Spec search there finds none.
      Run one query per enumerated item, all in the same script. The
      realm calls of a run go one at a time, also in `Promise.all`, and
      a run has 55 seconds. If a run with many items stops at that
@@ -138,8 +145,8 @@ of truth for what's available and what each component is called.
          truncated,
          incomplete,
          specs: entries.map((e) => ({
-           title: e.cardTitle,
-           description: e.cardDescription,
+           cardTitle: e.cardTitle,
+           cardDescription: e.cardDescription,
            ref: e.ref,
            readMe: e.readMe,
          })),
@@ -164,16 +171,17 @@ of truth for what's available and what each component is called.
    for full query syntax.
 
 3. **Read each chosen spec's API.**
-   - **Pret UI:** the `readMe` holds only the import line. The
-     contract (args, accessibility, theming knobs) is the component's
-     write-up, the `<name>.md` file beside the module. Worked examples
-     are in `<name>.usage.gts`. Read the write-up before you use the
-     component. The search entry does not carry its path, so make the
-     path from `ref.module`: for `@cardstack/pretui/components/button`
-     the write-up is `components/button.md` in the Pret UI realm. Read it
-     in a second `run-realm-code` run with `realm` set to the Pret UI
-     realm's full `https://` URL; `realm` refuses the `@cardstack/pretui/`
-     prefix. A run can read a realm
+   - **Pret UI:** when the `readMe` has a **Contract:** block (its
+     args), use the component from it. When it has none, the contract
+     (args, accessibility, theming knobs) is the component's write-up.
+     Worked examples are in `<name>.usage.gts` beside the module. Read
+     the write-up before you use the component. The `readMe` ends with
+     the write-up's URL; without one, make the path from `ref.module`:
+     for `@cardstack/pretui/components/button` the write-up is
+     `components/button.md` in the Pret UI realm. Read it in a second
+     `run-realm-code` run with `realm` set to the Pret UI realm's full
+     `https://` URL, with the path relative to that URL; `realm` refuses
+     the `@cardstack/pretui/` prefix. A run can read a realm
      that the user can only read. Read all the write-ups you need in
      that one run. If the run is refused, choose from the spec's
      `readMe` and `cardDescription`, and tell the user that you could
@@ -205,7 +213,8 @@ The component supplies behaviour and accessibility; the app's theme and Look sup
 ## Self-audit before finishing
 
 Re-read your finished template. For each interactive or form-shaped
-HTML element it contains, ask: would I have searched the catalog for
+HTML element it contains, and each display element (a tag or pill, a
+stat, a done mark, an empty state), ask: would I have searched the catalog for
 this if I were writing it from scratch? If yes, did I? Replace any raw
 HTML primitive that has a spec'd equivalent, and any boxel-ui component
 that has a Pret UI replacement, re-run lint/parse, and
