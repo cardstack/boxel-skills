@@ -52,7 +52,7 @@ of truth for what's available and what each component is called.
 
 ## A card that only shows its data
 
-A card that only shows its data still has UI elements: a list, a tag, a number with a label, an empty-list message. The procedure's component search runs for these as for controls. Search once: one `run-realm-code` script with a `specType: 'component'` query per element (step 2), returning each hit's `ref` and `readMe`, not only its title. Then write. Before you send the write, check the template, the card's and each field's: every element the search returned a Pret UI Spec for uses that component, not a hand-built stand-in, and anything you hand-build is named in your reply as a gap.
+A card that only shows its data still has UI elements: a list, a tag, a number with a label, an empty-list message. The procedure's component search runs for these as for controls. Search once: one `run-realm-code` script with a `specType: 'component'` query per element in the catalog realm `@cardstack/catalog/`, never the Pret UI realm (step 2), returning each hit's `ref` and `readMe`, not only its title. Then write. Before you send the write, check the template, the card's and each field's: every element the search returned a Pret UI Spec for uses that component, not a hand-built stand-in, and anything you hand-build is named in your reply as a gap.
 
 ## Procedure
 
@@ -111,6 +111,9 @@ A card that only shows its data still has UI elements: a list, a tag, a number w
      workspace the user can read, and a component Spec that a user
      wrote in a workspace is not a catalog component. The catalog realm
      is `@cardstack/catalog/`, or the catalog URL from your context.
+     Pret UI's component Specs are in the catalog realm too: the Pret UI
+     realm (`@cardstack/pretui/`) holds only their source and write-ups,
+     and a Spec search there finds none.
      Run one query per enumerated item, all in the same script. The
      realm calls of a run go one at a time, also in `Promise.all`, and
      a run has 55 seconds. If a run with many items stops at that

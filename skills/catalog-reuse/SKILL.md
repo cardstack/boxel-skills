@@ -88,8 +88,8 @@ next run writes.
    the broadened query of step 5 (`OR` alternates, no `specType`) in the same
    script, so the broadening costs no turn of its own. Return
    `{ url, ref, specType, cardTitle }` for each hit, and the `readMe` of the
-   top two or three. A component search (`specType: 'component'`) returns
-   the `readMe` of every hit: you use a component from it. The card's own attributes (a first name, a headline) are
+   top two or three. A component search (`specType: 'component'`, in the catalog realm, Pret UI
+   included) returns the `readMe` of every hit: you use a component from it. The card's own attributes (a first name, a headline) are
    not needs of their own: the search for the entity covers them.
 2. **Decide from the `readMe`.** Adopt a hit by its `ref` (link, contain or
    extend, as in the Parts table), or refuse it naming the mismatch. Read
