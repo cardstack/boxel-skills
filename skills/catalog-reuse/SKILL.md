@@ -88,7 +88,8 @@ next run writes.
    the broadened query of step 5 (`OR` alternates, no `specType`) in the same
    script, so the broadening costs no turn of its own. Return
    `{ url, ref, specType, cardTitle }` for each hit, and the `readMe` of the
-   top two or three. The card's own attributes (a first name, a headline) are
+   top two or three. A component search (`specType: 'component'`) returns
+   the `readMe` of every hit: you use a component from it. The card's own attributes (a first name, a headline) are
    not needs of their own: the search for the entity covers them.
 2. **Decide from the `readMe`.** Adopt a hit by its `ref` (link, contain or
    extend, as in the Parts table), or refuse it naming the mismatch. Read
@@ -96,7 +97,7 @@ next run writes.
    it.
 3. **Write in the next run.**
 
-A control in the card's template is `boxel-ui-component-discovery`'s search,
+A control or display element in the card's template is `boxel-ui-component-discovery`'s search,
 not a second catalog search.
 
 ## Reuse strategy: classify, then operate
@@ -263,6 +264,8 @@ that answered the need gets discarded.
 Keep what a script returns small: everything it returns stays in the
 conversation for every later turn. Return `{ url, ref, specType, cardTitle }`
 for each hit, and the `readMe` only of the few hits you are choosing between.
+Component Spec hits are the exception: return the `readMe` of each, since
+you use the component from it.
 Ask for `limit: 10` per term; a need that ten best-first hits do not answer
 needs a better term, not a longer list.
 

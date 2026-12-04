@@ -50,33 +50,9 @@ This rule is intentionally not a fixed HTML→component mapping. The
 catalog's inventory changes over time and the spec readMe is the source
 of truth for what's available and what each component is called.
 
-## The three display components almost every card needs
+## A card that only shows its data
 
-A card that only shows its data still has UI elements, and Pret UI has a component for the three most common ones: `Stat`, `Chip` and `EmptyState`. The procedure's component search still runs first, for these and every other element: it finds them, and it finds a closer match when there is one (for example `StatusChip` for a status). Search once: one `run-realm-code` script with a `specType: 'component'` query per element (step 2), then one more run for the write-ups (step 3), then write. Don't search again for an element you already searched.
-
-```gts
-import { Stat } from '@cardstack/pretui/components/stat';
-import { Chip } from '@cardstack/pretui/components/chip';
-import { EmptyState } from '@cardstack/pretui/components/empty-state';
-
-<Stat @label='Pages read' @value={{@model.pagesRead}} />
-{{#if @model.books.length}}
-  <ul>
-    {{#each @model.books as |book|}}
-      <li>{{book.title}} <Chip @label={{book.genre}} /></li>
-    {{/each}}
-  </ul>
-{{else}}
-  <EmptyState @title='No books yet' @message='Add the first one in edit view.' @size='s' />
-{{/if}}
-```
-
-Before you send the write, check the template, the card's and each field's:
-
-1. Every empty-list message is an `EmptyState`, outside the list: `{{#if}}` the list, `{{else}}` the `EmptyState`. Not a `<p>` or `<li>` with "No … yet".
-2. Every category or status value (a genre, a type, done / to do) is a `Chip`, unless the search returned a closer match (`StatusChip` for a status).
-3. Every headline number with a label is a `Stat`, unless the search returned a closer match.
-4. Every other element the search returned a Pret UI Spec for uses that component, not a hand-built stand-in; anything you hand-build is named in your reply as a gap.
+A card that only shows its data still has UI elements: a list, a tag, a number with a label, an empty-list message. The procedure's component search runs for these as for controls. Search once: one `run-realm-code` script with a `specType: 'component'` query per element (step 2), returning each hit's `ref` and `readMe`, not only its title. Then write. Before you send the write, check the template, the card's and each field's: every element the search returned a Pret UI Spec for uses that component, not a hand-built stand-in, and anything you hand-build is named in your reply as a gap.
 
 ## Procedure
 
@@ -192,9 +168,10 @@ Before you send the write, check the template, the card's and each field's:
    for full query syntax.
 
 3. **Read each chosen spec's API.**
-   - **Pret UI:** the `readMe` holds only the import line. The
-     contract (args, accessibility, theming knobs) is the component's
-     write-up, the `<name>.md` file beside the module. Worked examples
+   - **Pret UI:** when the `readMe` carries the component's contract
+     (its args), use the component from it. When it holds only the import
+     line, the contract (args, accessibility, theming knobs) is the
+     component's write-up, the `<name>.md` file beside the module. Worked examples
      are in `<name>.usage.gts`. Read the write-up before you use the
      component. The search entry does not carry its path, so make the
      path from `ref.module`: for `@cardstack/pretui/components/button`
