@@ -193,7 +193,7 @@ for (let number = 0, more = complete; more; number++) {
 if (complete) realm.progress.task(`Marked ${closed} issues closed`);
 ```
 
-The card's trigger is `cron`, `30 8 * * 1-5`, `America/Chicago`, labelled `weekday-mornings`; `operations` names `GitHubRepository`'s `openIssues`; `params` names the repository. Limits: `callApiCalls: 30` (ten pages, three tries each), `responseBytes: 20000000`, `resolveCalls: 0`, `aiCredits: 0`, `writes: 1100` (every issue card on the first run, plus closed ones), `seconds: 300`, and a monthly cap the user confirms. Before the first run the user approves `openIssues` in the secure window, **On a schedule only**.
+The card's trigger is `cron`, `30 8 * * 1-5`, `America/Chicago`, labelled `weekday-mornings`; `operations` names `GitHubRepository`'s `openIssues`; `params` names the repository. Limits: `callApiCalls: 30` (ten pages, three tries each), `responseBytes: 20000000`, `resolveCalls: 0`, `aiCredits: 0`, `writes: 1100` (every issue card on the first run, plus closed ones), `seconds: 300`, and a monthly cap the user confirms. Before the first run the user approves `openIssues` in the Boxel popup, **On a schedule only**.
 
 Two things keep the run cheap and repeatable: the card path comes from the repository and the issue number, so every run finds the same card and an automation for another repository writes cards of its own, and the run writes a card only when a field changed, so a quiet day writes nothing.
 
@@ -460,7 +460,7 @@ realm.progress.task(
 );
 ```
 
-The card's trigger is `cron`, `0 * * * *` in the user's zone, labelled `hourly`; `operations` names `Shop`'s `paidOrders` and `Carrier`'s `buyLabel`; `params` names both cards and `startAt`, `2026-11-24T00:00:00-05:00` for "today's orders" in New York, which the user confirms in the chat before the first run. Limits: `callApiCalls: 60`, `responseBytes: 2000000`, `resolveCalls: 0`, `aiCredits: 0`, `writes: 120`, `seconds: 300`, and a monthly cap the user confirms. Before the first run the user approves both operations in the secure window, **On a schedule only**.
+The card's trigger is `cron`, `0 * * * *` in the user's zone, labelled `hourly`; `operations` names `Shop`'s `paidOrders` and `Carrier`'s `buyLabel`; `params` names both cards and `startAt`, `2026-11-24T00:00:00-05:00` for "today's orders" in New York, which the user confirms in the chat before the first run. Limits: `callApiCalls: 60`, `responseBytes: 2000000`, `resolveCalls: 0`, `aiCredits: 0`, `writes: 120`, `seconds: 300`, and a monthly cap the user confirms. Before the first run the user approves both operations in the Boxel popup, **On a schedule only**.
 
 Five things make the script safe to Preview and to repeat:
 
