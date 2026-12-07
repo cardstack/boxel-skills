@@ -94,10 +94,10 @@ writes. With no Pret UI component chosen, there is no write-up run.
    `{ url, ref, specType, cardTitle, cardDescription, readMe }` for every hit,
    a component search's (`specType: 'component'`, in the catalog realm, Pret UI
    included) as well, with a component hit's `writeUp` path as
-   `boxel-ui-component-discovery`'s script returns it. The card's own stored values (a first name, a headline) are
-   not needs of their own: the search for the entity covers them. How the
-   template shows a value is an element, and gets its component query when it
-   is more than plain text.
+   `boxel-ui-component-discovery`'s script returns it. The card's own stored
+   values (a first name, a headline) are not needs of their own: the search
+   for the entity covers them. How the template shows a value is an element,
+   and gets its component query when it is more than plain text.
 2. **Choose from the `cardTitle` and the `cardDescription`.** A hit fits
    when either says it does what you need. Adopt it by its `ref` (link,
    contain or extend, as in the Parts table), or refuse it naming the
@@ -296,8 +296,8 @@ is ignored, so a catalog path read from a run in your workspace answers
 `File not found`. A run can read a realm that the user can only read.
 
 1. **Search and read in one run in the catalog.** Set the tool's `realm`
-   argument to the catalog's full `https://` URL, never the
-   `@cardstack/catalog/` prefix, which the argument refuses.
+   argument to the catalog: its `@cardstack/catalog/` prefix or its full
+   `https://` URL.
    `realm.entries.search` reaches every realm from any run, so the search fits
    in the same script: search, pick the hit and the operation you will use
    (link, contain, instantiate, import, call, extend), then read only what that

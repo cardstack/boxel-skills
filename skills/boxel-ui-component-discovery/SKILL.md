@@ -52,7 +52,19 @@ of truth for what's available and what each component is called.
 
 ## A card that only shows its data
 
-A card that only shows its data still has UI elements: a list, a tag, a number with a label, an empty-list message. The procedure's component search runs for these as for controls. Search once: one `run-realm-code` script with a `specType: 'component'` query per element in the catalog realm `@cardstack/catalog/`, never the Pret UI realm (step 2), with the script of step 2, which returns each hit's `writeUp` path. Then read the write-up of each Pret UI component you chose, all in one run in the Pret UI realm (step 3). Then write. This holds for a new card and for an edit that adds an element to a template. Before you send the write, check the template, the card's and each field's: every element the search returned a Pret UI Spec for uses that component, not a hand-built stand-in, and anything you hand-build is named in your reply as a gap.
+A card that only shows its data still has UI elements: a list, a tag,
+a number with a label, an empty-list message. The procedure's
+component search runs for these as for controls. Search once: one
+`run-realm-code` script with a `specType: 'component'` query per
+element in the catalog realm `@cardstack/catalog/`, never the Pret UI
+realm (step 2), with the script of step 2, which returns each hit's
+`writeUp` path. Then read the write-up of each Pret UI component you
+chose, all in one run in the Pret UI realm (step 3). Then write. This
+holds for a new card and for an edit that adds an element to a
+template. Before you send the write, check the template, the card's
+and each field's: every element the search returned a Pret UI Spec for
+uses that component, not a hand-built stand-in, and anything you
+hand-build is named in your reply as a gap.
 
 ## Procedure
 
@@ -224,9 +236,12 @@ A card that only shows its data still has UI elements: a list, a tag, a number w
 
      When a path answers `File not found` and the error names your
      workspace's URL, the run was in your workspace: run it again with
-     `realm` set as above. When it names the Pret UI realm, run
-     `realm.fs.list('components')` there and read the file whose name
-     matches the component. When the run itself is refused, check the
+     `realm` set as above. When it names the Pret UI realm, list the
+     write-ups there, filtered by a word from the component's name, and
+     read the one that matches:
+     `(await realm.fs.list('components')).map((e) => e.name).filter((n) => n.endsWith('.md') && n.includes('<word>'))`.
+     Never return the whole listing: the folder holds over a thousand
+     entries. When the run itself is refused, check the
      URL against "Realm prefixes" and run it once more. If that fails
      too, tell the user which write-up you could not read, and hand-build
      only that element.
