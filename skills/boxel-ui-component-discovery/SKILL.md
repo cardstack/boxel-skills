@@ -126,7 +126,9 @@ hand-build is named in your reply as a gap.
      Pret UI's component Specs are in the catalog realm too: the Pret UI
      realm (`@cardstack/pretui/`) holds only their source and write-ups,
      and a Spec search there finds none.
-     Run one query per enumerated item, all in the same script. The
+     Run one query per enumerated item, or join the item names with
+     `OR` in one `matches` (`"avatar OR badge OR stat"`), all in the
+     same script. The
      realm calls of a run go one at a time, also in `Promise.all`, and
      a run has 55 seconds. If a run with many items stops at that
      limit, split the items across two runs. Add
@@ -175,7 +177,7 @@ hand-build is named in your reply as a gap.
      }
      return {
        found,
-       next: 'Choose a component per element from cardTitle and cardDescription. Then read the writeUp of each chosen component in one run in the Pret UI realm, before writing the card.',
+       next: 'Choose a component per element: a Pret UI hit from cardTitle and cardDescription, any other from those and its readMe. Then read the writeUp of each chosen component in one run in the Pret UI realm, before writing the card.',
      };
      ```
 
@@ -197,9 +199,10 @@ hand-build is named in your reply as a gap.
    for full query syntax.
 
 3. **Choose, then read the write-ups in one run.**
-   - **Choose from `cardTitle` and `cardDescription`.** A hit fits when
-     either names the element you need. You do not need its args to
-     choose it. When you are unsure that a Pret UI hit fits, read its
+   - **Choose a Pret UI hit from `cardTitle` and `cardDescription`**, and
+     a boxel-ui hit from those and its `readMe`. A hit fits when one of
+     them names the element you need. You do not need a Pret UI
+     component's args to choose it. When you are unsure that a Pret UI hit fits, read its
      write-up: it opens with "What it is", which says when to use the
      component and when not to.
    - **Your reply after the search starts with the choice**, before
@@ -209,7 +212,9 @@ hand-build is named in your reply as a gap.
    - **Pret UI: read the write-up of every component you chose, all in
      one run.** A Pret UI spec (its `ref.module` starts with
      `@cardstack/pretui/`) has only an import line in its `readMe`. Its
-     args are in its write-up, under "The contract". The path is the
+     args are in its write-up, under "The contract", what the caller
+     must pass for accessibility under "Accessibility", and its
+     `--pretui-*` variables under "Theming". The path is the
      search result's `writeUp`: `ref.module` without
      `@cardstack/pretui/`, plus `.md`. The write-ups are files in the
      Pret UI realm, so this run sets the tool's `realm` argument to that
@@ -222,11 +227,16 @@ hand-build is named in your reply as a gap.
      ```js
      // run-realm-code with realm: '<the https:// URL listed for @cardstack/pretui/ under Realm prefixes>'
      const paths = ['<writeUp of the first component you chose>', '<writeUp of the second>'];
+     // background only; every other section (the contract, accessibility, theming) is kept
+     const BACKGROUND = /^## (Prior art|React ecosystem)\b/;
      const writeUps = {};
      for (const p of paths) {
        try {
-         // "What it is" and "The contract"; the rest of the file is background
-         writeUps[p] = (await realm.fs.readText(p)).split('\n## Prior art')[0];
+         const text = await realm.fs.readText(p);
+         writeUps[p] = text
+           .split(/\n(?=## )/)
+           .filter((section) => !BACKGROUND.test(section))
+           .join('\n');
        } catch (e) {
          writeUps[p] = { error: String(e.message || e) };
        }
@@ -243,10 +253,13 @@ hand-build is named in your reply as a gap.
      Never return the whole listing: the folder holds over a thousand
      entries. When the run itself is refused, check the
      URL against "Realm prefixes" and run it once more. If that fails
-     too, tell the user which write-up you could not read, and hand-build
-     only that element.
-   - **Skip this run** only when you chose no Pret UI component, or when
-     every write-up you need is already in this conversation.
+     too, use the component anyway, with the args its `cardTitle`,
+     `cardDescription` and import line make clear, and tell the user
+     which write-up you could not read.
+   - **Skip this run** only when you chose no Pret UI component, when
+     every write-up you need is already in this conversation, or when the
+     change only restyles a component the card already uses
+     ([`restyle-component.md`](references/restyle-component.md)).
    - **boxel-ui:** the `readMe` has the Import line, the API
      table (arg / type / required / default / options / description),
      an example snippet, and CSS variables. It comes in the search

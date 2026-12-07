@@ -89,7 +89,8 @@ writes. With no Pret UI component chosen, there is no write-up run.
    (a picture or its placeholder, a tag, a date, a stat, a list). Then, in one script,
    search Specs for the entity the card is, put the broadened query of step 5
    (`OR` alternates, no `specType`) beside it, so the broadening costs no turn
-   of its own, and add a `specType: 'component'` query for each element
+   of its own, and add a `specType: 'component'` query for each element, or
+   the element names joined by `OR` in one `matches`
    (`boxel-ui-component-discovery` step 2). Return
    `{ url, ref, specType, cardTitle, cardDescription, readMe }` for every hit,
    a component search's (`specType: 'component'`, in the catalog realm, Pret UI
@@ -98,8 +99,9 @@ writes. With no Pret UI component chosen, there is no write-up run.
    values (a first name, a headline) are not needs of their own: the search
    for the entity covers them. How the template shows a value is an element,
    and gets its component query when it is more than plain text.
-2. **Choose from the `cardTitle` and the `cardDescription`.** A hit fits
-   when either says it does what you need. Adopt it by its `ref` (link,
+2. **Choose a Pret UI hit from its `cardTitle` and `cardDescription`, any
+   other hit from those and its `readMe`.** A hit fits when one of them says
+   it does what you need (`cardDescription` is often empty outside Pret UI). Adopt it by its `ref` (link,
    contain or extend, as in the Parts table), or refuse it naming the
    mismatch. Start your reply with the choice.
 3. **Read the write-ups in one run.** A card, field or boxel-ui component hit
@@ -201,7 +203,9 @@ identical either way.
   anchor `on` its type). Put all the searches of a step in one script. The
   realm calls of a run go one at a time, also in `Promise.all`, and a run has
   55 seconds, so put at most five searches in one script and split more across
-  runs. It answers `{ entries, total, truncated, incomplete }`.
+  runs. The first search is the exception: its card, broadened, Theme and
+  component queries stay in one script, with the element names joined by `OR`
+  in one or two component queries when there are many. It answers `{ entries, total, truncated, incomplete }`.
   Each entry is `{ url, kind, ref, specType, cardTitle, cardDescription, name,
   readMe }`, with the fields at the top level, not under `attributes`. An entry
   does not carry the card's other fields or its links.
@@ -270,7 +274,9 @@ Deeper query semantics: `boxel/references/query-systems.md`,
 Read each hit's `specType`, `cardTitle`, `cardDescription`, and `readMe`. A text
 match is a candidate, not a decision. The `cardDescription` and the `readMe`
 are the source of truth for whether a hit fits: it fits when either says it
-does what you need. `realm.entries.search` returns both on each entry, so
+does what you need. `cardDescription` is often empty, so for any hit but a Pret
+UI component the `readMe` and `ref` are usually what settle it; a Pret UI
+component always has a `cardDescription`, and its `readMe` is only an import. `realm.entries.search` returns both on each entry, so
 choosing needs no follow-up read. Using a hit needs none either when its
 `readMe` carries its API, which is every hit but a Pret UI component: that
 one's `readMe` is only its import line, and it is used from its write-up, read
@@ -281,8 +287,9 @@ discarded.
 Keep what a script returns small: everything it returns stays in the
 conversation for every later turn. Return
 `{ url, ref, specType, cardTitle, cardDescription, readMe }` for every hit, and
-a component hit's `writeUp`, and nothing more: you choose from the `cardTitle`
-and the `cardDescription`.
+a component hit's `writeUp`, and nothing more: you choose a Pret UI hit from
+its `cardTitle` and `cardDescription`, and any other hit from those and its
+`readMe`.
 Ask for `limit: 10` per term; a need that ten best-first hits do not answer
 needs a better term, not a longer list.
 
@@ -345,7 +352,7 @@ each operation needs, in the order of the Parts table:
 | contain a field (`contains`) | nothing: the hit's `ref` and `readMe` |
 | instantiate a catalog type (`adoptsFrom`) | one of the Spec's `linkedExamples`, for the value shapes: a `YearField` holds `{ value: … }`, an `AmountWithCurrency` holds `{ amount, currency: { code } }`; a bare number or code indexes as null |
 | import a boxel-ui component, call a command | the `readMe` |
-| import a Pret UI component | its write-up, up to "Prior art", in a run in the Pret UI realm (`boxel-ui-component-discovery` step 3) |
+| import a Pret UI component | its write-up without "Prior art" and "React ecosystem", in a run in the Pret UI realm (`boxel-ui-component-discovery` step 3) |
 | extend without changing behaviour | the `readMe` |
 | extend and change a field the catalog reads | the declaration, and every place that reads the field — usually two modules |
 
