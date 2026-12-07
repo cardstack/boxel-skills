@@ -152,6 +152,22 @@ The blog post pages are accessed via their card URLs (e.g. `/BlogPost/welcome-to
 ```
 `/blog/welcome-to-2026` serves the `BlogPost` whose `slug` field is `welcome-to-2026`. A route with a `:name` segment is a dynamic route: it has no `instance`, and all its keys are in `attributes`. The forms, the rules and a worked example are in [`link-host-mode-dynamic-routes`](../link-host-mode-dynamic-routes/README.md).
 
+**A custom 404 page:**
+```json
+"hostRoutingRules": [
+  { "path": "/" },
+  { "path": "/blog/:slug", "card": "./BlogPost/:slug" },
+  { "path": "404", "card": "./NotFound/lost" }
+]
+```
+A rule whose `path` is `404` is not an address. It names the page a visitor gets when a path serves nothing: the server answers with status 404 and shows the card that `card` names. Three steps:
+
+1. Build the page as a normal card, with its own isolated template (a message, a link back to `/`).
+2. Save it in the same realm with a stable id (`NotFound/lost`).
+3. Add the rule. `card` is the card's id as a string, relative to the realm. It is in `attributes`, with no entry in `relationships`.
+
+Without a `404` rule, the visitor gets the platform's plain "404 This page could not be found" screen.
+
 ## Gotchas
 
 - **A fixed route is one literal path.** A rule with an `instance` cannot have a `:name` segment; the server drops it. One route for many cards (`/blog/:slug`) is a dynamic route with a different shape: see [`link-host-mode-dynamic-routes`](../link-host-mode-dynamic-routes/README.md). There are no wildcards (`/products/*`) and no regular expressions in either.
@@ -160,6 +176,9 @@ The blog post pages are accessed via their card URLs (e.g. `/BlogPost/welcome-to
 - **Card must be saved.** `instance` is `linksTo(CardDef)`, which needs an id. Unsaved drafts won't route.
 - **Trailing-slash handling has a recent fix** (commit `3e167af246`). If you're seeing `/blog/` route correctly but `/blog` not, make sure your boxel deployment is at or past 2026-05-21.
 - **The routing map is read from the indexed searchDoc.** A rule added to `realm.json` doesn't take effect until the realm re-indexes that file. `npx boxel realm push` triggers it; if you edit via the in-app editor, the save handles indexing.
+- **`404` has no leading `/`.** `"path": "404"` names the 404 page. `"path": "/404"` is a usual route for the address `/404`, and it does not set the 404 page. The same holds for `500`, which the server reads but does not serve yet.
+- **The 404 page's card is in the same realm, and visitors must be able to read it.** The server drops a `404` rule whose `card` is in another realm, that sets `instance` or another form, or that comes after an earlier `404` rule. A card that a visitor who is not signed in cannot read is not sent as stored HTML.
+- **The 404 status needs a route that matched.** The server answers status 404 when a route matched the path and found no card (`/blog/no-such-post` above). A path that no route matches answers 200, and the browser then shows the 404 page's card.
 - **Keep fixed paths unique.** When two fixed rules share a path, the server keeps the first and drops the other.
 - **No fallback chain.** If no rule matches the path, the request falls through to the standard card-URL resolver (`<host>/<path>` interpreted as a card id). For a published site, that usually means a 404. Add a `path: "/"` rule explicitly even if you don't think you need it — without it, the bare host URL renders the workspace's default index card, which is rarely what a marketing site wants.
 - **Default-index prerender opt-in.** The default `RealmConfig` includes `includePrerenderedDefaultRealmIndex: false` — the workspace's default index card's isolated HTML is skipped on indexing to save wall-clock. Routed sites can leave this off (the routed `path: "/"` rule supplies the home card directly). Set to `true` only if you actually serve the default index card as `/`. Both default index cards are recognized here, `Workspace` and the older `CardsGrid`, so the flag behaves the same whichever your workspace adopts.
