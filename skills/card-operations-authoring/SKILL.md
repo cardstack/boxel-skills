@@ -1,6 +1,6 @@
 ---
 name: card-operations-authoring
-description: 'Use when adding an operation to a card — "let users add a comment / invite a guardian / create a linked X from this card", "batch create and link", "append to a log without loading the card", "a saved search on this card type", "hide the button if they can''t". Covers declaring `@operation` as data (the base operations, `params`, the typed references, the sugar clauses and the `bxl` escape hatch, `links`, `html`, `label`), `callApi` requests with credential slots, invoking through `operations()` and `atomic()`, `nonGrantable`, what a policy does to a batch and to a search, hiding a control with `@context.canInvoke` and `_capabilities`, what lowering refuses, and the refusals a caller sees. Activates on `@operation`, `callApi`, `google-service-account`, "Google Sheets API", `{{userKey}}`, `{{apiKey}}`, `binding-not-approved`, `operations(`, `atomic(`, `appendContainsMany`, `appendLine`, `nonGrantable`, `operation-not-permitted`, `policyScopedRealms`, `canInvoke`, `_capabilities`, "card operation", "named operation", "An app connected with OAuth may not change realm.json''s policy or config".'
+description: 'Use when adding an operation to a card — "let users add a comment / invite a guardian / create a linked X from this card", "batch create and link", "append to a log without loading the card", "a saved search on this card type", "hide the button if they can''t". Covers declaring `@operation` as data (the base operations, `params`, the typed references, the sugar clauses and the `bxl` escape hatch, `links`, `html`, `label`, a create's `directory` and `allowCreationPath`), `callApi` requests with credential slots, invoking through `operations()` and `atomic()`, `nonGrantable`, what a policy does to a batch and to a search, hiding a control with `@context.canInvoke` and `_capabilities`, what lowering refuses, and the refusals a caller sees. Activates on `@operation`, `boxel:creationPath`, `allowCreationPath`, `grantedPaths`, `callApi`, `google-service-account`, "Google Sheets API", `{{userKey}}`, `{{apiKey}}`, `binding-not-approved`, `operations(`, `atomic(`, `appendContainsMany`, `appendLine`, `nonGrantable`, `operation-not-permitted`, `policyScopedRealms`, `canInvoke`, `_capabilities`, "card operation", "named operation", "An app connected with OAuth may not change realm.json''s policy or config".'
 boxel:
   kind: skill
 ---
@@ -602,6 +602,54 @@ values. `assert` guards **data state** — it is never an authorization check.
 
 `fill` and `set` differ only in which base carries them: `fill` populates a new
 card, `set` writes an existing one.
+
+### Where a create stores its card
+
+A `create` declaration takes two more keys, which say where its card lands
+rather than what it holds:
+
+```ts
+@operation static submit = {
+  base: 'create',
+  of: () => Submission,
+  params: { title: StringField },
+  fill: { title: params('title') },
+  directory: { setting: 'submissionDirectory', default: 'submissions/' },
+  allowCreationPath: true,
+} satisfies OperationDeclaration;
+```
+
+- **`directory`** names the realm setting the directory is read from (in
+  `realm.json`'s `config`, as `realmConfig()` reads it) and the directory used
+  where the realm doesn't set it. The card lands at
+  `<directory>/<Type>/<id>.json` whenever the caller names neither a directory
+  nor a creation path. A directory ends in `/`, and `/` is the root. A realm
+  setting that isn't a directory refuses the create with 400 naming the
+  setting, and never falls back to the default. A default that isn't a
+  directory makes the decorator throw.
+- **`allowCreationPath: true`** lets a caller who can't read the realm name the
+  path the card is stored at. A caller who can read the realm may always name
+  one. Opting in accepts that such a caller learns whether a path is taken.
+
+Both keys are legal only on a `create`: the decorator throws on either one
+anywhere else, and lowering records `invalid-directory` (§4).
+
+**A creation path** is an `/_operations` create entry's `boxel:creationPath`,
+beside `boxel:name`. The card is stored at `<path>.json`, with no type
+directory, and later entries in the batch still link to it by `lid`:
+
+```json
+{ "op": "invoke", "boxel:name": "submit", "boxel:creationPath": "blog/my-first-post", "data": { … } }
+```
+
+A taken path answers 409. `.` or `..` segments (percent-encoded too), an empty
+segment, a leading `/`, `\`, `?` or `#` answer 400, as does
+`boxel:creationPath` on an entry that doesn't create. A caller who can't read
+the realm naming one on a create without `allowCreationPath` gets 403. Any
+refusal writes nothing in the batch.
+
+A realm policy judges a create at the path its card lands at, so a path-scoped
+create grant admits it only there (`realm-policy-authoring` §4).
 
 ### `input` — a value the caller cannot forge
 
@@ -1421,6 +1469,48 @@ not read the realm never gets a `reason`.
 A check runs the gate and nothing past it: it stages nothing, takes no lock,
 enqueues no index job and broadcasts no event.
 
+A create asked about a type is judged where its card would land with no
+directory or creation path named: in the create's declared directory, or at
+the root (§2). Under a policy whose create grants are limited to paths, that
+answer can be `false` though the caller may create elsewhere.
+
+**Which paths a caller is granted.** Add `grantedPaths`, a list of
+`{ type, operation }`, to ask under which paths the caller may invoke an
+operation on cards of a type, such as where to offer a create:
+
+```json
+{
+  "grantedPaths": [
+    { "type": { "module": "https://example.com/blog/blog-post", "name": "BlogPost" }, "operation": "create" }
+  ]
+}
+```
+
+```json
+{
+  "checks": [],
+  "grantedPaths": [
+    { "type": { "module": "https://example.com/blog/blog-post", "name": "BlogPost" }, "operation": "create", "paths": ["blog/drafts/", "guest-posts/"] }
+  ]
+}
+```
+
+- **`paths`** is `"none"`, `"every"` (the realm's permissions already allow the
+  operation, or a grant with no path limit does), or the realm-relative
+  prefixes the grants cover: a directory ends in `/`, and a file doesn't. Each
+  is covered by both a rule's and its grant's paths. A request that asks only
+  `grantedPaths` may leave `checks` out.
+- **A grant whose `where` reads the card is left out**, since no path can
+  answer it, so a target asked about in `checks` stays the final answer. A
+  grant whose `where` reads nothing of the card counts where it holds for the
+  caller. The config card, policy cards and ignored paths are never granted,
+  whatever a prefix covers.
+- **Only a caller whose permissions let them read the realm gets the list.**
+  They can already see every directory. Anyone else gets a response with no
+  `grantedPaths` at all, since a directory's name can be sensitive: such a
+  caller creates through an app or form that knows where it creates.
+- `grantedPaths` entries count with `checks` against the cap of 100.
+
 ## 4. What lowering refuses
 
 These are recorded when the module is indexed, not thrown. An operation carrying
@@ -1454,6 +1544,7 @@ findings has no runnable form, and invoking it is refused with
 | `html-without-rendering`  | `html` on a base other than `read` or `query`, which serves no prerendered HTML |
 | `invalid-html-declaration`| `html` that isn't an object naming prerendered formats, each `shareable` or `unshareable` |
 | `output-on-card-route-write` | `output` on a card's `create`, `update` or `delete`, which every write route answers in its own way (§2) |
+| `invalid-directory`       | A `directory` or `allowCreationPath` on a base other than `create`, a `directory` that isn't `{ setting, default }` with a directory as its default, or an `allowCreationPath` that isn't a boolean (§2) |
 | `invalid-label`           | A `label` that isn't a single short line of plain text (§2)         |
 | `invalid-request`         | A `callApi` request that can't be sent as written: a relative URL, a `*` in the host, a `path` value no `{name}` takes, an object where text is sent, a `form` that isn't an object of named fields, two bodies, a body on `GET` |
 | `invalid-slot`            | Something that looks like a slot and isn't — `{{apiKey\|rot13}}`     |
