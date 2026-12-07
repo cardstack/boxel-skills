@@ -20,7 +20,7 @@ component Spec and reuse it.** The catalog holds two component
 libraries:
 
 - **Pret UI** — the spec's `ref.module` starts with
-  `@cardstack/pretui/components/`. This is the default for every
+  `@cardstack/pretui/`. This is the default for every
   control and display primitive.
 - **boxel-ui** — the spec's `ref.module` is
   `@cardstack/boxel-ui/components`. Use one only when no Pret UI spec
@@ -47,12 +47,12 @@ component replaces, use the replacement table in
   purposes.
 
 This rule is intentionally not a fixed HTML→component mapping. The
-catalog's inventory changes over time and the spec readMe is the source
+catalog's inventory changes over time and the search is the source
 of truth for what's available and what each component is called.
 
 ## A card that only shows its data
 
-A card that only shows its data still has UI elements: a list, a tag, a number with a label, an empty-list message. The procedure's component search runs for these as for controls. Search once: one `run-realm-code` script with a `specType: 'component'` query per element in the catalog realm `@cardstack/catalog/`, never the Pret UI realm (step 2), returning each hit's `ref`, `cardDescription` and `readMe`, not only its title. Then write. Before you send the write, check the template, the card's and each field's: every element the search returned a Pret UI Spec for uses that component, not a hand-built stand-in, and anything you hand-build is named in your reply as a gap.
+A card that only shows its data still has UI elements: a list, a tag, a number with a label, an empty-list message. The procedure's component search runs for these as for controls. Search once: one `run-realm-code` script with a `specType: 'component'` query per element in the catalog realm `@cardstack/catalog/`, never the Pret UI realm (step 2), with the script of step 2, which returns each hit's `writeUp` path. Then read the write-up of each Pret UI component you chose, all in one run in the Pret UI realm (step 3). Then write. This holds for a new card and for an edit that adds an element to a template. Before you send the write, check the template, the card's and each field's: every element the search returned a Pret UI Spec for uses that component, not a hand-built stand-in, and anything you hand-build is named in your reply as a gap.
 
 ## Procedure
 
@@ -122,12 +122,14 @@ A card that only shows its data still has UI elements: a list, a tag, a number w
      `specType` constraint, and return only what you will use. Each
      entry is `{ url, kind, ref, specType, cardTitle, cardDescription,
      name, readMe }`. The fields are at the top level, not under
-     `attributes`, and `readMe` is the full readMe. An entry does not
+     `attributes`, and `readMe` is the full readMe (for a Pret UI spec,
+     one import line). An entry does not
      carry the spec's other fields or its links (for example the
      `writeup` link of a Pret UI spec):
 
      ```js
      const items = ['button', 'text input', 'dropdown', 'modal'];
+     const PRETUI = '@cardstack/pretui/';
      const found = {};
      for (const item of items) {
        const { entries, total, truncated, incomplete } =
@@ -144,15 +146,25 @@ A card that only shows its data still has UI elements: a list, a tag, a number w
          total,
          truncated,
          incomplete,
-         specs: entries.map((e) => ({
-           cardTitle: e.cardTitle,
-           cardDescription: e.cardDescription,
-           ref: e.ref,
-           readMe: e.readMe,
-         })),
+         specs: entries.map((e) => {
+           const module = (e.ref && e.ref.module) || '';
+           return {
+             cardTitle: e.cardTitle,
+             cardDescription: e.cardDescription,
+             ref: e.ref,
+             readMe: e.readMe,
+             // a Pret UI component: its args are in this file, not in readMe
+             writeUp: module.startsWith(PRETUI)
+               ? module.slice(PRETUI.length) + '.md'
+               : null,
+           };
+         }),
        };
      }
-     return found;
+     return {
+       found,
+       next: 'Choose a component per element from cardTitle and cardDescription. Then read the writeUp of each chosen component in one run in the Pret UI realm, before writing the card.',
+     };
      ```
 
      Check `total`, `truncated` and `incomplete` for each item before
@@ -163,46 +175,75 @@ A card that only shows its data still has UI elements: a list, a tag, a number w
      narrow the query, and search again before you choose a boxel-ui
      spec or declare a gap. `incomplete` is `true` when a realm did not answer;
      search again before you declare a gap. The script above returns
-     each spec's `readMe`, so step 3 needs no second search for a
-     boxel-ui spec.
+     each spec's `readMe` and, for a Pret UI spec, its `writeUp` path.
+     A boxel-ui spec's `readMe` is its API. A Pret UI spec's `readMe` is
+     only its import line: a spec with a `writeUp` is used from that
+     file, which step 3 reads.
 
    Narrow with `contains` on the title or `matches` (full-text over the
    readMe) if a query is noisy. See `boxel/references/query-systems.md`
    for full query syntax.
 
-3. **Read each chosen spec's API.**
-   - **Pret UI:** when the `readMe` has a **Contract:** block (its
-     args), use the component from it. When it has none, the contract
-     (args, accessibility, theming knobs) is the component's write-up.
-     Worked examples are in `<name>.usage.gts` beside the module. Read
-     the write-up before you use the component. The `readMe` ends with
-     the write-up's URL; without one, make the path from `ref.module`:
-     for `@cardstack/pretui/components/button` the write-up is
-     `components/button.md` in the Pret UI realm. Read it in a second
-     `run-realm-code` run with `realm` set to the Pret UI realm's full
-     `https://` URL, with the path relative to that URL; `realm` refuses
-     the `@cardstack/pretui/` prefix. A run can read a realm
-     that the user can only read. Read all the write-ups you need in
-     that one run. If the run is refused, choose from the spec's
-     `readMe` and `cardDescription`, and tell the user that you could
-     not read the write-up:
+3. **Choose, then read the write-ups in one run.**
+   - **Choose from `cardTitle` and `cardDescription`.** A hit fits when
+     either names the element you need. You do not need its args to
+     choose it. When you are unsure that a Pret UI hit fits, read its
+     write-up: it opens with "What it is", which says when to use the
+     component and when not to.
+   - **Your reply after the search starts with the choice**, before
+     anything about the card or its Theme: one line per element, naming
+     the component you will use, or "none found". The same reply makes
+     the write-up run.
+   - **Pret UI: read the write-up of every component you chose, all in
+     one run.** A Pret UI spec (its `ref.module` starts with
+     `@cardstack/pretui/`) has only an import line in its `readMe`. Its
+     args are in its write-up, under "The contract". The path is the
+     search result's `writeUp`: `ref.module` without
+     `@cardstack/pretui/`, plus `.md`. The write-ups are files in the
+     Pret UI realm, so this run sets the tool's `realm` argument to that
+     realm's `https://` URL. The URL is in your context: under "Realm
+     prefixes", the `@cardstack/pretui/ = <URL>` line. Copy it; do
+     not build one from your workspace's URL. A run in your own
+     workspace cannot read these files. A run can read a realm that the
+     user can only read, and reads at most 20 files.
 
      ```js
-     const writeups = {};
-     for (const p of ['components/button.md', 'components/select.md']) {
-       writeups[p] = await realm.fs.readText(p);
+     // run-realm-code with realm: '<the https:// URL listed for @cardstack/pretui/ under Realm prefixes>'
+     const paths = ['<writeUp of the first component you chose>', '<writeUp of the second>'];
+     const writeUps = {};
+     for (const p of paths) {
+       try {
+         // "What it is" and "The contract"; the rest of the file is background
+         writeUps[p] = (await realm.fs.readText(p)).split('\n## Prior art')[0];
+       } catch (e) {
+         writeUps[p] = { error: String(e.message || e) };
+       }
      }
-     return writeups;
+     return writeUps;
      ```
+
+     When a path answers `File not found` and the error names your
+     workspace's URL, the run was in your workspace: run it again with
+     `realm` set as above. When it names the Pret UI realm, run
+     `realm.fs.list('components')` there and read the file whose name
+     matches the component. When the run itself is refused, check the
+     URL against "Realm prefixes" and run it once more. If that fails
+     too, tell the user which write-up you could not read, and hand-build
+     only that element.
+   - **Skip this run** only when you chose no Pret UI component, or when
+     every write-up you need is already in this conversation.
    - **boxel-ui:** the `readMe` has the Import line, the API
      table (arg / type / required / default / options / description),
      an example snippet, and CSS variables. It comes in the search
      entry; no second read is needed.
 
+   A Pret UI component that fits is used. Not having read its write-up
+   is a reason to read it, never a reason to hand-build the element.
+
 4. **Use the components.** Translate each `ref` to an
    import line directly (the readMe gives you the exact statement).
-   Copy an example as a template and substitute your own args following
-   the contract or API table. Never carry boxel-ui arg names (`@kind`,
+   Use each Pret UI component with the args its write-up's contract
+   lists, and each boxel-ui component with the args in its API table. Never carry boxel-ui arg names (`@kind`,
    `@as`, `@size='extra-small'`) onto a Pret UI component. Required args must be
    present; defaults are listed for every optional arg.
 
@@ -219,7 +260,9 @@ this if I were writing it from scratch? If yes, did I? Replace any raw
 HTML primitive that has a spec'd equivalent, and any boxel-ui component
 that has a Pret UI replacement, re-run lint/parse, and
 only then call it done. Raw `<input>` / `<select>` / `<details>` lint
-and parse clean — only this audit catches them.
+and parse clean — only this audit catches them. For each Pret UI
+component in the template, ask: is its write-up in this conversation,
+and does every arg I passed appear in its contract?
 
 ## Related
 

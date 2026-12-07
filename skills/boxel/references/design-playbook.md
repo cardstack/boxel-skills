@@ -292,7 +292,7 @@ For NBJ specifically, prompts for kitchen heroes included palette tokens (paper-
 - **Weight rhythm.** Let the brief set the weight pattern, with visible contrast between the display role and the labels. Uniform 500-600 reads as UI in every family except Soft and organic, which sets its display at 500-600 on purpose.
 - **Accent discipline.** Let the brief set the colour strategy, and give every accent a named role. Under Restrained editorial that is one accent in at most two places (a brand color, a category tag, an action), with everything else neutral.
 - **Letter-spacing on micro-labels.** `0.05em` to `0.22em` on uppercase eyebrows. Untracked uppercase reads cheap.
-- **Editorial micro-objects.** Eyebrow + rules. Author avatar with initial. Star rating with fill states. Drop cap. Fold cue. Stats slab framed by `border-top` / `border-bottom` rather than enclosed in a box. Pick 2-3 of these moves; don't apply all of them.
+- **Editorial micro-objects.** Eyebrow + rules. Author avatar with initial. Star rating with fill states. Drop cap. Fold cue. Stats slab framed by `border-top` / `border-bottom` rather than enclosed in a box. Pick 2-3 of these moves; don't apply all of them. Each one is a template element like any other: it goes through the component search first, and where the search returns a Pret UI component for it, the move is that component, styled, not markup you draw yourself.
 - **Media is featured.** If the card has imagery (hero, cover, headshot), it appears at scale. Don't hide it in a corner.
 
 **Self-critique before declaring done.** Imagine your taste-maker looking at the rendered card:
