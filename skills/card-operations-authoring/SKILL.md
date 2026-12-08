@@ -624,15 +624,16 @@ rather than what it holds:
   where the realm doesn't set it. The card lands at
   `<directory>/<Type>/<id>.json` whenever the caller names neither a directory
   nor a creation path. A directory ends in `/`, and `/` is the root. A realm
-  setting that isn't a directory refuses the create with 400 naming the
-  setting, and never falls back to the default. A default that isn't a
-  directory makes the decorator throw.
+  setting that isn't a directory, or a directory where the realm ignores the
+  card's file, refuses the create with 400 naming the setting, and never falls
+  back to the default. A default that isn't a directory makes the decorator
+  throw.
 - **`allowCreationPath: true`** lets a caller who can't read the realm name the
   path the card is stored at. A caller who can read the realm may always name
   one. Opting in accepts that such a caller learns whether a path is taken.
 
 Both keys are legal only on a `create`: the decorator throws on either one
-anywhere else, and lowering records `invalid-directory` (§4).
+anywhere else, and lowering records `invalid-create-placement` (§4).
 
 **A creation path** is an `/_operations` create entry's `boxel:creationPath`,
 beside `boxel:name`. The card is stored at `<path>.json`, with no type
@@ -642,9 +643,14 @@ directory, and later entries in the batch still link to it by `lid`:
 { "op": "invoke", "boxel:name": "submit", "boxel:creationPath": "blog/my-first-post", "data": { … } }
 ```
 
-A taken path answers 409. `.` or `..` segments (percent-encoded too), an empty
-segment, a leading `/`, `\`, `?` or `#` answer 400, as does
-`boxel:creationPath` on an entry that doesn't create. A caller who can't read
+A taken path answers 409, and so does a second create in the same batch at a
+path an earlier entry writes. `.` or `..` segments (percent-encoded too), an
+empty segment, a leading `/`, `\`, `?` or `#` answer 400, as does a last
+segment ending in a file's extension: a creation path leaves off `.json`. A
+path beneath a file the realm holds, or beneath one another entry writes,
+answers 400 `Conflicting entries` (409 `path-clash` in an automation run), as
+does `boxel:creationPath` on an entry that doesn't create. No grant admits a
+creation path naming the realm's config card or a policy card. A caller who can't read
 the realm naming one on a create without `allowCreationPath` gets 403. Any
 refusal writes nothing in the batch.
 
@@ -1504,7 +1510,10 @@ operation on cards of a type, such as where to offer a create:
   answer it, so a target asked about in `checks` stays the final answer. A
   grant whose `where` reads nothing of the card counts where it holds for the
   caller. The config card, policy cards and ignored paths are never granted,
-  whatever a prefix covers.
+  whatever a prefix covers. For a file's `update`, only grants with no `where`
+  count, as the gate admits a file write through no other.
+- **An operation the type declares but that failed to lower** answers
+  `"none"`, since invoking it fails whatever the policy says.
 - **Only a caller whose permissions let them read the realm gets the list.**
   They can already see every directory. Anyone else gets a response with no
   `grantedPaths` at all, since a directory's name can be sensitive: such a
@@ -1544,7 +1553,7 @@ findings has no runnable form, and invoking it is refused with
 | `html-without-rendering`  | `html` on a base other than `read` or `query`, which serves no prerendered HTML |
 | `invalid-html-declaration`| `html` that isn't an object naming prerendered formats, each `shareable` or `unshareable` |
 | `output-on-card-route-write` | `output` on a card's `create`, `update` or `delete`, which every write route answers in its own way (§2) |
-| `invalid-directory`       | A `directory` or `allowCreationPath` on a base other than `create`, a `directory` that isn't `{ setting, default }` with a directory as its default, or an `allowCreationPath` that isn't a boolean (§2) |
+| `invalid-create-placement` | A `directory` or `allowCreationPath` on a base other than `create`, a `directory` that isn't `{ setting, default }` with a directory as its default, or an `allowCreationPath` that isn't a boolean (§2) |
 | `invalid-label`           | A `label` that isn't a single short line of plain text (§2)         |
 | `invalid-request`         | A `callApi` request that can't be sent as written: a relative URL, a `*` in the host, a `path` value no `{name}` takes, an object where text is sent, a `form` that isn't an object of named fields, two bodies, a body on `GET` |
 | `invalid-slot`            | Something that looks like a slot and isn't — `{{apiKey\|rot13}}`     |

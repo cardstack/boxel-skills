@@ -479,8 +479,11 @@ under a declared directory inside it. A grant never admits creating a file.
   who can't read the realm can never create through it, though readers who
   choose a directory inside its paths still can. Changing the setting compiles
   the policy again, so the warning follows the setting.
-- **A setting that isn't a directory refuses the create**, naming the setting,
-  and never falls back to the default.
+- **A setting that isn't a directory refuses the create**, as does one naming
+  a directory where the realm ignores the card's file. A reader gets 400
+  naming the setting, and the create never falls back to the default. A
+  caller who can't read the realm is told only what the gate says: 404 as if
+  nothing were there, unless a grant with no path limit admits them.
 - **A caller who can't read the realm never chooses the directory**, and can
   name a creation path only when the declaration sets `allowCreationPath:
   true`; otherwise it answers 403. A creation path at a taken path answers
@@ -1297,7 +1300,7 @@ refused with 400 `invalid-params`.
   `declared-directory`) and, for a declared directory, `setting: { name, set }`.
   A placement the create would refuse answers `denied` / `not-resolved` with
   that refusal: 409 for a taken path, 403 for a creation path the actor may
-  not name, 400 for a bad one or a setting that isn't a directory.
+  not name, 400 for a bad one or a declared directory the create refuses.
 - **Any other operation, at a path where a card is stored**, is answered as an
   explain of that card.
 - **Where nothing is stored**, each rule is matched by type and paths. A grant
@@ -1407,7 +1410,7 @@ listed at all. Its `outcome`:
 | `predicate-threw`              | A predicate threw and no other grant held (`decision: failed`)               |
 | `non-grantable`                | The operation is `nonGrantable` on the type or an ancestor, or is an explain or a validate |
 | `query-lane`                   | The operation is built on `query`; see below                                  |
-| `authorization-infrastructure` | The target is the realm's config card or its policy card, or the operation reads, writes or mints a policy card (§11) |
+| `authorization-infrastructure` | The target is the realm's config card or its policy card, a create would store its card at one, or the operation reads, writes or mints a policy card (§11) |
 | `unmatchable-target`           | No rule can match: a card whose index row is an error, a file for anything but `readSource`, a path that holds nothing, or a path the realm ignores |
 | `not-resolved`                 | The target doesn't carry the operation; `refusal` says how it's refused      |
 | `actor-required`               | `actor` is `""`, the permissions don't let an anonymous caller in, and no grant whose `where` names `"anonymous"` opens the operation: 401 (§12) |
