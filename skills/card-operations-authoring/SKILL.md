@@ -1506,14 +1506,29 @@ operation on cards of a type, such as where to offer a create:
   prefixes the grants cover: a directory ends in `/`, and a file doesn't. Each
   is covered by both a rule's and its grant's paths. A request that asks only
   `grantedPaths` may leave `checks` out.
+- **A create's paths are where its card lands**, not the directory the create
+  is aimed at. A create aimed at `D` lands at `D/<type directory>/<id>.json`,
+  so a grant on `BlogPost/` comes back as `BlogPost/`, which admits a create
+  aimed at the root, and a grant on one file comes back as that file. To offer
+  directories to aim a create at, derive them from these with the type's
+  directory.
 - **A grant whose `where` reads the card is left out**, since no path can
   answer it, so a target asked about in `checks` stays the final answer. A
   grant whose `where` reads nothing of the card counts where it holds for the
   caller. The config card, policy cards and ignored paths are never granted,
   whatever a prefix covers. For a file's `update`, only grants with no `where`
   count, as the gate admits a file write through no other.
-- **An operation the type declares but that failed to lower** answers
-  `"none"`, since invoking it fails whatever the policy says.
+- **These answer `"none"`**, as their `checks` pair would refuse them:
+  - an operation the type declares but that failed to lower, since invoking
+    it fails whatever the policy says;
+  - for a caller who isn't signed in, an operation that reads `actor()`;
+  - a create from a caller whose writes the realm declines outright, such as
+    one who isn't signed in: the realm places their card at the root, beneath
+    its type's directory, so no path is theirs to choose, and their `checks`
+    pair says whether they may create there.
+- **A caller who isn't signed in is counted only through grants that open to
+  them** and whose blocklist lets their address in. A grant whose rate limit
+  they have used up still counts, as the gate keeps it eligible.
 - **Only a caller whose permissions let them read the realm gets the list.**
   They can already see every directory. Anyone else gets a response with no
   `grantedPaths` at all, since a directory's name can be sensitive: such a

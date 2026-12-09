@@ -485,7 +485,16 @@ under a declared directory inside it. A grant never admits creating a file.
   records `grant-misses-declared-directory` (§9) and keeps the grant: callers
   who can't read the realm can never create through it, though readers who
   choose a directory inside its paths still can. Changing the setting compiles
-  the policy again, so the warning follows the setting.
+  the policy again, so the warning follows the setting. The message says whose
+  paths miss, the grant's, the rule's or both, and so which to change.
+- **A create that names no `of`** lands its card under whatever type the
+  caller's document adopts, so its grant misses only where its paths share no
+  path with the declared directory.
+- **Only the policy card a realm's pointer names is judged against that
+  realm's settings**, however the pointer spells the card (by id or with
+  `.json`). A `validate` of a policy card compiles it in the realm that holds
+  the card, so a card governing another realm records no such warning there;
+  ask the governed realm's config card (`validatePolicy`) instead.
 - **A setting that isn't a directory refuses the create**, as does one naming
   a directory where the realm ignores the card's file. A reader gets 400
   naming the setting, and the create never falls back to the default. A
@@ -1037,7 +1046,7 @@ rules apply. Each issue has a `code`, a `path` at the author's position
 | `invalid-grant`                       | inactive | grant    | The grant names no `operation`, or its `where` is neither a string nor `{ bxl, snapshot }` |
 | `invalid-paths`                       | inactive | rule or grant | `paths` holds a prefix the path specifier refuses (§2). Recorded once for each such prefix, at `.paths`, and the whole rule or grant is out |
 | `grant-paths-outside-rule`            | inactive | grant    | The grant's `paths` share no path with its rule's, so no target is under both (§3). The grant is kept, and `validate` marks it `admitsNothing: "outside-rule-paths"` |
-| `grant-misses-declared-directory`     | warning  | grant    | A grant on a create that declares a directory, whose paths with its rule's don't cover the directory the realm resolves, so a caller who can't read the realm never creates through it (§4). Recorded at `.paths` |
+| `grant-misses-declared-directory`     | warning  | grant    | A grant on a create that declares a directory, whose paths with its rule's don't cover the directory the realm resolves, so a caller who can't read the realm never creates through it (§4). Recorded at the grant's `.paths`, or at its `.operation` when only the rule's paths miss |
 | `unknown-operation`                   | inactive | grant    | The type has no such operation (and every grant on `BaseDef`)          |
 | `grants-invalid-operation`            | inactive | grant    | The operation is declared but failed to lower                          |
 | `grants-authorization-infrastructure` | inactive | grant    | The operation is `nonGrantable`, or the rule's type is a `RealmPolicy` (§11) |
@@ -1298,7 +1307,8 @@ it exists?". `target` is the realm, and `unstored` names the type and where:
 
 Name at most one of `directory`, `creationPath` and `path`. A create named by
 `path`, or another operation named by `directory` or `creationPath`, is
-refused with 400 `invalid-params`.
+refused with 400 `invalid-params`, as is a `path` that resolves outside the
+target's realm.
 
 - **A create is placed the way the create would place it** for the actor
   (§4), then judged at that path. The answer carries `placement`: `path` (the
