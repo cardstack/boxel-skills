@@ -1,6 +1,6 @@
 ---
 name: realm-policy-authoring
-description: 'Use when writing, linking, or debugging a realm policy — "let teachers read their own classrooms", "let anyone signed in create a ticket", "why does this grant admit nobody", "point this realm at a policy", "anyone may read", "a public form", "why was this caller refused", "should I grant update", "is snapshot ok here". The reference for a `RealmPolicy` card: rules and grants, the create lane, file and source-read grants, `where` in the `policy` BXL profile, which `query` grants compile to a search filter, `snapshot: true`, every issue code, `validate` and `explain`, anonymous callers and rate limits, the refusals a caller sees, and the judgment calls. Activates on `RealmPolicy`, `PolicyRule`, `OperationGrant`, `"policy"` in `realm.json`, `where`, `actor()`, `nonGrantable`, `readSource`, `operation-not-permitted`, `policy-not-filterable`, `module-not-granted`, `partial-match`, `unsnapshotted-policy-read`, `explain`, `explainDraft`, `policy-not-in-force`, `actingUser`, `blocklist`, `rateLimitRequests`, `rate-limited`, "An app connected with OAuth may not change".'
+description: 'Use when writing, linking, or debugging a realm policy — "let teachers read their own classrooms", "let anyone signed in create a ticket", "only the posts under blog/", "why does this grant admit nobody", "point this realm at a policy", "anyone may read", "a public form", "why was this caller refused", "should I grant update", "is snapshot ok here". The reference for a `RealmPolicy` card: rules and grants, path-scoped grants, the create lane and where a created card lands, file and source-read grants, `where` in the `policy` BXL profile, which `query` grants compile to a search filter, `snapshot: true`, every issue code, `validate` and `explain`, anonymous callers and rate limits, the refusals a caller sees, and the judgment calls. Activates on `RealmPolicy`, `PolicyRule`, `OperationGrant`, `"policy"` in `realm.json`, `where`, `paths`, `PathSpecifierField`, `actor()`, `nonGrantable`, `readSource`, `operation-not-permitted`, `policy-not-filterable`, `module-not-granted`, `partial-match`, `unsnapshotted-policy-read`, `invalid-paths`, `grant-paths-outside-rule`, `grant-misses-declared-directory`, `outside-paths`, `boxel:creationPath`, `allowCreationPath`, `explain`, `explainDraft`, `explainUnstored`, `depends-on-card`, `policy-not-in-force`, `actingUser`, `blocklist`, `rateLimitRequests`, `rate-limited`, "An app connected with OAuth may not change".'
 boxel:
   kind: skill
 ---
@@ -80,6 +80,11 @@ deliberate, and each is the kind a reader learns about only when it bites.
 - **A grant reaches what the card carries.** Linked cards, query-backed
   results, rendered formats and computed values derived from other cards come
   with a granted card, whether or not anything grants them (§3, §9).
+- **A path is not a boundary for linked cards.** A `read` grant limited to
+  `blog/` still serves the cards a blog post links to, wherever they are
+  stored. Paths say which targets a grant admits, not what a granted answer
+  carries. Content some readers must never reach belongs in a separate realm
+  (§3).
 - **A card's raw `.json` is the whole card.** A `readSource` grant, or a
   card+json write grant, shows everything a narrower `read` leaves out (§3, §5).
 - **Timing is not concealed.** A caller who can't read the realm gets the same
@@ -197,8 +202,10 @@ The definitions live in the catalog realm:
 ```
 RealmPolicy   (CardDef)   rules     = containsMany(PolicyRule)
 PolicyRule    (FieldDef)  targetType = contains(CodeRefField)
+                          paths     = contains(PathSpecifierField)
                           grants    = containsMany(OperationGrant)
 OperationGrant(FieldDef)  operation              = contains(StringField)
+                          paths                  = contains(PathSpecifierField)
                           where                  = contains(PolicyPredicateField)
                           actingUser             = contains(StringField)
                           blocklist              = contains(StringField)
@@ -230,6 +237,38 @@ re-exports the type works too.
 
 `""` (or whitespace) is not "no condition"; it records `invalid-predicate`.
 Leave `where` out for an unconditional grant.
+
+**`paths`**, on a rule or a grant, is a list of path prefixes relative to the
+root of the realm the policy governs: `["blog/", "posts/"]`. It limits the
+rule's or the grant's reach to the cards and files stored under those paths
+(§3, [Paths](#paths)). Absent, `null` or `[]` means no path limit.
+
+| Prefix          | Names                                                      |
+| --------------- | ---------------------------------------------------------- |
+| `blog/`         | The `blog` directory and everything under it, at any depth |
+| `blog/intro.json` | That one file (a card is stored as `<path>.json`)        |
+| `/`             | The whole realm, the same as no limit                      |
+
+- **A prefix is literal and matched whole segment by segment.** `blog/` never
+  matches `blog-old/` or `blog.json`, and matching is case-sensitive. A
+  leading `/` is optional. There is no wildcard: `*` and `:` as written are
+  refused, so that a pattern form can be added later. Write `%2A` or `%3A` to
+  name a file whose name holds one.
+- **It is matched against the path as the realm resolves it**, with its
+  percent-escapes decoded once, so `%2E%2E` can't climb out and `Blog/` isn't
+  `blog/`.
+- **A prefix is refused** when it is empty, starts or ends with whitespace, or
+  holds an empty segment, a `.` or `..` segment, a backslash (as written or
+  encoded), `?`, `#`, a control character or a malformed escape. One bad
+  prefix takes out the whole rule or grant with `invalid-paths` (§9), never
+  only that prefix: the list left over could be empty, which means everywhere.
+- **It can't read the caller or the realm's settings.** `users/{actor()}/` is
+  not a path. Scope by caller in `where`.
+
+A stored `paths` that isn't a list of strings makes the card fail to load
+(`policy-card-unloadable`), as a malformed `where` does. In the card's editor
+the field shows a warning on a bad prefix, and says when an empty list means
+the whole realm.
 
 **`actingUser`**, **`blocklist`**, **`rateLimitRequests`** and
 **`rateLimitWindowSeconds`** are BXL expressions, each a string, that say how a
@@ -334,6 +373,52 @@ caller was authorized, so a grant can't be given a narrower representation than
 a realm reader gets — narrow the declaration itself (`card-operations-authoring`
 §2).
 
+### Paths
+
+A rule's and a grant's `paths` narrow what the type already scopes. They never
+replace the type: every rule still names a `targetType`, and a rule on
+`CardDef` limited to `blog/` covers every card under `blog/` and no file.
+
+```json
+{
+  "targetType": { "module": "../blog-post", "name": "BlogPost" },
+  "paths": ["blog/"],
+  "grants": [
+    { "operation": "read" },
+    { "operation": "update", "paths": ["blog/drafts/"],
+      "where": ".authorIds | any(. == actor())" }
+  ]
+}
+```
+
+Here anyone the realm's permissions decline may read every `BlogPost` under
+`blog/`, and an author may update their own posts under `blog/drafts/`.
+
+- **A grant admits a target only under both its rule's paths and its own.**
+  A target needs a type the rule covers, a path that matches the rule's
+  `paths` and the grant's, the operation the grant names, and a `where` that
+  holds. A grant can narrow its rule but never reach past it. A grant whose
+  paths share no path with its rule's admits nothing and records
+  `grant-paths-outside-rule` (§9).
+- **A card is matched by the path of its stored file** (`blog/intro.json`), a
+  file by its own path. A card+json URL with no `.json` matches the same way.
+- **Paths are matched first.** The gate matches a target's path against the
+  grants that name the operation before it evaluates any `where`, so a target
+  outside every such grant's paths is refused without one. A refusal there
+  answers as any other does (§13).
+- **A path never reaches what no grant may.** Whatever `paths` names, `/`
+  included, no grant reaches the realm's config card, a policy card (§11) or a
+  path the realm ignores.
+- **A path is not a boundary for linked cards.** A granted `read` serves the
+  card's whole representation, links included (above), and the linked cards
+  can be stored anywhere. So a path-limited `read` or `query` grant doesn't
+  make its type readable for the reach warnings (§9).
+- **Paths or `where`?** Use `paths` for where cards are stored, which is
+  literal and the same for every caller. Use `where` for who the caller is or
+  what the card holds. Don't write `startswith` on `.id`: the id is the card's
+  absolute URL, so the test breaks when the realm moves, and it can't judge a
+  create or a search.
+
 ## 4. The create lane
 
 A create has no stored card to test, so it is matched and judged differently.
@@ -363,6 +448,60 @@ A create has no stored card to test, so it is matched and judged differently.
   still links the cards of one batch to each other, but names no file. Their
   card+json `POST` targets the realm root; a `POST` to a subdirectory answers
   404, or 401 `actor-required` to a caller who isn't signed in (§12).
+
+### Where a create's card lands, and the paths it is judged at
+
+**A create is judged at the path its card will be stored at**, and a rule's
+and grant's `paths` must both cover that path. The realm works the path out
+before it judges, the same way the write will:
+
+| The create                                                        | The card is stored at                                         |
+| ----------------------------------------------------------------- | ------------------------------------------------------------- |
+| Names a creation path (`"boxel:creationPath": "blog/my-first-post"`) | `blog/my-first-post.json`, with no type directory             |
+| By a caller who can't read the realm, naming none                  | `<declared directory>/<Type>/<id the realm picks>.json`       |
+| By a reader who names a directory                                  | `<their directory>/<Type>/<id>.json`                          |
+| Otherwise                                                          | `<declared directory, or the root>/<Type>/<id>.json`          |
+
+The type directory is the one the realm names after the resolved type, and can
+span more than one segment. So a grant limited to `blog/` admits a plain create
+only where the card lands under `blog/`: by a reader who creates in `blog/`, or
+under a declared directory inside it. A grant never admits creating a file.
+
+**A declared directory** comes from the type's `create` declaration
+(`card-operations-authoring` §2): a realm setting, read from `realm.json`'s
+`config`, and a default for where the realm doesn't set it.
+
+```ts
+@operation static submit = {
+  base: 'create',
+  of: () => Submission,
+  directory: { setting: 'submissionDirectory', default: 'submissions/' },
+};
+```
+
+- **Write the grant's paths against the directory the realm resolves.** A path
+  is literal, so it can't follow the setting. When a grant on such a create,
+  with its rule's paths, doesn't cover the resolved directory, the compile
+  records `grant-misses-declared-directory` (§9) and keeps the grant: callers
+  who can't read the realm can never create through it, though readers who
+  choose a directory inside its paths still can. Changing the setting compiles
+  the policy again, so the warning follows the setting.
+- **A setting that isn't a directory refuses the create**, as does one naming
+  a directory where the realm ignores the card's file. A reader gets 400
+  naming the setting, and the create never falls back to the default. A
+  caller who can't read the realm is told only what the gate says: 404 as if
+  nothing were there, unless a grant with no path limit admits them.
+- **A caller who can't read the realm never chooses the directory**, and can
+  name a creation path only when the declaration sets `allowCreationPath:
+  true`; otherwise it answers 403. A creation path at a taken path answers
+  409, so opting in lets such a caller learn whether a path inside the grant's
+  paths is taken. The warning isn't recorded for a create that allows creation
+  paths.
+- **A create grant whose paths miss where such a caller's card lands**, such
+  as one on `blog/` for a create that declares no directory, admits only
+  callers who can read the realm. The compile reports that only against a
+  declared directory, because a grant for editors of one section is often
+  written that way on purpose.
 
 ## 5. Files and source
 
@@ -750,6 +889,13 @@ What compiles:
 Combine with `and`, `or` and `not` — except that a membership test or an id
 comparison can't sit under `not` or `!=`.
 
+**A `query` grant's `paths` narrow the search too.** The grant's paths and its
+rule's are ANDed into the filter the grant compiles, as a prefix test on where
+each card is stored, so a search lists only the cards under them. The path
+condition travels with the grant's other filters, so explaining the search
+shows it (§10). A grant with no `where` but with `paths` lists every card of
+its type under those paths.
+
 **A predicate that reads nothing of the card is settled once per search.** One
 that reads only `actor()`, `realmConfig()`, `policy()` and fixed values, such as
 `realmConfig("reviewers") | any(. == actor())`, has the same value for every
@@ -889,6 +1035,9 @@ rules apply. Each issue has a `code`, a `path` at the author's position
 | `invalid-rule`                        | inactive | rule     | `targetType` lacks `module`/`name`, or `grants` isn't a list           |
 | `unresolved-type`                     | inactive | rule     | The `targetType` resolves to no exported type                          |
 | `invalid-grant`                       | inactive | grant    | The grant names no `operation`, or its `where` is neither a string nor `{ bxl, snapshot }` |
+| `invalid-paths`                       | inactive | rule or grant | `paths` holds a prefix the path specifier refuses (§2). Recorded once for each such prefix, at `.paths`, and the whole rule or grant is out |
+| `grant-paths-outside-rule`            | inactive | grant    | The grant's `paths` share no path with its rule's, so no target is under both (§3). The grant is kept, and `validate` marks it `admitsNothing: "outside-rule-paths"` |
+| `grant-misses-declared-directory`     | warning  | grant    | A grant on a create that declares a directory, whose paths with its rule's don't cover the directory the realm resolves, so a caller who can't read the realm never creates through it (§4). Recorded at `.paths` |
 | `unknown-operation`                   | inactive | grant    | The type has no such operation (and every grant on `BaseDef`)          |
 | `grants-invalid-operation`            | inactive | grant    | The operation is declared but failed to lower                          |
 | `grants-authorization-infrastructure` | inactive | grant    | The operation is `nonGrantable`, or the rule's type is a `RealmPolicy` (§11) |
@@ -912,7 +1061,7 @@ rules apply. Each issue has a `code`, a `path` at the author's position
 
 A card-level issue makes the whole policy uncompilable, and every signed-in
 caller the realm's permissions decline gets 500 (§13). A caller who isn't
-signed in gets 401 `actor-required` instead (§12). The nine warnings keep their grant
+signed in gets 401 `actor-required` instead (§12). The ten warnings keep their grant
 live; every other code takes its part out.
 
 ### The reach warnings
@@ -1004,7 +1153,8 @@ or accept that it is published with the card.
 
   Its result lists `issues`, and `rules` — the rules and grants in force, each a
   `path`. A rule or grant missing from `rules` is inactive; a grant carrying
-  `admitsNothing: "unfilterable"` is kept but admits nothing. Only a caller who
+  `admitsNothing` (`"unfilterable"`, or `"outside-rule-paths"` for one whose
+  paths miss its rule's) is kept but admits nothing. Only a caller who
   can read the policy card's realm, and every realm the compile read, may ask.
 - **That gate covers the answers, not the realm's behavior.** Any writer of a
   realm may point it at a policy card in a realm they cannot read, and the
@@ -1030,7 +1180,7 @@ nothing.
 
 ### Asking
 
-Every policy card carries six explain operations, all built on base `explain`.
+Every policy card carries eight explain operations, all built on base `explain`.
 Each is a separate declaration because a declared param is always required:
 
 | Operation             | Asks about                                      | Params beyond the question |
@@ -1041,13 +1191,15 @@ Each is a separate declaration because a declared param is always required:
 | `explainDraftSearch`  | The same, against a draft                       | `search`, `draft`          |
 | `explainListing`      | Each card on one page of a realm                | `list`                     |
 | `explainDraftListing` | The same, against a draft                       | `list`, `draft`            |
+| `explainUnstored`     | A card type at a path where nothing is stored   | `unstored`                 |
+| `explainDraftUnstored`| The same, against a draft                       | `unstored`, `draft`        |
 
 The question is three strings:
 
 | Param       | Holds                                                                                   |
 | ----------- | --------------------------------------------------------------------------------------- |
 | `actor`     | The caller's Matrix user id, or `""` for a caller who isn't signed in                    |
-| `target`    | The URL of a card or file. For a search or a listing, the URL of the realm it runs in   |
+| `target`    | The URL of a card or file. For a search, a listing or an unstored path, the URL of the realm |
 | `operation` | The name the invocation would invoke: `read`, `rename`, `listMine`, …                    |
 
 **Invoke it on the policy card the target's realm names**, in the policy card's
@@ -1127,13 +1279,46 @@ The same question about Room 204, whose `teacherIds` list Alice, answers
 `"admittedBy": { "rule": 0, "grant": 0 }`.
 
 The policy card's isolated view asks the same questions from its **Explain a
-decision** panel: one card, a search, or every card in a realm, each optionally
-against a draft.
+decision** panel: one card, a search, every card in a realm, or a card type at
+a path, each optionally against a draft.
 
-**The target is a card or a file, never a type.** A plain `create` mints from a
-type and has no stored card to name, so it can't be explained. A named create
-invoked on an existing card (`appendActivity` on a classroom) can be, since its
-target is that card.
+### Explaining a path where nothing is stored yet
+
+`explainUnstored` (and `explainDraftUnstored`, with a `draft`) asks about a
+card type at a path, before anything is there: "could Alice create a
+`BlogPost` in `blog/`?", or "could she update one at `blog/intro.json` once
+it exists?". `target` is the realm, and `unstored` names the type and where:
+
+| `unstored`                                    | Asks                                                              |
+| --------------------------------------------- | ----------------------------------------------------------------- |
+| `{ "type": <code ref> }`                       | A create, as the caller would make it naming no directory          |
+| `{ "type", "directory": "blog/" }`             | A create in that directory                                         |
+| `{ "type", "creationPath": "blog/my-post" }`   | A create at that creation path (§4)                                |
+| `{ "type", "path": "blog/intro.json" }`        | Any other operation, on a card of the type at that path            |
+
+Name at most one of `directory`, `creationPath` and `path`. A create named by
+`path`, or another operation named by `directory` or `creationPath`, is
+refused with 400 `invalid-params`.
+
+- **A create is placed the way the create would place it** for the actor
+  (§4), then judged at that path. The answer carries `placement`: `path` (the
+  file, or the directory where the realm picks the id), `kind` (`file` or
+  `directory`), `from` (`default`, `directory`, `creation-path` or
+  `declared-directory`) and, for a declared directory, `setting: { name, set }`.
+  A placement the create would refuse answers `denied` / `not-resolved` with
+  that refusal: 409 for a taken path, 403 for a creation path the actor may
+  not name, 400 for a bad one or a declared directory the create refuses.
+- **Any other operation, at a path where a card is stored**, is answered as an
+  explain of that card.
+- **Where nothing is stored**, each rule is matched by type and paths. A grant
+  with no `where`, or one whose `where` reads nothing of the card, decides as
+  usual. A grant whose `where` reads the card can't be decided yet: its
+  `outcome`, and the answer's `decision` and `reason` where nothing else
+  admits, are `depends-on-card`.
+
+A plain create can only be explained this way. A named create invoked on an
+existing card (`appendActivity` on a classroom) is explained with `explain` on
+that card, since its target is that card.
 
 ### Who may ask
 
@@ -1174,13 +1359,14 @@ The answer is a `PolicyExplanation`, the object `explain(…)` resolves to:
 | ------------ | ---------------------------------------------------------------------------------------- |
 | `actor`, `target`, `operation` | The question as the realm read it. `actor` is `null` for `""`          |
 | `acl`        | `{ read, write }`: what the target realm's own permissions allow the actor               |
-| `decision`   | `allowed`, `denied`, or `failed` (deciding faults, and the invocation would answer 500)  |
+| `decision`   | `allowed`, `denied`, `failed` (deciding faults, and the invocation would answer 500), or `depends-on-card` (an unstored path, decided by the card that will be there) |
 | `reason`     | Why, from the table below                                                                 |
 | `refusal`    | `{ status, code }` exactly as the actor would receive it. Absent when allowed            |
-| `rules`      | Every rule whose `targetType` is the target's type or an ancestor, in policy order: `targetType`, `path`, and `grants`, the rule's grants that name the operation. A rule governing the type with no grant for the operation is listed with `grants: []` |
+| `rules`      | Every rule whose `targetType` is the target's type or an ancestor, in policy order: `targetType`, `path`, `paths` where the rule has a path limit, and `grants`, the rule's grants that name the operation. A rule governing the type with no grant for the operation is listed with `grants: []` |
 | `admittedBy` | `{ rule, grant }`: the grant that admitted it, where one did                              |
 | `draft`      | `{ issues }`, when answered against a draft                                              |
 | `search`     | What the policy composes into a search, when a search was asked about                   |
+| `placement`  | Where a create would store its card, for a create asked about with `unstored`            |
 | `anonymous`  | For `actor: ""`: `platformLimit` (`{ requests, windowSeconds }`), the rate limit a grant counts visitors against where it sets none (§12). Each grant's own limit and blocklist are on the grant |
 
 **`admittedBy` indexes the explanation, not the policy.** `{ "rule": 0,
@@ -1193,7 +1379,7 @@ can't read the target's realm is refused with 404 `target-not-found` whatever
 the reason; `reason` still says why. Over a card+json route, the actor sees only
 the status (§13).
 
-Each listed grant carries its `path`, its `where` as written (absent for an
+Each listed grant carries its `path`, its `paths` where it has a path limit, its `where` as written (absent for an
 unconditional grant), the `tier` its predicate reads (`stored`, or `snapshot`
 for one marked `snapshot: true`, which is checked against the index's copy of
 the card, §8), and an `outcome`. For `actor: ""`, a grant whose `where` names
@@ -1217,6 +1403,8 @@ listed at all. Its `outcome`:
 | `held`          | The predicate evaluated to `true`                                              |
 | `did-not-hold`  | It evaluated to anything else                                                  |
 | `threw`         | It threw (§6)                                                                  |
+| `outside-paths` | The grant's paths, or its rule's, don't cover the target's path, or where a create would store its card, so the gate set it aside without evaluating it |
+| `depends-on-card` | Asked about an unstored path: the grant's type and paths match, and its `where` reads a card that isn't there yet |
 | `not-evaluated` | The gate decided without it: an earlier grant admitted, or a refusal came first. On a search, every grant whose `where` reads the card |
 
 | `reason`                       | Means                                                                       |
@@ -1224,16 +1412,18 @@ listed at all. Its `outcome`:
 | `acl`                          | The realm's own permissions allow this, so the policy isn't consulted and `rules` is empty |
 | `granted`                      | A grant admits it                                                           |
 | `no-grant`                     | No rule for the target's type grants this operation                          |
+| `outside-paths`                | Grants for the operation match the type, but none has both its own and its rule's paths covering the target, or where a create would store its card |
 | `predicate-false`              | Grants for the operation matched, and none of their predicates held          |
 | `predicate-threw`              | A predicate threw and no other grant held (`decision: failed`)               |
 | `non-grantable`                | The operation is `nonGrantable` on the type or an ancestor, or is an explain or a validate |
 | `query-lane`                   | The operation is built on `query`; see below                                  |
-| `authorization-infrastructure` | The target is the realm's config card or its policy card, or the operation reads, writes or mints a policy card (§11) |
+| `authorization-infrastructure` | The target is the realm's config card or its policy card, a create would store its card at one, or the operation reads, writes or mints a policy card (§11) |
 | `unmatchable-target`           | No rule can match: a card whose index row is an error, a file for anything but `readSource`, a path that holds nothing, or a path the realm ignores |
 | `not-resolved`                 | The target doesn't carry the operation; `refusal` says how it's refused      |
 | `actor-required`               | `actor` is `""`, the permissions don't let an anonymous caller in, and no grant whose `where` names `"anonymous"` opens the operation: 401 (§12) |
 | `reads-actor`                  | `actor` is `""`, and the operation, as the target's type declares it, reads `actor()`, so no anonymous grant applies: 401 (§12) |
 | `policy-unloadable`            | The realm can't load its policy (`decision: failed`)                         |
+| `depends-on-card`              | Asked about an unstored path, no grant admits whatever the card, and one whose `where` reads the card matches its type and paths |
 
 **An operation built on `query`, explained on a card, answers `query-lane`**,
 with no rules: a query isn't invoked on a card, and its grants are judged by
@@ -2178,5 +2368,13 @@ compare the answers.
   whoever should choose it. Each grant's `blocklist` reads (an unset setting
   closes the grant), and its `rateLimitRequests` suits what a visitor may do
   through it.
+- Every `paths` names directories with a trailing `/`, sits inside its rule's
+  (no `grant-paths-outside-rule`), and no content a path-limited `read`
+  shouldn't hand over is linked from the cards under it (§3). Every create
+  grant with paths covers where its callers' cards land: the declared
+  directory for callers who can't read the realm (no
+  `grant-misses-declared-directory`, §4).
 - You explained each grant for a caller it should admit and one it shouldn't
-  (§10), and explained a draft before widening any rule.
+  (§10), and explained a draft before widening any rule. For a create grant
+  with paths, you explained the create at a path inside them and one outside
+  with `explainUnstored`.
