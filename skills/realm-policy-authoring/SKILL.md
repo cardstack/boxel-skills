@@ -90,6 +90,13 @@ deliberate, and each is the kind a reader learns about only when it bites.
   list, or not at all), though a direct read may still admit its cards (§7).
 - **A caller who can't read the realm doesn't name their cards.** The realm
   mints the id of every card they create (§4).
+- **Opening a realm's history publishes its authors.** A grant on `RealmPath`
+  (`@cardstack/base/realm-path`) that opens `readHistory` or
+  `readAtRevision`, like a `'*'` or `users` permission that lets callers
+  write, shows every caller it admits the Matrix id and display name of each
+  revision's author and of each pending write's, including authors who no
+  longer hold a grant on the realm. Open history only to callers who may know
+  who wrote the realm.
 - **An archived realm tells a caller only the policy admits that it is
   archived where a grant would admit them**, and tells every signed-in caller
   on the routes that serve stored bytes (§13).
