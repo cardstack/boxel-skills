@@ -23,7 +23,17 @@ Host mode can place the isolated card inside viewport-height wrappers with `over
 }
 ```
 
-This is a narrow exception to the normal scoped-style rule. Keep every selector inside `@media print` and limit it to the host wrappers that must release pagination.
+This is one of the two exceptions to the scoped-style rule (`template-patterns.md`, "No page-wide `<style>`"). Keep every selector inside `@media print` and limit it to the host wrappers that must release pagination. Realm lint reports the `<style>` as `require-scoped-style`, and its automatic fix adds `scoped`, which stops the rules from reaching the host wrappers. Switch the rule off before this block and on again right after it: at the template's top level, a `template-lint-disable` with no `template-lint-enable` after it switches the rule off for every `<style>` that follows in the template.
+
+```gts
+{{! template-lint-disable require-scoped-style }}
+<style>
+  @media print {
+    …
+  }
+</style>
+{{! template-lint-enable require-scoped-style }}
+```
 
 ## Do not encode meaning only in CSS backgrounds
 

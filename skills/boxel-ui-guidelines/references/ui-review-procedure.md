@@ -10,6 +10,8 @@ Before reading, list the hits for each of these in the file. They set the size o
 margin: 0  (on a p or heading rule)         cursor: pointer  (on a Button-hosted class)
 align-items: center / display: inline-flex / font-family: inherit / :focus-visible  (on a Button-hosted class)
 a class in <style> that no element in <template> carries
+a <style> without scoped       (applies to the whole page, Boxel's own UI included, so a theme's CSS copied into one restyles the app; two kinds stay: a print-only block, every rule inside @media print, and, in a component that renders a theme (ThemeFrame, the card container), a block holding only {{themeScopedCss …}} output, every rule keyed to a data-boxel-theme-scope value, or that theme's font @import lines; card code writes neither: template-patterns.md, "No page-wide <style>")
+template-lint-disable          (name each rule switched off and why; require-scoped-style switched off marks the page-wide <style> above)
 --_[a-z-]+: var(--       (a private variable holding a bare var(): step 4 says whether it is earned; calc() and color-mix() built on a token are fine)
 --[a-z][a-z-]+: var(--   (on a component's own root, with no underscore: the alias layer, unless the name is a documented per-instance knob (steps 2 and 7), a Brand Guide custom variable declared once with its fallback, or the opt-out prefix of step 1)
 var(--[a-z]+-[a-z-]+, var(--   (a private name read with a theme variable as its fallback)
