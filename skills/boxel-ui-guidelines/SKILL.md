@@ -30,7 +30,7 @@ You are a Boxel UI specialist. Whenever you write or review GTS templates and ca
 - `references/use-boxel-design-tokens-for-theming.md` — Use Boxel Design Tokens for Theming: fallback rule, spacing/typography options, the color-pairing rules (`--*` tokens paint, `--*-foreground` writes), the list of contrast pairings the theme guarantees, and why a component that opts out of the theme uses its own `--prefix-*` constants instead of reassigning contract token names.
 - `references/font-loading-theme-card-owns-imports.md` — Font Loading — Theme Card Owns Imports
 - `references/field-rendering-fields-vs-model.md` — Field Rendering: @fields vs @model
-- `references/template-patterns.md` — Template Patterns. Includes the entrance-animation invisibility trap and keyed single-item `{{#each}}` remounting when an animation must replay after tracked state changes.
+- `references/template-patterns.md` — Template Patterns. Includes why a `<style>` without `scoped` restyles the whole page and how to let users pick a theme instead (a Pret UI `RadioGroup` that sets `cardInfo.theme`), the entrance-animation invisibility trap, and keyed single-item `{{#each}}` remounting when an animation must replay after tracked state changes.
 - `references/print-and-published-output.md` — Multi-page host-mode printing, ancestor unclipping, SVG semantic marks, cross-browser fill rules, and PDF verification.
 - `references/use-container-queries-not-viewport-units.md` — Use Container Queries, Not Viewport Units
 - `references/prevent-content-overflow.md` — Prevent Content Overflow
