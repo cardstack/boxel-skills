@@ -292,7 +292,7 @@ import PlusIcon from '@cardstack/boxel-icons/plus';
 
 The host renders cards without iframes, and the same card instance can be open in multiple workbench stacks side by side — producing duplicate `id`s and duplicate class trees in one document. Write all interaction, animation, scroll, and DOM-lookup code accordingly:
 
-- **Scope every DOM query to the component's own subtree.** Start from the event target or an element captured via modifier and use `element.closest('.boxel-card-container')` (falling back to `ownerDocument`) as the query root — never `document.getElementById` / `document.querySelectorAll('.some-card-class')`, which hit the *first* match, so code in the second stack's copy silently operates on the first stack's DOM.
+- **Scope every DOM query to the component's own subtree.** Start from the event target or an element captured via modifier and use `element.closest('[data-boxel-card-container]')` (falling back to `ownerDocument`) as the query root — never `document.getElementById` / `document.querySelectorAll('.some-card-class')`, which hit the *first* match, so code in the second stack's copy silently operates on the first stack's DOM.
 - Same rule for `querySelectorAll` in animation loops, `IntersectionObserver` targets, and anchor-scroll targets (native `#anchor` jumps are document-wide too).
 - **JS query hooks are data attributes, not class names.** Classes are for styling only; give the element a dedicated data attribute and select on that. `data-test-*` attributes are reserved for tests — never use them as runtime hooks.
 - Avoid global side effects for per-card behavior: no `document`-level listeners keyed to one card's state, and no `<style>` without `scoped` (next section).
@@ -304,7 +304,7 @@ const target = document.querySelector('.timeline-row[data-year="2024"]');
 // Correct — scoped to this card's own container, data-attribute hook
 scrollToYear = (event: Event) => {
   const root =
-    (event.target as HTMLElement).closest('.boxel-card-container') ??
+    (event.target as HTMLElement).closest('[data-boxel-card-container]') ??
     (event.target as HTMLElement).ownerDocument;
   const target = root.querySelector('[data-timeline-year="2024"]');
   target?.scrollIntoView({ behavior: 'smooth' });
@@ -321,8 +321,8 @@ Every `<style>` in a card template is `<style scoped>`. Without `scoped`, a `<st
 
 - Write the choice to `cardInfo.theme`, or compute `cardTheme` when the theme follows another card, such as a post that takes its blog's theme. A computed `cardTheme` must read `cardInfo.theme` first (`this.cardInfo?.theme ?? …`, as in `boxel-patterns/patterns/theme-first-workflow`), or a choice made on the card itself is ignored. The host reads `cardTheme`, applies the theme's CSS to the card's own container, loads its fonts, and re-applies it when the link changes. Cards nested inside inherit the theme, except one that links its own.
 - The default edit template's card info section already has a theme chooser, so a card that keeps that template needs no picker code. A custom `static edit` offers the same chooser with `<@fields.cardInfo.theme />`. In another format, build the picker from Pret UI's `RadioGroup`: one theme is always in effect, and the group marks it. Past seven themes, use `Select` instead. List the realm's themes with `getCards` (`boxel-patterns/patterns/resource-consume-from-context`), plus the linked theme when it comes from another realm, so the current choice is always among the options. Assign the chosen theme to `@model.cardInfo.theme`. The host saves the change and applies the theme to the card, so the card itself is the preview. Assigning `null` clears the card's own choice: a card with a computed `cardTheme` falls back to it (a post to its blog's theme), and any other card to the default theme, so name that option by what it falls back to. Show the picker only when `@canEdit` is true, which means the viewer can write to the card.
-- The card's own variables (a reading width, a shadow the contract doesn't name) go on its root element in its `<style scoped>`. Everything inside reads them: `scoped` limits which elements a rule matches, not how far a custom property inherits. When several card types share them, put that root element and its `<style scoped>` in one component each template renders. Colors stay on the contract tokens the theme sets.
-- To preview a theme inside a card, such as in a theme gallery, wrap the sample in Pret UI's `ThemeFrame` with `@theme={{theme}}` and `@bar={{false}}`. It themes only its contents, and a picker doesn't need it.
+- A theme is a Theme card: the JSON of an instance whose card type inherits from `Theme` (`StructuredTheme` at the least, and a `BrandGuide` or a theme card definition extended with fields of its own when it needs variables outside the contract), made as `boxel-theme-development` describes, and linked from the card. Never write a theme's values into a card's code: its fonts, type scale, colors, shadows, and radii go in neither a card's `<style>` nor a component several card types render to share them. A card's own metrics, such as a reading width or a fitted card's container-relative type sizes (`--fit-*`), go on its root element as local variables, as in the example below.
+- To preview a theme inside a card, such as in a theme gallery, wrap the sample in Pret UI's `ThemeFrame` with `@theme={{theme}}`. It themes only its contents and starts in light mode, and its bar holds the dark mode switch. With `@bar={{false}}`, render the controls it yields (`as |ThemeControls|`, then `<ThemeControls />`) in a header inside the frame, or the preview never shows the theme's dark values. A picker doesn't need it.
 
 ```gts
 // Avoid — the theme's :root block restyles the whole app

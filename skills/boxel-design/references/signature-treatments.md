@@ -100,8 +100,8 @@ These come from the card runtime, not from taste:
    be open in several stacks at once. Never `document.querySelector`, never a document-level
    listener, and never a `<style>` without `scoped` outside the two exceptions in "No page-wide
    `<style>`", because one restyles the whole page, Boxel's own UI included. A theme reaches the card
-   through its theme link. Scope every query to `element.closest('.boxel-card-container')`, and use
-   data attributes as JS hooks — classes are for styling.
+   through its theme link. Scope every query to `element.closest('[data-boxel-card-container]')`,
+   and use data attributes as JS hooks — classes are for styling.
    ([`boxel-ui-guidelines/references/template-patterns.md`](../../boxel-ui-guidelines/references/template-patterns.md))
 2. **Respond to the container, not the viewport.** No `vw` / `vh`. The dominant object's size is a
    `cqi` / `cqmin` value or a container-query breakpoint.
