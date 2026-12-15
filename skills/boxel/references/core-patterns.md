@@ -188,7 +188,7 @@ Beyond the cardinal rules in `SKILL.md` (contains vs linksTo, exports, three for
 ### 4. Templates with Proper Computation Patterns
 
 ```gts
-static isolated = class Isolated extends Component<typeof BlogPost> { // Isolated format
+class Isolated extends Component<typeof BlogPost> { // Isolated format
   @tracked showComments = false;
   
   // CRITICAL: Do ALL computation in functions, never in templates
@@ -342,7 +342,9 @@ static isolated = class Isolated extends Component<typeof BlogPost> { // Isolate
       }
     </style>
   </template>
-};
+}
+
+// In the card class: static isolated = Isolated;
 ```
 
 ### WARNING: Do NOT Use Constructors for Default Values

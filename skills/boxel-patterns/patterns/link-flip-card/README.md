@@ -19,7 +19,7 @@ The whole `.gts` is almost trivial — the recipe is in the CSS.
 ## Recipe shape
 
 ```ts
-static isolated = class Isolated extends Component<typeof Flashcard> {
+class Isolated extends Component<typeof Flashcard> {
   @tracked isFlipped = false;
   flip = () => { this.isFlipped = !this.isFlipped; };
 
@@ -33,7 +33,9 @@ static isolated = class Isolated extends Component<typeof Flashcard> {
       </div>
     </div>
   </template>
-};
+}
+
+// In the card class: static isolated = Isolated;
 ```
 
 ```css

@@ -94,6 +94,136 @@ class NotesSection extends FieldDef {
 }
 
 // ─── Long record with sectioned nav layout ──────────────────────────
+class Isolated extends Component<typeof SectionedRecord> {
+  @tracked activeSection = 'identity';
+
+  sections = [
+    { id: 'identity', label: 'Identity', icon: 'user' },
+    { id: 'notes',    label: 'Notes',    icon: 'document' },
+  ];
+
+  scrollToSection = (sectionId: string) => {
+    this.activeSection = sectionId;
+    const element = document.getElementById(`section-${sectionId}`);
+    element?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  <template>
+    <article class='record'>
+      <div class='record-layout'>
+        {{!-- Sticky left rail --}}
+        <nav class='record-nav'>
+          <div class='nav-header'>
+            <div class='nav-avatar'>{{@model.identity.initials}}</div>
+            <div class='nav-info'>
+              <span class='nav-name'>{{@model.cardTitle}}</span>
+              <span class='nav-id'>{{@model.identity.recordId}}</span>
+            </div>
+          </div>
+          <div class='nav-sections'>
+            {{#each this.sections as |section|}}
+              <button
+                class='nav-btn {{if (eq this.activeSection section.id) "active"}}'
+                type='button'
+                {{on 'click' (fn this.scrollToSection section.id)}}
+              >
+                {{!-- Icon switch by section.icon — keep an if/else chain for ≤10 icons. --}}
+                {{#if (eq section.icon 'user')}}
+                  <svg viewBox='0 0 24 24' width='14' height='14' fill='none' stroke='currentColor' stroke-width='2'>
+                    <circle cx='12' cy='8' r='4' /><path d='M4 20c0-4 4-6 8-6s8 2 8 6' />
+                  </svg>
+                {{else if (eq section.icon 'document')}}
+                  <svg viewBox='0 0 24 24' width='14' height='14' fill='none' stroke='currentColor' stroke-width='2'>
+                    <path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z' />
+                    <path d='M14 2v6h6' />
+                  </svg>
+                {{/if}}
+                <span>{{section.label}}</span>
+              </button>
+            {{/each}}
+          </div>
+        </nav>
+
+        {{!-- Main content --}}
+        <main class='record-main'>
+          <header class='record-header'>
+            <div class='header-avatar'>{{@model.identity.initials}}</div>
+            <div class='header-info'>
+              <h1 class='header-name'>{{@model.cardTitle}}</h1>
+              <span class='header-id'>{{@model.identity.recordId}}</span>
+            </div>
+          </header>
+
+          <div id='section-identity' class='section-anchor'>
+            <@fields.identity @format='embedded' />
+          </div>
+          <div id='section-notes' class='section-anchor'>
+            <@fields.notes @format='embedded' />
+          </div>
+        </main>
+      </div>
+    </article>
+
+    <style scoped>
+      .record-layout {
+        display: grid;
+        grid-template-columns: 13.75rem 1fr;
+        min-height: 100vh;
+      }
+      .record-nav {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        padding: 1.25rem;
+        background-color: var(--muted);
+        color: var(--foreground);
+        border-right: 1px solid var(--border);
+        display: flex; flex-direction: column; gap: 1.25rem;
+      }
+      .nav-header { display: flex; gap: 0.5rem; align-items: center; }
+      .nav-avatar {
+        width: 2.25rem; height: 2.25rem;
+        border-radius: 50%;
+        background-color: var(--primary);
+        color: var(--primary-foreground);
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 600; font-size: 0.875rem;
+      }
+      .nav-info { display: flex; flex-direction: column; min-width: 0; }
+      .nav-name { font-weight: 600; font-size: 0.875rem; }
+      .nav-id { font-size: 0.75rem; color: var(--muted-foreground); }
+      .nav-sections { display: flex; flex-direction: column; gap: 0.125rem; }
+      .nav-btn {
+        display: flex; align-items: center; gap: 0.5rem;
+        width: 100%; padding: 0.5rem 0.75rem;
+        background: transparent; border: 0; border-radius: var(--boxel-border-radius);
+        text-align: left; cursor: pointer;
+        font-size: 0.875rem; color: inherit;
+      }
+      .nav-btn:hover { background-color: var(--hover); }
+      .nav-btn.active {
+        background-color: var(--primary);
+        color: var(--primary-foreground);
+        font-weight: 600;
+      }
+      .record-main { padding: 1.5rem 2rem; max-width: 56rem; }
+      .record-header { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+      .header-avatar {
+        width: 4rem; height: 4rem;
+        border-radius: var(--boxel-border-radius);
+        background-color: var(--primary);
+        color: var(--primary-foreground);
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 600; font-size: 1.25rem;
+      }
+      .header-name { margin: 0; font-size: 1.5rem; }
+      .header-id { font-size: 0.875rem; color: var(--muted-foreground); }
+      .section-anchor { border-bottom: 1px solid var(--border); scroll-margin-top: 1rem; }
+    </style>
+  </template>
+}
+
 export class SectionedRecord extends CardDef {
   static displayName = 'Sectioned Record';
   static prefersWideFormat = true; // 13.75rem rail needs the width
@@ -107,133 +237,5 @@ export class SectionedRecord extends CardDef {
     },
   });
 
-  static isolated = class Isolated extends Component<typeof this> {
-    @tracked activeSection = 'identity';
-
-    sections = [
-      { id: 'identity', label: 'Identity', icon: 'user' },
-      { id: 'notes',    label: 'Notes',    icon: 'document' },
-    ];
-
-    scrollToSection = (sectionId: string) => {
-      this.activeSection = sectionId;
-      const element = document.getElementById(`section-${sectionId}`);
-      element?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
-
-    <template>
-      <article class='record'>
-        <div class='record-layout'>
-          {{!-- Sticky left rail --}}
-          <nav class='record-nav'>
-            <div class='nav-header'>
-              <div class='nav-avatar'>{{@model.identity.initials}}</div>
-              <div class='nav-info'>
-                <span class='nav-name'>{{@model.cardTitle}}</span>
-                <span class='nav-id'>{{@model.identity.recordId}}</span>
-              </div>
-            </div>
-            <div class='nav-sections'>
-              {{#each this.sections as |section|}}
-                <button
-                  class='nav-btn {{if (eq this.activeSection section.id) "active"}}'
-                  type='button'
-                  {{on 'click' (fn this.scrollToSection section.id)}}
-                >
-                  {{!-- Icon switch by section.icon — keep an if/else chain for ≤10 icons. --}}
-                  {{#if (eq section.icon 'user')}}
-                    <svg viewBox='0 0 24 24' width='14' height='14' fill='none' stroke='currentColor' stroke-width='2'>
-                      <circle cx='12' cy='8' r='4' /><path d='M4 20c0-4 4-6 8-6s8 2 8 6' />
-                    </svg>
-                  {{else if (eq section.icon 'document')}}
-                    <svg viewBox='0 0 24 24' width='14' height='14' fill='none' stroke='currentColor' stroke-width='2'>
-                      <path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z' />
-                      <path d='M14 2v6h6' />
-                    </svg>
-                  {{/if}}
-                  <span>{{section.label}}</span>
-                </button>
-              {{/each}}
-            </div>
-          </nav>
-
-          {{!-- Main content --}}
-          <main class='record-main'>
-            <header class='record-header'>
-              <div class='header-avatar'>{{@model.identity.initials}}</div>
-              <div class='header-info'>
-                <h1 class='header-name'>{{@model.cardTitle}}</h1>
-                <span class='header-id'>{{@model.identity.recordId}}</span>
-              </div>
-            </header>
-
-            <div id='section-identity' class='section-anchor'>
-              <@fields.identity @format='embedded' />
-            </div>
-            <div id='section-notes' class='section-anchor'>
-              <@fields.notes @format='embedded' />
-            </div>
-          </main>
-        </div>
-      </article>
-
-      <style scoped>
-        .record-layout {
-          display: grid;
-          grid-template-columns: 13.75rem 1fr;
-          min-height: 100vh;
-        }
-        .record-nav {
-          position: sticky;
-          top: 0;
-          height: 100vh;
-          overflow-y: auto;
-          padding: 1.25rem;
-          background-color: var(--muted);
-          color: var(--foreground);
-          border-right: 1px solid var(--border);
-          display: flex; flex-direction: column; gap: 1.25rem;
-        }
-        .nav-header { display: flex; gap: 0.5rem; align-items: center; }
-        .nav-avatar {
-          width: 2.25rem; height: 2.25rem;
-          border-radius: 50%;
-          background-color: var(--primary);
-          color: var(--primary-foreground);
-          display: flex; align-items: center; justify-content: center;
-          font-weight: 600; font-size: 0.875rem;
-        }
-        .nav-info { display: flex; flex-direction: column; min-width: 0; }
-        .nav-name { font-weight: 600; font-size: 0.875rem; }
-        .nav-id { font-size: 0.75rem; color: var(--muted-foreground); }
-        .nav-sections { display: flex; flex-direction: column; gap: 0.125rem; }
-        .nav-btn {
-          display: flex; align-items: center; gap: 0.5rem;
-          width: 100%; padding: 0.5rem 0.75rem;
-          background: transparent; border: 0; border-radius: var(--boxel-border-radius);
-          text-align: left; cursor: pointer;
-          font-size: 0.875rem; color: inherit;
-        }
-        .nav-btn:hover { background-color: var(--hover); }
-        .nav-btn.active {
-          background-color: var(--primary);
-          color: var(--primary-foreground);
-          font-weight: 600;
-        }
-        .record-main { padding: 1.5rem 2rem; max-width: 56rem; }
-        .record-header { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
-        .header-avatar {
-          width: 4rem; height: 4rem;
-          border-radius: var(--boxel-border-radius);
-          background-color: var(--primary);
-          color: var(--primary-foreground);
-          display: flex; align-items: center; justify-content: center;
-          font-weight: 600; font-size: 1.25rem;
-        }
-        .header-name { margin: 0; font-size: 1.5rem; }
-        .header-id { font-size: 0.875rem; color: var(--muted-foreground); }
-        .section-anchor { border-bottom: 1px solid var(--border); scroll-margin-top: 1rem; }
-      </style>
-    </template>
-  };
+  static isolated = Isolated;
 }

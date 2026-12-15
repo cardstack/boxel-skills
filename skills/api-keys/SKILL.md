@@ -73,39 +73,41 @@ import { CardDef, Component, contains, field } from '@cardstack/base/card-api';
 import StringField from '@cardstack/base/string';
 import OpenSecureWindowTool from '@cardstack/boxel-host/tools/open-secure-window';
 
+class Isolated extends Component<typeof WeatherStation> {
+  @tracked problem: string | undefined;
+
+  addKey = async () => {
+    let toolContext = this.args.context?.toolContext;
+    if (!toolContext || !this.args.model.id) {
+      return; // not in the app (prerender, a published page), or not saved
+    }
+    this.problem = undefined;
+    try {
+      await new OpenSecureWindowTool(toolContext).execute({
+        mode: 'enter-key',
+        cardId: this.args.model.id,
+        operation: 'forecast',
+        reason: 'Weather Station needs your forecast service key',
+      });
+    } catch (e) {
+      // e.g. a Boxel deployment that offers no secure window
+      this.problem = e instanceof Error ? e.message : String(e);
+    }
+  };
+
+  <template>
+    <button type='button' {{on 'click' this.addKey}}>
+      Add your forecast service key
+    </button>
+    {{#if this.problem}}<p role='alert'>{{this.problem}}</p>{{/if}}
+  </template>
+}
+
 export class WeatherStation extends CardDef {
   static displayName = 'Weather Station';
   @field city = contains(StringField);
 
-  static isolated = class Isolated extends Component<typeof this> {
-    @tracked problem: string | undefined;
-
-    addKey = async () => {
-      let toolContext = this.args.context?.toolContext;
-      if (!toolContext || !this.args.model.id) {
-        return; // not in the app (prerender, a published page), or not saved
-      }
-      this.problem = undefined;
-      try {
-        await new OpenSecureWindowTool(toolContext).execute({
-          mode: 'enter-key',
-          cardId: this.args.model.id,
-          operation: 'forecast',
-          reason: 'Weather Station needs your forecast service key',
-        });
-      } catch (e) {
-        // e.g. a Boxel deployment that offers no secure window
-        this.problem = e instanceof Error ? e.message : String(e);
-      }
-    };
-
-    <template>
-      <button type='button' {{on 'click' this.addKey}}>
-        Add your forecast service key
-      </button>
-      {{#if this.problem}}<p role='alert'>{{this.problem}}</p>{{/if}}
-    </template>
-  };
+  static isolated = Isolated;
 }
 ```
 
@@ -237,57 +239,59 @@ import { CardDef, Component, contains, field } from '@cardstack/base/card-api';
 import StringField from '@cardstack/base/string';
 import OpenSecureWindowTool from '@cardstack/boxel-host/tools/open-secure-window';
 
+class Isolated extends Component<typeof WeatherStation> {
+  @tracked problem: string | undefined;
+
+  get readiness() {
+    return this.args.context?.keyReadiness?.('forecast', this.args.model);
+  }
+
+  // The one operation the card is blocked on; the window approves every
+  // other operation on the card with it.
+  openWindow = async (mode: 'approve' | 'review-changes') => {
+    let toolContext = this.args.context?.toolContext;
+    if (!toolContext || !this.args.model.id) {
+      return;
+    }
+    this.problem = undefined;
+    try {
+      await new OpenSecureWindowTool(toolContext).execute({
+        mode,
+        cardId: this.args.model.id,
+        operation: 'forecast',
+        reason: 'Weather Station reads the forecast for your city',
+      });
+    } catch (e) {
+      this.problem = e instanceof Error ? e.message : String(e);
+    }
+  };
+  allow = () => this.openWindow('approve');
+  review = () => this.openWindow('review-changes');
+
+  <template>
+    {{#if (eq this.readiness 'ready')}}
+      {{! nothing in the way: call it from an action and render the answer }}
+    {{else if (eq this.readiness 'needs-connect')}}
+      <button type='button' {{on 'click' this.allow}}>
+        Connect your forecast service
+      </button>
+    {{else if (eq this.readiness 'needs-approval')}}
+      <button type='button' {{on 'click' this.allow}}>Allow</button>
+    {{else if (eq this.readiness 'needs-reapproval')}}
+      <p>The forecast changed what it sends.</p>
+      <button type='button' {{on 'click' this.review}}>Review changes</button>
+    {{else if (eq this.readiness 'needs-admin')}}
+      <p>An administrator of this workspace needs to set this up.</p>
+    {{/if}}
+    {{#if this.problem}}<p role='alert'>{{this.problem}}</p>{{/if}}
+  </template>
+}
+
 export class WeatherStation extends CardDef {
   static displayName = 'Weather Station';
   @field city = contains(StringField);
 
-  static isolated = class Isolated extends Component<typeof this> {
-    @tracked problem: string | undefined;
-
-    get readiness() {
-      return this.args.context?.keyReadiness?.('forecast', this.args.model);
-    }
-
-    // The one operation the card is blocked on; the window approves every
-    // other operation on the card with it.
-    openWindow = async (mode: 'approve' | 'review-changes') => {
-      let toolContext = this.args.context?.toolContext;
-      if (!toolContext || !this.args.model.id) {
-        return;
-      }
-      this.problem = undefined;
-      try {
-        await new OpenSecureWindowTool(toolContext).execute({
-          mode,
-          cardId: this.args.model.id,
-          operation: 'forecast',
-          reason: 'Weather Station reads the forecast for your city',
-        });
-      } catch (e) {
-        this.problem = e instanceof Error ? e.message : String(e);
-      }
-    };
-    allow = () => this.openWindow('approve');
-    review = () => this.openWindow('review-changes');
-
-    <template>
-      {{#if (eq this.readiness 'ready')}}
-        {{! nothing in the way: call it from an action and render the answer }}
-      {{else if (eq this.readiness 'needs-connect')}}
-        <button type='button' {{on 'click' this.allow}}>
-          Connect your forecast service
-        </button>
-      {{else if (eq this.readiness 'needs-approval')}}
-        <button type='button' {{on 'click' this.allow}}>Allow</button>
-      {{else if (eq this.readiness 'needs-reapproval')}}
-        <p>The forecast changed what it sends.</p>
-        <button type='button' {{on 'click' this.review}}>Review changes</button>
-      {{else if (eq this.readiness 'needs-admin')}}
-        <p>An administrator of this workspace needs to set this up.</p>
-      {{/if}}
-      {{#if this.problem}}<p role='alert'>{{this.problem}}</p>{{/if}}
-    </template>
-  };
+  static isolated = Isolated;
 }
 ```
 

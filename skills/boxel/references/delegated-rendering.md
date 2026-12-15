@@ -109,7 +109,7 @@ import { Field } from '@cardstack/pretui/components/field';
 import { Input } from '@cardstack/pretui/components/input';
 import { Button } from '@cardstack/pretui/components/button';
 
-static edit = class Edit extends Component<typeof this> {
+class Edit extends Component<typeof TimePeriod> {
   @tracked showDetails = false;
   
   parseInput = (value: string) => {
@@ -136,7 +136,9 @@ static edit = class Edit extends Component<typeof this> {
       <!-- Provide controls for each field property -->
     {{/if}}
   </template>
-};
+}
+
+// In the card class: static edit = Edit;
 ```
 
 ### Alternative: Using the viewCard API

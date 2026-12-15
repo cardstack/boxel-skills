@@ -1309,6 +1309,44 @@ import {
   type OperationDeclaration,
 } from '@cardstack/base/operations';
 
+class Isolated extends Component<typeof Classroom> {
+  @tracked refusal: string | undefined;
+
+  get record(): Classroom {
+    return this.args.model as Classroom;
+  }
+
+  // Only `false` is the realm saying no. `undefined` is no answer yet, and
+  // it is also all a render with no `canInvoke` ever gets.
+  get hideRename(): boolean {
+    return this.args.context?.canInvoke?.('rename', this.record) === false;
+  }
+
+  rename = async () => {
+    this.refusal = undefined;
+    try {
+      await operations<typeof Classroom>(this.record).rename({
+        title: 'Renamed',
+      });
+    } catch (err) {
+      this.refusal =
+        err instanceof OperationsError
+          ? (err.detail ?? err.message)
+          : String(err);
+    }
+  };
+
+  <template>
+    <h1>{{@model.title}}</h1>
+    {{#unless this.hideRename}}
+      <button type='button' {{on 'click' this.rename}}>Rename</button>
+    {{/unless}}
+    {{#if this.refusal}}
+      <p role='alert'>{{this.refusal}}</p>
+    {{/if}}
+  </template>
+}
+
 export class Classroom extends CardDef {
   @field title = contains(StringField);
 
@@ -1318,43 +1356,7 @@ export class Classroom extends CardDef {
     set: { title: params('title') },
   } satisfies OperationDeclaration;
 
-  static isolated = class Isolated extends Component<typeof Classroom> {
-    @tracked refusal: string | undefined;
-
-    get record(): Classroom {
-      return this.args.model as Classroom;
-    }
-
-    // Only `false` is the realm saying no. `undefined` is no answer yet, and
-    // it is also all a render with no `canInvoke` ever gets.
-    get hideRename(): boolean {
-      return this.args.context?.canInvoke?.('rename', this.record) === false;
-    }
-
-    rename = async () => {
-      this.refusal = undefined;
-      try {
-        await operations<typeof Classroom>(this.record).rename({
-          title: 'Renamed',
-        });
-      } catch (err) {
-        this.refusal =
-          err instanceof OperationsError
-            ? (err.detail ?? err.message)
-            : String(err);
-      }
-    };
-
-    <template>
-      <h1>{{@model.title}}</h1>
-      {{#unless this.hideRename}}
-        <button type='button' {{on 'click' this.rename}}>Rename</button>
-      {{/unless}}
-      {{#if this.refusal}}
-        <p role='alert'>{{this.refusal}}</p>
-      {{/if}}
-    </template>
-  };
+  static isolated = Isolated;
 }
 ```
 

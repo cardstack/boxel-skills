@@ -147,6 +147,134 @@ class CountTile extends GlimmerComponent<CountTileSignature> {
   </template>
 }
 
+class Isolated extends Component<typeof DashboardOverview> {
+  @tracked activeSection = 'all';
+
+  get realmHrefs() {
+    const currentRealm = this.args.model[realmURL];
+    return currentRealm ? [currentRealm.href] : [];
+  }
+
+  countQuery(cardPath: string, exportName: string, filters: any[] = []): Query {
+    const ref = codeRef(here, cardPath, exportName);
+    return {
+      filter:
+        filters.length > 0
+          ? { every: [{ type: ref }, ...filters] }
+          : { type: ref },
+      page: { size: 1, number: 0 },
+    };
+  }
+
+  get allTasksQuery(): Query {
+    return this.countQuery('./task', 'Task');
+  }
+
+  get openTasksQuery(): Query {
+    const taskRef = codeRef(here, './task', 'Task');
+    return this.countQuery('./task', 'Task', [
+      { on: taskRef, eq: { status: 'Open' } },
+    ]);
+  }
+
+  get blockedTasksQuery(): Query {
+    const taskRef = codeRef(here, './task', 'Task');
+    return this.countQuery('./task', 'Task', [
+      { on: taskRef, eq: { status: 'Blocked' } },
+    ]);
+  }
+
+  showAll = () => {
+    this.activeSection = 'all';
+  };
+
+  showOpen = () => {
+    this.activeSection = 'open';
+  };
+
+  showBlocked = () => {
+    this.activeSection = 'blocked';
+  };
+
+  <template>
+    <section class='dashboard'>
+      <header>
+        <p>Overview</p>
+        <h1>{{@model.cardTitle}}</h1>
+      </header>
+
+      <div class='tiles'>
+        <CountTile
+          @context={{@context}}
+          @query={{this.allTasksQuery}}
+          @realms={{this.realmHrefs}}
+          @label='All Tasks'
+          @hint='Browse everything'
+          @onActivate={{this.showAll}}
+        />
+
+        <CountTile
+          @context={{@context}}
+          @query={{this.openTasksQuery}}
+          @realms={{this.realmHrefs}}
+          @label='Open'
+          @hint='Needs action'
+          @tone='warning'
+          @onActivate={{this.showOpen}}
+        />
+
+        <CountTile
+          @context={{@context}}
+          @query={{this.blockedTasksQuery}}
+          @realms={{this.realmHrefs}}
+          @label='Blocked'
+          @hint='Escalate'
+          @tone='danger'
+          @onActivate={{this.showBlocked}}
+        />
+      </div>
+
+      <p class='active'>Current section: {{this.activeSection}}</p>
+    </section>
+
+    <style scoped>
+      .dashboard {
+        min-height: 100%;
+        display: grid;
+        gap: 1rem;
+        align-content: start;
+        padding: 1.25rem;
+      }
+
+      header {
+        display: grid;
+        gap: 0.15rem;
+      }
+
+      h1,
+      p {
+        margin: 0;
+      }
+
+      header p,
+      .active {
+        color: var(--muted-foreground);
+        font-size: 0.8rem;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+      }
+
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(9.375rem, 1fr));
+        gap: 0.75rem;
+      }
+    </style>
+  </template>
+}
+
 export class DashboardOverview extends CardDef {
   static displayName = 'Dashboard Overview';
   static prefersWideFormat = true;
@@ -159,131 +287,5 @@ export class DashboardOverview extends CardDef {
     },
   });
 
-  static isolated = class Isolated extends Component<typeof DashboardOverview> {
-    @tracked activeSection = 'all';
-
-    get realmHrefs() {
-      const currentRealm = this.args.model[realmURL];
-      return currentRealm ? [currentRealm.href] : [];
-    }
-
-    countQuery(cardPath: string, exportName: string, filters: any[] = []): Query {
-      const ref = codeRef(here, cardPath, exportName);
-      return {
-        filter:
-          filters.length > 0
-            ? { every: [{ type: ref }, ...filters] }
-            : { type: ref },
-        page: { size: 1, number: 0 },
-      };
-    }
-
-    get allTasksQuery(): Query {
-      return this.countQuery('./task', 'Task');
-    }
-
-    get openTasksQuery(): Query {
-      const taskRef = codeRef(here, './task', 'Task');
-      return this.countQuery('./task', 'Task', [
-        { on: taskRef, eq: { status: 'Open' } },
-      ]);
-    }
-
-    get blockedTasksQuery(): Query {
-      const taskRef = codeRef(here, './task', 'Task');
-      return this.countQuery('./task', 'Task', [
-        { on: taskRef, eq: { status: 'Blocked' } },
-      ]);
-    }
-
-    showAll = () => {
-      this.activeSection = 'all';
-    };
-
-    showOpen = () => {
-      this.activeSection = 'open';
-    };
-
-    showBlocked = () => {
-      this.activeSection = 'blocked';
-    };
-
-    <template>
-      <section class='dashboard'>
-        <header>
-          <p>Overview</p>
-          <h1>{{@model.cardTitle}}</h1>
-        </header>
-
-        <div class='tiles'>
-          <CountTile
-            @context={{@context}}
-            @query={{this.allTasksQuery}}
-            @realms={{this.realmHrefs}}
-            @label='All Tasks'
-            @hint='Browse everything'
-            @onActivate={{this.showAll}}
-          />
-
-          <CountTile
-            @context={{@context}}
-            @query={{this.openTasksQuery}}
-            @realms={{this.realmHrefs}}
-            @label='Open'
-            @hint='Needs action'
-            @tone='warning'
-            @onActivate={{this.showOpen}}
-          />
-
-          <CountTile
-            @context={{@context}}
-            @query={{this.blockedTasksQuery}}
-            @realms={{this.realmHrefs}}
-            @label='Blocked'
-            @hint='Escalate'
-            @tone='danger'
-            @onActivate={{this.showBlocked}}
-          />
-        </div>
-
-        <p class='active'>Current section: {{this.activeSection}}</p>
-      </section>
-
-      <style scoped>
-        .dashboard {
-          min-height: 100%;
-          display: grid;
-          gap: 1rem;
-          align-content: start;
-          padding: 1.25rem;
-        }
-
-        header {
-          display: grid;
-          gap: 0.15rem;
-        }
-
-        h1,
-        p {
-          margin: 0;
-        }
-
-        header p,
-        .active {
-          color: var(--muted-foreground);
-          font-size: 0.8rem;
-        }
-
-        h1 {
-          font-size: 1.6rem;
-        }
-
-        .tiles {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(9.375rem, 1fr));
-          gap: 0.75rem;
-        }
-      </style>
-    </template>
-  };
+  static isolated = Isolated;
 }

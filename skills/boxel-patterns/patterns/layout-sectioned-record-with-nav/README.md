@@ -28,6 +28,69 @@ import { fn } from '@ember/helper';
 import { eq } from '@cardstack/boxel-ui/helpers';
 import { IdentitySection, MedicalSection, /* … */ } from './sections';
 
+class Isolated extends Component<typeof LongRecord> {
+  @tracked activeSection = 'identity'; // default to first section
+
+  // Section list drives both the nav rail and (optionally) the section render order.
+  sections = [
+    { id: 'identity', label: 'Overview', icon: 'user'     },
+    { id: 'medical',  label: 'Medical',  icon: 'medical'  },
+    // …
+  ];
+
+  scrollToSection = (sectionId: string) => {
+    this.activeSection = sectionId;
+    const element = document.getElementById(`section-${sectionId}`);
+    element?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  <template>
+    <article class='record'>
+      <div class='record-layout'>
+        {{!-- Left rail: header, nav buttons, badge cluster, optional stub preview --}}
+        <nav class='record-nav'>
+          <div class='nav-header'>
+            <div class='nav-avatar'>{{@model.initials}}</div>
+            <div class='nav-info'>
+              <span class='nav-name'>{{@model.displayName}}</span>
+              <span class='nav-id'>{{@model.recordId}}</span>
+            </div>
+          </div>
+          <div class='nav-sections'>
+            {{#each this.sections as |section|}}
+              <button
+                class='nav-btn {{if (eq this.activeSection section.id) "active"}}'
+                type='button'
+                {{on 'click' (fn this.scrollToSection section.id)}}
+              >
+                {{!-- icon switch by section.icon — see Gotchas --}}
+                <span>{{section.label}}</span>
+              </button>
+            {{/each}}
+          </div>
+          <div class='nav-badges'>
+            {{!-- Conditional badges; rendered only when flags are set --}}
+          </div>
+        </nav>
+
+        {{!-- Main content: header band + sections stack --}}
+        <main class='record-main'>
+          <header class='record-header'>
+            {{!-- Avatar, title, metadata row, badge cluster --}}
+          </header>
+          <div id='section-identity' class='section-anchor'>
+            <@fields.identity @format='embedded' />
+          </div>
+          <div id='section-medical' class='section-anchor'>
+            <@fields.medical @format='embedded' />
+          </div>
+          {{!-- … one wrapper per section, each with the id Pattern --}}
+        </main>
+      </div>
+    </article>
+  </template>
+}
+
 export class LongRecord extends CardDef {
   static displayName = 'Long Record';
   static prefersWideFormat = true; // ← required; the 13.75rem nav rail needs the width
@@ -36,68 +99,7 @@ export class LongRecord extends CardDef {
   @field medical  = contains(MedicalSection);
   // … one @field per section …
 
-  static isolated = class Isolated extends Component<typeof this> {
-    @tracked activeSection = 'identity'; // default to first section
-
-    // Section list drives both the nav rail and (optionally) the section render order.
-    sections = [
-      { id: 'identity', label: 'Overview', icon: 'user'     },
-      { id: 'medical',  label: 'Medical',  icon: 'medical'  },
-      // …
-    ];
-
-    scrollToSection = (sectionId: string) => {
-      this.activeSection = sectionId;
-      const element = document.getElementById(`section-${sectionId}`);
-      element?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
-
-    <template>
-      <article class='record'>
-        <div class='record-layout'>
-          {{!-- Left rail: header, nav buttons, badge cluster, optional stub preview --}}
-          <nav class='record-nav'>
-            <div class='nav-header'>
-              <div class='nav-avatar'>{{@model.initials}}</div>
-              <div class='nav-info'>
-                <span class='nav-name'>{{@model.displayName}}</span>
-                <span class='nav-id'>{{@model.recordId}}</span>
-              </div>
-            </div>
-            <div class='nav-sections'>
-              {{#each this.sections as |section|}}
-                <button
-                  class='nav-btn {{if (eq this.activeSection section.id) "active"}}'
-                  type='button'
-                  {{on 'click' (fn this.scrollToSection section.id)}}
-                >
-                  {{!-- icon switch by section.icon — see Gotchas --}}
-                  <span>{{section.label}}</span>
-                </button>
-              {{/each}}
-            </div>
-            <div class='nav-badges'>
-              {{!-- Conditional badges; rendered only when flags are set --}}
-            </div>
-          </nav>
-
-          {{!-- Main content: header band + sections stack --}}
-          <main class='record-main'>
-            <header class='record-header'>
-              {{!-- Avatar, title, metadata row, badge cluster --}}
-            </header>
-            <div id='section-identity' class='section-anchor'>
-              <@fields.identity @format='embedded' />
-            </div>
-            <div id='section-medical' class='section-anchor'>
-              <@fields.medical @format='embedded' />
-            </div>
-            {{!-- … one wrapper per section, each with the id Pattern --}}
-          </main>
-        </div>
-      </article>
-    </template>
-  };
+  static isolated = Isolated;
 }
 ```
 
