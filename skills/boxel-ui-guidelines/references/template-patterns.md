@@ -320,7 +320,7 @@ Every `<style>` in a card template is `<style scoped>`. Without `scoped`, a `<st
 **To let users pick a theme, set the card's theme link:**
 
 - Write the choice to `cardInfo.theme`, or compute `cardTheme` when the theme follows another card, such as a post that takes its blog's theme. A computed `cardTheme` must read `cardInfo.theme` first (`this.cardInfo?.theme ?? …`, as in `boxel-patterns/patterns/theme-first-workflow`), or a choice made on the card itself is ignored. The host reads `cardTheme`, applies the theme's CSS to the card's own container, loads its fonts, and re-applies it when the link changes. Cards nested inside inherit the theme, except one that links its own.
-- The default edit template's card info section already has a theme chooser, so a card that keeps that template needs no picker code. A custom `static edit` offers the same chooser with `<@fields.cardInfo.theme />`. In another format, build the picker from Pret UI's `RadioGroup`: one theme is always in effect, and the group marks it. Past seven themes, use `Select` instead. List the realm's themes with `getCards` (`boxel-patterns/patterns/resource-consume-from-context`), plus the linked theme when it comes from another realm, so the current choice is always among the options. Assign the chosen theme to `@model.cardInfo.theme`. The host saves the change and applies the theme to the card, so the card itself is the preview. Assigning `null` clears the card's own choice: a card with a computed `cardTheme` falls back to it (a post to its blog's theme), and any other card to the default theme, so name that option by what it falls back to. Show the picker only when `@canEdit` is true, which means the viewer can write to the card.
+- The default edit template's card info section already has a theme chooser, so a card that keeps that template needs no picker code. A custom `static edit` offers the same chooser with `<@fields.cardInfo.theme />`. In another format, build the picker from Pret UI's `RadioGroup`: one theme is always in effect, and the group marks it. When the realm has more than seven themes, use `Select` instead. List the realm's themes with `getCards` (`boxel-patterns/patterns/resource-consume-from-context`), plus the linked theme when it comes from another realm, so the current choice is always among the options. `getCards` returns one page of at most 100 cards, and `meta.page.total` says how many matched. When that total is larger than the number of cards `getCards` returned, when `meta.incomplete` is set because the search failed, or when the realm has no theme of its own, render the edit template's chooser instead, which runs its own search: `<@fields.cardInfo.theme @format='edit' />`. Choose the control only after the search has finished (`isLoading` is false), and keep the search non-live, so the control never changes while the user is picking. Assign the chosen theme to `@model.cardInfo.theme`. The host saves the change and applies the theme to the card, so the card itself is the preview. Assigning `null` clears the card's own choice: a card with a computed `cardTheme` falls back to it (a post to its blog's theme), and any other card, or one whose computed theme is empty, to the theme around it: the theme of the card it's nested in, or the default theme when nothing around it has one. Name that option by what it falls back to, or "Inherit theme" when that depends on where the card is shown. Show the picker only when `@canEdit` is true. In a workspace stack, the host sets it from the viewer's write access to the card the stack shows, so a nested card can get `true` from a writable parent even when the viewer can't save the nested card, and the card a computed or query field shows gets `false`. A hosted page never sets it, so the picker stays hidden there, even from the card's owner.
 - A theme is a Theme card: the JSON of an instance whose card type inherits from `Theme` (`StructuredTheme` at the least, and a `BrandGuide` or a theme card definition extended with fields of its own when it needs variables outside the contract), made as `boxel-theme-development` describes, and linked from the card. Never write a theme's values into a card's code: its fonts, type scale, colors, shadows, and radii go in neither a card's `<style>` nor a component several card types render to share them. A card's own metrics, such as a reading width or a fitted card's container-relative type sizes (`--fit-*`), go on its root element as local variables, as in the example below.
 - To preview a theme inside a card, such as in a theme gallery, wrap the sample in Pret UI's `ThemeFrame` (`import { ThemeFrame } from '@cardstack/pretui/components/theme-frame'`) with `@theme={{theme}}`. It themes only its contents and starts in light mode, and its bar holds the dark mode switch. With `@bar={{false}}`, render the controls it yields (`as |ThemeControls|`, then `<ThemeControls />`) in a header inside the frame, or the preview never shows the theme's dark values. A picker doesn't need it.
 
@@ -353,7 +353,9 @@ import {
   realmURL,
   Theme,
 } from '@cardstack/base/card-api';
+import { Fieldset } from '@cardstack/pretui/components/fieldset';
 import { RadioGroup } from '@cardstack/pretui/components/radio-group';
+import { Select } from '@cardstack/pretui/components/select';
 import { baseRRI } from '@cardstack/runtime-common';
 import { Blog } from './blog';
 
@@ -387,10 +389,40 @@ export class Post extends CardDef {
       return linked && !listed ? [linked, ...found] : found;
     }
 
-    // '' clears the post's own choice, so cardTheme falls back to the blog's
+    // The edit template's chooser runs its own search, so it takes over when
+    // getCards can't offer every theme: more match than it returned, the
+    // search failed, or the realm has no theme of its own
+    get usesChooser() {
+      let resource = this.themesResource;
+      let found = resource?.instances.length ?? 0;
+      return (
+        Boolean(resource?.meta.incomplete) ||
+        (resource?.meta.page.total ?? 0) > found ||
+        found === 0
+      );
+    }
+
+    // Counts the realm's themes, not the linked one, so a pick never changes
+    // which control is shown
+    get usesSelect() {
+      return (this.themesResource?.instances.length ?? 0) > 7;
+    }
+
+    // Hidden while the search runs, so the picker doesn't switch from one
+    // control to another as results arrive. The search isn't live for the same
+    // reason: a refresh could swap the control while the user is picking
+    get isReady() {
+      return !this.themesResource?.isLoading;
+    }
+
+    // '' clears the post's own choice, so cardTheme falls back to the blog's,
+    // or the post takes the theme around it when the blog has none
     get options() {
+      let fallback = this.args.model.blog?.cardTheme
+        ? "Blog's theme"
+        : 'Inherit theme';
       return [
-        { value: '', label: "Blog's theme" },
+        { value: '', label: fallback },
         ...this.themes.map((theme) => ({
           value: theme.id,
           label: theme.cardTitle ?? 'Untitled theme',
@@ -415,12 +447,28 @@ export class Post extends CardDef {
 
     <template>
       {{#if @canEdit}}
-        <RadioGroup
-          @label='Theme'
-          @options={{this.options}}
-          @value={{this.chosen}}
-          @onValueChange={{this.choose}}
-        />
+        {{#if this.isReady}}
+          {{#if this.usesChooser}}
+            <Fieldset @legend='Theme' @hideLegend={{true}}>
+              <@fields.cardInfo.theme @format='edit' />
+            </Fieldset>
+          {{else if this.usesSelect}}
+            <Select
+              @label='Theme'
+              @options={{this.options}}
+              @value={{this.chosen}}
+              @onValueChange={{this.choose}}
+              @searchEnabled={{true}}
+            />
+          {{else}}
+            <RadioGroup
+              @label='Theme'
+              @options={{this.options}}
+              @value={{this.chosen}}
+              @onValueChange={{this.choose}}
+            />
+          {{/if}}
+        {{/if}}
       {{/if}}
     </template>
   };
