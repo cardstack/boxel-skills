@@ -292,10 +292,10 @@ import PlusIcon from '@cardstack/boxel-icons/plus';
 
 The host renders cards without iframes, and the same card instance can be open in multiple workbench stacks side by side — producing duplicate `id`s and duplicate class trees in one document. Write all interaction, animation, scroll, and DOM-lookup code accordingly:
 
-- **Scope every DOM query to the component's own subtree.** Start from the event target or an element captured via modifier and use `element.closest('.boxel-card-container')` (falling back to `ownerDocument`) as the query root — never `document.getElementById` / `document.querySelectorAll('.some-card-class')`, which hit the *first* match, so code in the second stack's copy silently operates on the first stack's DOM.
+- **Scope every DOM query to the component's own subtree.** Start from the event target or an element captured via modifier and use `element.closest('[data-boxel-card-container]')` (falling back to `ownerDocument`) as the query root — never `document.getElementById` / `document.querySelectorAll('.some-card-class')`, which hit the *first* match, so code in the second stack's copy silently operates on the first stack's DOM.
 - Same rule for `querySelectorAll` in animation loops, `IntersectionObserver` targets, and anchor-scroll targets (native `#anchor` jumps are document-wide too).
 - **JS query hooks are data attributes, not class names.** Classes are for styling only; give the element a dedicated data attribute and select on that. `data-test-*` attributes are reserved for tests — never use them as runtime hooks.
-- Avoid global side effects for per-card behavior: no unscoped `<style>` injections, no `document`-level listeners keyed to one card's state.
+- Avoid global side effects for per-card behavior: no `document`-level listeners keyed to one card's state, and no `<style>` without `scoped` (next section).
 
 ```gts
 // Avoid — document-wide lookup (hits the first stack's copy) on a styling class
@@ -304,11 +304,175 @@ const target = document.querySelector('.timeline-row[data-year="2024"]');
 // Correct — scoped to this card's own container, data-attribute hook
 scrollToYear = (event: Event) => {
   const root =
-    (event.target as HTMLElement).closest('.boxel-card-container') ??
+    (event.target as HTMLElement).closest('[data-boxel-card-container]') ??
     (event.target as HTMLElement).ownerDocument;
   const target = root.querySelector('[data-timeline-year="2024"]');
   target?.scrollIntoView({ behavior: 'smooth' });
 };
+```
+
+### No page-wide `<style>`: a theme reaches the card through its theme link
+
+Every `<style>` in a card template is `<style scoped>`. Without `scoped`, a `<style>` is not limited to the card: while the card is on screen, its rules apply to the whole page, which includes Boxel's own interface (the workspace, the AI assistant panel, menus, and dialogs) and every other card. Realm lint reports it as `require-scoped-style`, and the fix is `<style scoped>` placed directly under `<template>`, outside every element and block (`boxel/references/styling-design.md`). Switching the rule off with `template-lint-disable` is right in two cases only, each with the disable/enable pair `print-and-published-output.md` shows. One is that file's print-only block: every rule in it sits inside `@media print`, so it changes nothing on screen. The other is in a component that renders a theme, such as `ThemeFrame` and the card container: a `<style>` that holds only `{{themeScopedCss …}}` output or the `@import url(…)` lines for the theme's `cssImports`. Every rule `themeScopedCss` writes is keyed to one `data-boxel-theme-scope` value, so it reaches only the elements inside that scope. The `@import` lines link the stylesheets the theme lists in its `cssImports`, usually its fonts. Of the two, card code writes only the print-only block: it previews a theme with `ThemeFrame` and applies one through its theme link.
+
+**Never copy a theme's CSS into a `<style>`.** A Theme card's `cssVariables` is written for the document root, `:root { … }` plus a `.dark { … }` block, so a copy sets the theme's tokens on the whole app, host chrome included, and the app changes again each time the user picks another theme. Rewriting the selector to a class of the card's own doesn't fix it: the rule still applies page-wide, so two of these cards on the page with different themes restyle each other. The host already applies the theme to the card, with its dark-mode values, its scheme islands, and its fonts, so a copy can only redo that, less completely.
+
+**To let users pick a theme, set the card's theme link:**
+
+- Write the choice to `cardInfo.theme`, or compute `cardTheme` when the theme follows another card, such as a post that takes its blog's theme. A computed `cardTheme` must read `cardInfo.theme` first (`this.cardInfo?.theme ?? …`, as in `boxel-patterns/patterns/theme-first-workflow`), or a choice made on the card itself is ignored. The host reads `cardTheme`, applies the theme's CSS to the card's own container, loads its fonts, and re-applies it when the link changes. Cards nested inside inherit the theme, except one that links its own.
+- The default edit template's card info section already has a theme chooser, so a card that keeps that template needs no picker code. A custom `static edit` offers the same chooser with `<@fields.cardInfo.theme />`. In another format, build the picker from Pret UI's `RadioGroup`: one theme is always in effect, and the group marks it. When the realm has more than seven themes, use `Select` instead. List the realm's themes with `getCards` (`boxel-patterns/patterns/resource-consume-from-context`), plus the linked theme when it comes from another realm, so the current choice is always among the options. `getCards` returns one page of at most 100 cards, and `meta.page.total` says how many matched. When that total is larger than the number of cards `getCards` returned, when `meta.incomplete` is set because the search failed, or when the realm has no theme of its own, render the edit template's chooser instead, which runs its own search: `<@fields.cardInfo.theme @format='edit' />`. Choose the control only after the search has finished (`isLoading` is false), and keep the search non-live, so the control never changes while the user is picking. Assign the chosen theme to `@model.cardInfo.theme`. The host saves the change and applies the theme to the card, so the card itself is the preview. Assigning `null` clears the card's own choice: a card with a computed `cardTheme` falls back to it (a post to its blog's theme), and any other card, or one whose computed theme is empty, to the theme around it: the theme of the card it's nested in, or the default theme when nothing around it has one. Name that option by what it falls back to, or "Inherit theme" when that depends on where the card is shown. Show the picker only when `@canEdit` is true. In a workspace stack, the host sets it from the viewer's write access to the card the stack shows, so a nested card can get `true` from a writable parent even when the viewer can't save the nested card, and the card a computed or query field shows gets `false`. A hosted page never sets it, so the picker stays hidden there, even from the card's owner.
+- A theme is a Theme card: the JSON of an instance whose card type inherits from `Theme` (`StructuredTheme` at the least, and a `BrandGuide` or a theme card definition extended with fields of its own when it needs variables outside the contract), made as `boxel-theme-development` describes, and linked from the card. Never write a theme's values into a card's code: its fonts, type scale, colors, shadows, and radii go in neither a card's `<style>` nor a component several card types render to share them. A card's own metrics, such as a reading width or a fitted card's container-relative type sizes (`--fit-*`), go on its root element as local variables, as in the example below.
+- To preview a theme inside a card, such as in a theme gallery, wrap the sample in Pret UI's `ThemeFrame` (`import { ThemeFrame } from '@cardstack/pretui/components/theme-frame'`) with `@theme={{theme}}`. It themes only its contents and starts in light mode, and its bar holds the dark mode switch. With `@bar={{false}}`, render the controls it yields (`as |ThemeControls|`, then `<ThemeControls />`) in a header inside the frame, or the preview never shows the theme's dark values. A picker doesn't need it.
+
+```gts
+// Avoid — the theme's :root block restyles the whole app
+{{! template-lint-disable require-scoped-style }}
+<style>{{this.themeCss}}</style>
+
+// Correct — no theme CSS in the template: the host applies the linked theme
+// to this card, and the card's own variables sit on its root
+<article class='post'>
+  <div class='post-body'><@fields.body /></div>
+</article>
+<style scoped>
+  .post {
+    --_post-measure: 42.5rem;
+  }
+  .post-body {
+    max-inline-size: var(--_post-measure);
+  }
+</style>
+```
+
+```gts
+import {
+  CardDef,
+  Component,
+  field,
+  linksTo,
+  realmURL,
+  Theme,
+} from '@cardstack/base/card-api';
+import { Fieldset } from '@cardstack/pretui/components/fieldset';
+import { RadioGroup } from '@cardstack/pretui/components/radio-group';
+import { Select } from '@cardstack/pretui/components/select';
+import { baseRRI } from '@cardstack/runtime-common';
+import { Blog } from './blog';
+
+export class Post extends CardDef {
+  @field blog = linksTo(() => Blog);
+  // The post's own choice first, then its blog's theme
+  @field cardTheme = linksTo(() => Theme, {
+    computeVia: function (this: Post) {
+      return this.cardInfo?.theme ?? this.blog?.cardTheme ?? null;
+    },
+  });
+
+  static isolated = class Isolated extends Component<typeof this> {
+    themesResource = this.args.context?.getCards(
+      this,
+      () => ({
+        filter: { type: { module: baseRRI('card-api'), name: 'Theme' } },
+      }),
+      () => {
+        let realm = this.args.model?.[realmURL]?.href;
+        return realm ? [realm] : undefined;
+      },
+    );
+
+    // The realm's themes (getCards is typed CardDef), plus the linked theme
+    // when it comes from another realm, so the current choice is always listed
+    get themes() {
+      let found = (this.themesResource?.instances ?? []) as Theme[];
+      let linked = this.args.model.cardInfo?.theme;
+      let listed = found.some((theme) => theme.id === linked?.id);
+      return linked && !listed ? [linked, ...found] : found;
+    }
+
+    // The edit template's chooser runs its own search, so it takes over when
+    // getCards can't offer every theme: more match than it returned, the
+    // search failed, or the realm has no theme of its own
+    get usesChooser() {
+      let resource = this.themesResource;
+      let found = resource?.instances.length ?? 0;
+      return (
+        Boolean(resource?.meta.incomplete) ||
+        (resource?.meta.page.total ?? 0) > found ||
+        found === 0
+      );
+    }
+
+    // Counts the realm's themes, not the linked one, so a pick never changes
+    // which control is shown
+    get usesSelect() {
+      return (this.themesResource?.instances.length ?? 0) > 7;
+    }
+
+    // Hidden while the search runs, so the picker doesn't switch from one
+    // control to another as results arrive. The search isn't live for the same
+    // reason: a refresh could swap the control while the user is picking
+    get isReady() {
+      return !this.themesResource?.isLoading;
+    }
+
+    // '' clears the post's own choice, so cardTheme falls back to the blog's,
+    // or the post takes the theme around it when the blog has none
+    get options() {
+      let fallback = this.args.model.blog?.cardTheme
+        ? "Blog's theme"
+        : 'Inherit theme';
+      return [
+        { value: '', label: fallback },
+        ...this.themes.map((theme) => ({
+          value: theme.id,
+          label: theme.cardTitle ?? 'Untitled theme',
+        })),
+      ];
+    }
+
+    get chosen() {
+      return this.args.model.cardInfo?.theme?.id ?? '';
+    }
+
+    // The host saves the change and applies the theme to the post. The field
+    // is typed Theme, so it is widened to take null, which clears the link
+    choose = (id: string) => {
+      let cardInfo = this.args.model.cardInfo as
+        | { theme: Theme | null }
+        | undefined;
+      if (cardInfo) {
+        cardInfo.theme = this.themes.find((theme) => theme.id === id) ?? null;
+      }
+    };
+
+    <template>
+      {{#if @canEdit}}
+        {{#if this.isReady}}
+          {{#if this.usesChooser}}
+            <Fieldset @legend='Theme' @hideLegend={{true}}>
+              <@fields.cardInfo.theme @format='edit' />
+            </Fieldset>
+          {{else if this.usesSelect}}
+            <Select
+              @label='Theme'
+              @options={{this.options}}
+              @value={{this.chosen}}
+              @onValueChange={{this.choose}}
+              @searchEnabled={{true}}
+            />
+          {{else}}
+            <RadioGroup
+              @label='Theme'
+              @options={{this.options}}
+              @value={{this.chosen}}
+              @onValueChange={{this.choose}}
+            />
+          {{/if}}
+        {{/if}}
+      {{/if}}
+    </template>
+  };
+}
 ```
 
 ### Entrance animations — never put `opacity: 0` in base CSS
