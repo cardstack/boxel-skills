@@ -42,102 +42,104 @@ function tone(): any {
   return (globalThis as any).Tone;
 }
 
+class Isolated extends Component<typeof ChordPlayer> {
+  @tracked ready = false;
+  @tracked error: string | null = null;
+  private synth: any = null;
+  private reverb: any = null;
+
+  constructor(owner: any, args: any) {
+    super(owner, args);
+    this.initialize();
+  }
+
+  private async initialize() {
+    try {
+      await loadToneJs();
+      const Tone = tone();
+
+      // PolySynth — many voices at once — through a reverb send to
+      // give the chord a hall feel.
+      this.reverb = new Tone.Reverb(2.5).toDestination();
+      this.synth = new Tone.PolySynth(Tone.Synth).connect(this.reverb);
+      this.ready = true;
+    } catch (e: any) {
+      this.error = e?.message ?? 'Failed to load Tone.js';
+    }
+  }
+
+  play = async (chord: string[]) => {
+    const Tone = tone();
+    if (!Tone || !this.synth) return;
+    // Autoplay gate — safe to call on every click.
+    await Tone.start();
+    this.synth.triggerAttackRelease(chord, '8n');
+  };
+
+  playC = () => this.play(['C4', 'E4', 'G4']);
+  playF = () => this.play(['F4', 'A4', 'C5']);
+  playG = () => this.play(['G4', 'B4', 'D5']);
+
+  willDestroy() {
+    super.willDestroy();
+    // Tone.js objects allocate Web Audio nodes — dispose so the
+    // graph collapses when the card unmounts.
+    this.synth?.dispose();
+    this.reverb?.dispose();
+  }
+
+  <template>
+    <div class='chord-player'>
+      <h1><@fields.cardTitle /></h1>
+
+      {{#if this.error}}
+        <p class='error'>{{this.error}}</p>
+      {{else if this.ready}}
+        <div class='keys'>
+          <Button
+            @size='touch'
+            @rectangular={{true}}
+            {{on 'click' this.playC}}
+          >C major</Button>
+          <Button
+            @size='touch'
+            @rectangular={{true}}
+            {{on 'click' this.playF}}
+          >F major</Button>
+          <Button
+            @size='touch'
+            @rectangular={{true}}
+            {{on 'click' this.playG}}
+          >G major</Button>
+        </div>
+      {{else}}
+        <p>Loading Tone.js…</p>
+      {{/if}}
+    </div>
+
+    <style scoped>
+      .chord-player {
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        align-items: center;
+      }
+      .keys {
+        display: flex;
+        gap: 0.75rem;
+      }
+      .error {
+        color: var(--destructive-ink);
+      }
+    </style>
+  </template>
+}
+
 export class ChordPlayer extends CardDef {
   static displayName = 'Chord Player';
 
-  static isolated = class Isolated extends Component<typeof ChordPlayer> {
-    @tracked ready = false;
-    @tracked error: string | null = null;
-    private synth: any = null;
-    private reverb: any = null;
-
-    constructor(owner: any, args: any) {
-      super(owner, args);
-      this.initialize();
-    }
-
-    private async initialize() {
-      try {
-        await loadToneJs();
-        const Tone = tone();
-
-        // PolySynth — many voices at once — through a reverb send to
-        // give the chord a hall feel.
-        this.reverb = new Tone.Reverb(2.5).toDestination();
-        this.synth = new Tone.PolySynth(Tone.Synth).connect(this.reverb);
-        this.ready = true;
-      } catch (e: any) {
-        this.error = e?.message ?? 'Failed to load Tone.js';
-      }
-    }
-
-    play = async (chord: string[]) => {
-      const Tone = tone();
-      if (!Tone || !this.synth) return;
-      // Autoplay gate — safe to call on every click.
-      await Tone.start();
-      this.synth.triggerAttackRelease(chord, '8n');
-    };
-
-    playC = () => this.play(['C4', 'E4', 'G4']);
-    playF = () => this.play(['F4', 'A4', 'C5']);
-    playG = () => this.play(['G4', 'B4', 'D5']);
-
-    willDestroy() {
-      super.willDestroy();
-      // Tone.js objects allocate Web Audio nodes — dispose so the
-      // graph collapses when the card unmounts.
-      this.synth?.dispose();
-      this.reverb?.dispose();
-    }
-
-    <template>
-      <div class='chord-player'>
-        <h1><@fields.cardTitle /></h1>
-
-        {{#if this.error}}
-          <p class='error'>{{this.error}}</p>
-        {{else if this.ready}}
-          <div class='keys'>
-            <Button
-              @size='touch'
-              @rectangular={{true}}
-              {{on 'click' this.playC}}
-            >C major</Button>
-            <Button
-              @size='touch'
-              @rectangular={{true}}
-              {{on 'click' this.playF}}
-            >F major</Button>
-            <Button
-              @size='touch'
-              @rectangular={{true}}
-              {{on 'click' this.playG}}
-            >G major</Button>
-          </div>
-        {{else}}
-          <p>Loading Tone.js…</p>
-        {{/if}}
-      </div>
-
-      <style scoped>
-        .chord-player {
-          padding: 2rem;
-          display: flex;
-          flex-direction: column;
-          gap: 1.5rem;
-          align-items: center;
-        }
-        .keys {
-          display: flex;
-          gap: 0.75rem;
-        }
-        .error {
-          color: var(--destructive-ink);
-        }
-      </style>
-    </template>
-  };
+  static isolated = Isolated;
 }
 
 // --- Notes ---

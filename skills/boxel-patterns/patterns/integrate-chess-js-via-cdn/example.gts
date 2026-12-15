@@ -52,51 +52,53 @@ const chessBoardModifier = modifier(
 
 // === The CardDef ======================================================
 
+class Isolated extends Component<typeof ChessCard> {
+  get currentFen(): string {
+    return this.args.model.fen ?? STARTING_FEN;
+  }
+
+  @action handleMove(newFen: string) {
+    this.args.model.fen = newFen;
+  }
+
+  get config(): BoardConfig {
+    return {
+      fen: this.currentFen,
+      onMove: this.handleMove,
+    };
+  }
+
+  <template>
+    {{!-- cm-chessboard CSS for piece sprites + square colors --}}
+    <link rel='stylesheet' href='https://esm.run/cm-chessboard@8.7.0/assets/chessboard.css' />
+
+    <article class='chess-card'>
+      <h1>Game</h1>
+      <div class='board-host' {{chessBoardModifier this.config}}></div>
+      <p class='fen'><code>{{this.currentFen}}</code></p>
+    </article>
+
+    <style scoped>
+      .chess-card { padding: 1rem; }
+      .board-host {
+        width: 100%;
+        max-width: 30rem;
+        aspect-ratio: 1;        /* Square */
+        margin: 1rem auto;
+      }
+      .fen {
+        font-size: 0.75rem;
+        word-break: break-all;
+        color: var(--muted-foreground);
+      }
+    </style>
+  </template>
+}
+
 export class ChessCard extends CardDef {
   static displayName = 'Chess';
 
   @field fen = contains(StringField);
 
-  static isolated = class extends Component<typeof ChessCard> {
-    get currentFen(): string {
-      return this.args.model.fen ?? STARTING_FEN;
-    }
-
-    @action handleMove(newFen: string) {
-      this.args.model.fen = newFen;
-    }
-
-    get config(): BoardConfig {
-      return {
-        fen: this.currentFen,
-        onMove: this.handleMove,
-      };
-    }
-
-    <template>
-      {{!-- cm-chessboard CSS for piece sprites + square colors --}}
-      <link rel='stylesheet' href='https://esm.run/cm-chessboard@8.7.0/assets/chessboard.css' />
-
-      <article class='chess-card'>
-        <h1>Game</h1>
-        <div class='board-host' {{chessBoardModifier this.config}}></div>
-        <p class='fen'><code>{{this.currentFen}}</code></p>
-      </article>
-
-      <style scoped>
-        .chess-card { padding: 1rem; }
-        .board-host {
-          width: 100%;
-          max-width: 30rem;
-          aspect-ratio: 1;        /* Square */
-          margin: 1rem auto;
-        }
-        .fen {
-          font-size: 0.75rem;
-          word-break: break-all;
-          color: var(--muted-foreground);
-        }
-      </style>
-    </template>
-  };
+  static isolated = Isolated;
 }
