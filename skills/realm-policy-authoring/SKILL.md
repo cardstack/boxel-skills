@@ -110,22 +110,25 @@ deliberate, and each is the kind a reader learns about only when it bites.
 
 "Share my workspace with Alex", "give her read-only access", "only Sam can
 approve". Tell the user two facts first: direct WRITE permission makes the
-person a realm administrator (read permission does not), and changing a
-realm's direct permissions, read or write, needs the realm's owner
-(`_permissions`, §3). A policy is the path the assistant can take for any
-realm writer, so read-only sharing is a policy granting `read` and `query` to
-someone with no realm permission. Do not recommend direct read permission as
-the default answer.
+person a realm administrator, who can change everyone's permissions and the
+policy (read permission does not), and only a realm administrator can change
+direct permissions (`_permissions`, §3). A policy can be limited to particular
+cards and operations, which direct permission cannot, so read-only sharing is a
+policy granting `read` and `query` to someone with no realm permission. Do not
+recommend direct read permission as the default answer.
 
 When the user only asks how to share, answer and offer to set it up. Write
 nothing until they say yes. Do not answer that permissions exist and stop, and
 do not send them to a sharing panel.
 
-- **Read-only:** a rule on `CardDef` with `read` and `query` grants whose
-  `where` is `realmConfig("collaborators") | any(. == actor())`, and
+- **Read-only:** a rule on `CardDef` with `read` and `query` grants, and a rule
+  on `TsFileDef` (`@cardstack/base/ts-file-def`) with a `readSource` grant, so
+  the workspace's own card types render for them (§5). All three use the `where`
+  `realmConfig("collaborators") | any(. == actor())`, with
   `"config": { "collaborators": ["@alex:example.org"] }` in `realm.json`.
-  Adding or removing a person later edits that list, not the policy. Add
-  `readSource` only if they should see the raw `.json` (§5).
+  Adding or removing a person later edits that list, not the policy. The code
+  grant lets them read the workspace's module source, so tell the user. Grant
+  `readSource` on `CardDef` only if they should see the raw `.json` (§5).
 - **Only one person approves:** an `approve` grant whose `where` is
   `realmConfig("approver") == actor()` (§6), on the type that declares the
   operation.
@@ -329,7 +332,7 @@ everything, for a caller with no permission on the realm; writes, for a caller
 who may read it. A caller who isn't signed in reaches it only through a grant
 that opts in (§12). The two exceptions are the policy's own tools: an `explain`
 runs the predicates for the actor it names, and a `validate` compiles the
-policy (§9, §10). A route that needs the realm's owner, such as
+policy (§9, §10). A route that needs a realm administrator, such as
 `_permissions`, answers on the permissions alone, and no grant reaches it.
 
 **Taking a realm permission away doesn't revoke a caller a grant admits.** It
