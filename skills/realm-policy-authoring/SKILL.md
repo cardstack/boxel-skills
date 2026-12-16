@@ -131,12 +131,13 @@ do not send them to a sharing panel.
   `readSource` on `CardDef` only if they should see the raw `.json` (§5).
 - **Only one person approves:** an `approve` grant whose `where` is
   `realmConfig("approver") == actor()` (§6), on the type that declares the
-  operation.
+  operation. Anyone with direct write can still approve; a policy can't take
+  that away.
 - **Then link and check:** set `policy` on `realm.json` to the new card's
   absolute URL (§1), run `validate` and `explain` for the person's Matrix id
-  (§9, §10), and tell the user who can now do what. A realm writer can repoint
-  or remove the policy (§1), so share only with people the user trusts as
-  readers.
+  (§9, §10), and tell the user who can now do what. Anyone with write on the
+  workspace can change or remove the policy (§1), so the share holds only as
+  long as they leave it.
 
 ## 1. Linking a policy
 
