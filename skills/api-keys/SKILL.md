@@ -404,12 +404,15 @@ change in the chat first:
    approval. A "yes" in the chat never approves anything, and never say an
    automation is approved because the user agreed in the chat.
 
-The popup leads with what changed and the code, starts on **On a schedule
-only**, and hides the automations, calls and keys behind a **Show the 5
-automations and 35 calls** toggle, unless the user has a key to choose. The
-realm server checks that the summary it shows still holds when the click
-lands, and refuses the approval if any automation changed in between; list
-again and repeat.
+The popup leads with the code, starts on **On a schedule only**, and hides
+what changed, the automations, the calls and the keys behind a **Show what
+changed, the 5 automations and 35 calls** toggle. The details open on their
+own when the user has a key to choose, when a call's request changed, when a
+key goes to a host for the first time, or when approving lets people who aren't
+signed in use a key. The realm server checks that the
+summary the popup showed still holds when the click lands, and refuses the
+approval if it changed in between (a new call, a raised limit, a script or
+params edit; a schedule change doesn't count); list again and repeat.
 
 **An edit to an automation's script or params doesn't ask again.** The
 automation keeps running with the calls, keys and limits already approved,
