@@ -111,8 +111,9 @@ deliberate, and each is the kind a reader learns about only when it bites.
 "Share my workspace with Alex", "give her read-only access", "only Sam can
 approve". Tell the user two facts first: direct WRITE permission makes the
 person a realm administrator, who can change everyone's permissions and the
-policy (read permission does not), and only a realm administrator can change
-direct permissions (`_permissions`, §3). A policy can be limited to particular
+policy (read permission does not). Only a realm administrator, meaning someone
+with direct write permission, can change direct permissions (`_permissions`,
+§3). A policy can be limited to particular
 cards and operations, which direct permission cannot, so read-only sharing is a
 policy granting `read` and `query` to someone with no realm permission. Do not
 recommend direct read permission as the default answer.
@@ -134,8 +135,10 @@ do not send them to a sharing panel.
   operation. Anyone with direct write can still approve; a policy can't take
   that away.
 - **Then link and check:** set `policy` on `realm.json` to the new card's
-  absolute URL (§1), run `validate` and `explain` for the person's Matrix id
-  (§9, §10), and tell the user who can now do what. Anyone with write on the
+  absolute URL (§1). To set it in an existing `realm.json`, edit the file with
+  `realm.fs.replace`, not `writeText`. Then you must run `explain` for the
+  person's Matrix id, and `validate` as well (§9, §10), and tell the user the
+  result: who can now do what. Anyone with write on the
   workspace can change or remove the policy (§1), so the share holds only as
   long as they leave it.
 
