@@ -1,11 +1,14 @@
 ---
 name: api-keys
-description: 'Use when a card or the AI assistant needs a user''s API key, or a key shared into a workspace — "this card needs my GitHub token", "the forecast operation was refused binding-not-approved", "let the user add their key", "share my key with this workspace", "add a key button". Also "sign in to GitHub from this card", "connect my account", "the operation was refused credential-rejected", "the service rejected my key", "should I register a GitHub App or an OAuth App". Covers getting a key from the user only through Boxel''s secure window, with the open-secure-window tool: opening it from a card through `@context.toolContext` or from the assistant, its modes (enter a key, replace the key an operation sends, share a key, connect an account through OAuth, approve a card''s requests for automations or also for when the card is opened, review what changed in them), passing only the operation the card is blocked on and letting the window gather the card''s other operations into one approval, what the tool answers, the blocked-popup fallback, telling the user to check the address bar, what to do when the service rejects a key (stop polling, offer Try again, and Reconnect, which opens the window to replace the key), OAuth clients and connections (when to use a connection rather than a static key, what the card declares, opening connect mode, `credential-rejected` and its reasons, sharing a client into a workspace, and why GitHub takes a GitHub App), and never asking for a credential in the chat or building a form for one. Also covers asking first with `@context.keyReadiness` — the answers (`ready`, `needs-connect`, `needs-approval`, `needs-reapproval`, `needs-admin`, `needs-sign-in`, `rate-limited`, `over-budget`), what a card shows for each and what the secure window can fix, and treating `undefined` as "not known yet" so prerendered HTML never shows Connect. Also covers a call refused for the key owner''s limits (`rate-limited`, `over-budget`, `rate-limit-unavailable`): backing off by `retryAfterSeconds` and saying the limit is reached without naming a budget. Activates on "approve", "Allow", "review changes", `needs-approval`, `needs-reapproval`, `open-secure-window`, `OpenSecureWindowTool`, `keyReadiness`, "secure window", "API key", "enter a key", "replace a key", "share a key", "OAuth", "connect", "Reconnect", "GitHub App", `{{userKey}}`, `{{apiKey}}`, `binding-not-approved`, `interactive-use-not-approved`, `anonymous-use-not-approved`, "On a schedule and when the card is opened", "people who aren''t signed in", "anonymous cap", `credential-rejected`, `rate-limited`, `over-budget`.'
+description: 'Use when a card or the AI assistant needs a user''s API key, or a key shared into a workspace — "this card needs my GitHub token", "the forecast operation was refused binding-not-approved", "let the user add their key", "share my key with this workspace", "add a key button". Also "sign in to GitHub from this card", "connect my account", "the operation was refused credential-rejected", "the service rejected my key", "should I register a GitHub App or an OAuth App". Covers getting a key from the user only through Boxel''s secure window, with the open-secure-window tool: opening it from a card through `@context.toolContext` or from the assistant, its modes (enter a key, replace the key an operation sends, share a key, connect an account through OAuth, approve a card''s requests for automations or also for when the card is opened, review what changed in them), passing only the operation the card is blocked on and letting the window gather the card''s other operations into one approval, what the tool answers, the blocked-popup fallback, telling the user to check the address bar, what to do when the service rejects a key (stop polling, offer Try again, and Reconnect, which opens the window to replace the key), OAuth clients and connections (when to use a connection rather than a static key, what the card declares, opening connect mode, `credential-rejected` and its reasons, sharing a client into a workspace, and why GitHub takes a GitHub App), and never asking for a credential in the chat or building a form for one. Also covers asking first with `@context.keyReadiness` — the answers (`ready`, `needs-connect`, `needs-approval`, `needs-reapproval`, `needs-admin`, `needs-sign-in`, `rate-limited`, `over-budget`), what a card shows for each and what the secure window can fix, and treating `undefined` as "not known yet" so prerendered HTML never shows Connect. Also covers a call refused for the key owner''s limits (`rate-limited`, `over-budget`, `rate-limit-unavailable`): backing off by `retryAfterSeconds` and saying the limit is reached without naming a budget. Also covers a workspace''s automations waiting for the user''s key approval: listing them with list-waiting-automation-approvals, explaining what changed in a few lines, quoting the code the popup shows, and opening the popup once for all of them, and why an edit to an automation''s script or params asks nobody again. Activates on "waiting for key approval", "approve my automations", `list-waiting-automation-approvals`, `boxel automations approve`, "approve", "Allow", "review changes", `needs-approval`, `needs-reapproval`, `open-secure-window`, `OpenSecureWindowTool`, `keyReadiness`, "secure window", "API key", "enter a key", "replace a key", "share a key", "OAuth", "connect", "Reconnect", "GitHub App", `{{userKey}}`, `{{apiKey}}`, `binding-not-approved`, `interactive-use-not-approved`, `anonymous-use-not-approved`, "On a schedule and when the card is opened", "people who aren''t signed in", "anonymous cap", `credential-rejected`, `rate-limited`, `over-budget`.'
 boxel:
   kind: skill
   tools:
     - codeRef:
         module: "@cardstack/boxel-host/tools/open-secure-window"
+        name: default
+    - codeRef:
+        module: "@cardstack/boxel-host/tools/list-waiting-automation-approvals"
         name: default
 ---
 
@@ -36,6 +39,7 @@ sealed on the realm server, and closes when the user is done.
 | `module`, `name`, `realm` | The same modes, for an operation on a card **type** instead of an instance: the type's module, its export name, and the workspace it is used in                                                                                                                                                                                                                                     |
 | `operation`               | The same modes: the name of the operation that needs the key. Needs `cardId`, or `module` + `name` + `realm`. Required for `replace-key`, `approve` and `review-changes`                                                                                                                                                                                                            |
 | `realm`, `share`          | `share-key`: the workspace the key is shared into (`realm`). Required. `swap-key`: the workspace and its suspended share (`share`, the share's id). `connect`, on its own: offers the clients shared into that workspace                                                                                                                                                                                                                                                   |
+| `automations`             | `approve`, on its own: the ids of a workspace's automations that wait for the user's key approval, every one that [list-waiting-automation-approvals](#approving-a-workspaces-waiting-automations) listed. One confirmation approves them all |
 | `reason`                  | One short line the window shows, labelled as written by whoever opened it ("Weather Station needs your forecast service key")                                                                                                                                                                                                                                                       |
 
 Every field **names** something; none carries a value. Never pass a key, a
@@ -368,6 +372,56 @@ or another workspace's, even another card calling the same service.
   share in the workspace by the share's **label** for an `{{apiKey}}` or
   `{{apiKey:name}}` slot. [`api-integrations`](../api-integrations/SKILL.md)
   §8 has the whole of it.
+
+## Approving a workspace's waiting automations
+
+An automation whose calls send a key waits for the key's owner to approve it
+(_waiting for key approval_) when it is switched on, and again when someone
+adds or changes a call or a webhook trigger, changes who pays, or raises a
+limit. A workspace can have many such automations at once, each with several
+calls. Showing every call of every automation in the popup would make it a
+page nobody reads, so the popup stays short and the assistant explains the
+change in the chat first:
+
+1. **List** with the `list-waiting-automation-approvals` tool and the
+   workspace (`realm`). It answers `automations` (each with `id` and
+   `title`), `changes` (a few short lines, such as "First approval (all 5)",
+   "New call: Digest postToSlack", "The script changed (2 of 5)"), `calls` (how many calls the approval covers), `code` (such as
+   `K7-4QF`) and `remaining` (calls past what one confirmation takes, asked
+   for once these are approved). `visible` false means the user
+   isn't a direct writer of the workspace and sees nothing to approve.
+2. **Explain** in a few plain lines what changed and what the automations
+   do with the keys, from `changes`. Don't paste every call; the popup shows
+   them on request.
+3. **Quote the code, and say why.** The popup shows the same code beside
+   its Approve button when it asks about the changes you explained. Tell
+   the user to approve only when the codes match, and on a different code
+   to close the popup without approving: it then asks about something other
+   than what you explained. A bare code with no reason looks like noise and
+   gets ignored.
+4. **Open the popup once** with `open-secure-window`, mode `approve` and
+   `automations` set to every listed id. The user's click there is the
+   approval. A "yes" in the chat never approves anything, and never say an
+   automation is approved because the user agreed in the chat.
+
+The popup leads with what changed and the code, starts on **On a schedule
+only**, and hides the automations, calls and keys behind a **Show the 5
+automations and 35 calls** toggle, unless the user has a key to choose. The
+realm server checks that the summary it shows still holds when the click
+lands, and refuses the approval if any automation changed in between; list
+again and repeat.
+
+**An edit to an automation's script or params doesn't ask again.** The
+automation keeps running with the calls, keys and limits already approved,
+and no key owner is asked or told.
+
+The Automations section of the workspace's config shows the same summary
+and code, with one **Review and approve** button, and the key's page in the
+secure window groups requests from automations that make the same calls, so
+one approval covers all of them. From a terminal, `boxel automations changes
+--realm <url>` prints the lines and the code, and `boxel automations approve
+--realm <url>` opens the page once for all of them
+([`api-integrations`](../api-integrations/SKILL.md) §8).
 
 ## In the AI assistant
 
