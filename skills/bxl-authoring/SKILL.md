@@ -1,6 +1,6 @@
 ---
 name: bxl-authoring
-description: 'Use when writing or reviewing a BXL expression in a Boxel card — a computeVia built from expression(), the fx / jq tags, spreadsheet-formula fields, aggregations over linked or query-backed collections. Covers which tag to reach for, what the derive profile refuses outright, the silent traps (a stream where an aggregate was meant, jq interpolation in a plain string, & on a blank field, dates and "today"), and why an indexed computed can differ from the one the viewer sees. Activates on expression(, fx`…`, jq`…`, "BXL", "formula field", "computed field with Excel functions", "sum the linked cards".'
+description: 'Use when writing or reviewing a BXL expression in a Boxel card — a computeVia built from the bxl`…` tag or expression(), the fx / jq tags, spreadsheet-formula fields, aggregations over linked or query-backed collections. Covers which tag to reach for, what the derive profile refuses outright, the silent traps (a stream where an aggregate was meant, jq interpolation in a plain string, & on a blank field, dates and "today"), and why an indexed computed can differ from the one the viewer sees. Activates on bxl`…`, expression(, fx`…`, jq`…`, "BXL", "formula field", "computed field with Excel functions", "sum the linked cards".'
 boxel:
   kind: skill
 ---
@@ -26,6 +26,22 @@ export class Claim extends CardDef {
 source once when the class body runs, then evaluates it against the card
 instance on each read.
 
+`bxl` is also a tag. For readable BXL with no options, `` bxl`…` `` is the
+shortest form, and it builds the same function as ``bxl(fx`…`)``:
+
+```ts
+import { bxl } from '@cardstack/bxl';
+
+@field total = contains(NumberField, {
+  computeVia: bxl`Subtotal * 2`,
+});
+```
+
+The tag takes no JavaScript `${…}`: write the value into the formula, or read
+it from a field. A `${…}` is a type error, and it throws when the class body
+runs. Plain jq and `{ as: … }` use the call form, ``bxl(jq`…`)`` or
+``bxl(fx`…`, { as: … })``; `expression` and `expr` take only the call form.
+
 The rest of this skill is the decision layer and the trap list. For the full
 syntax surface — labels, row selectors, predicates, the Excel function matrix —
 read [bxl.boxel.site](https://bxl.boxel.site).
@@ -34,6 +50,7 @@ read [bxl.boxel.site](https://bxl.boxel.site).
 
 | Source contains                             | Reach for       | Why                                                    |
 | ------------------------------------------- | --------------- | ------------------------------------------------------ |
+| Readable BXL, no options                    | `` bxl`…` ``    | Same as ``bxl(fx`…`)``, with nothing to wrap           |
 | `\(…)` jq interpolation                     | `` jq`…` ``     | A plain string drops the backslash — see trap 4        |
 | Excel functions (`ROUND`, `IFS`, `SUM`)     | `` fx`…` ``     | Readable-syntax compilation, explicit at the call site |
 | Bare PascalCase field labels (`PaidAmount`) | `` fx`…` ``     | The compiler resolves them to `.paidAmount`            |
