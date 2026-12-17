@@ -63,7 +63,7 @@ derivations.
 
 Refused: volatile calls (`TODAY`, `NOW`, `RAND`, `RANDBETWEEN`, and the two
 clock-reading validator helpers `isAfter` / `isBefore`) · request, actor and
-mutation context (`@User`, `@Env`, `$new`, `$old`) · user-defined `def` helpers ·
+mutation context (`@User`, `@Env`, `$new`, `$old`) · recursive `def` helpers ·
 jq `try` / `catch` · `error` · `label` / `break` · assignment (`=`, `|=`) ·
 recursive descent (`..`) · format filters (`@csv`) · control and side-effect
 calls (`debug`, `env`, `input`, `stderr`, `halt`) · runtime metadata
@@ -72,13 +72,20 @@ calls (`debug`, `env`, `input`, `stderr`, `halt`) · runtime metadata
 Allowed and useful: `IFERROR` / `IFNA` · optional access (`.a?`) · aggregates
 (`SUM`, `AVERAGE`, `COUNT`, `NPV`) · validator helpers (`isEmail`, `isDate`) ·
 `LET` · bindings (`. as $x | …`) · explicit folds (`reduce`, `foreach`) ·
-structural ops (`keys`, `to_entries`, `group_by`, `unique`, `tojson`).
+non-recursive `def` helpers · structural ops (`keys`, `to_entries`, `group_by`,
+`unique`, `tojson`).
 
 `isAfter` and `isBefore` are the surprise on that list: they sit among the
 validator helpers, they look like ordinary date comparisons, and they default
 their second argument to the current time — so the profile classes them with
 `NOW`. Compare two stored dates with the operators instead
 (`` fx`StartDate < EndDate` ``), which is deterministic and needs no helper.
+
+A helper may call other helpers, and its body follows every rule above, so
+`` jq`def stamp: NOW(); stamp` `` is refused the same way `NOW()` is. A helper
+that calls itself, directly or through another helper, is refused with
+`derive-def-recursive`; write the loop as `reduce` over the record's array
+instead.
 
 The boundary is determinism: a derived value comes from the record snapshot, not
 from the clock, the viewer, or the request. It is computed once server-side and
