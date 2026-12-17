@@ -663,6 +663,12 @@ boxel keys approve "Work GitHub token" --operation pr-inbox#PRInbox.listPRs --re
 boxel keys approve "Work GitHub token" --operation live-pr-inbox#LivePRInbox --realm <workspace-url> --interactive
 
 boxel keys pending      # approvals that won't send as approved
+
+# A workspace's automations that wait for your approval: what changed since
+# you approved them, in a few lines, and the code the Boxel page shows.
+boxel automations changes --realm <workspace-url>
+# Approve them all in one confirmation on that page. Check the code matches.
+boxel automations approve --realm <workspace-url>
 boxel keys revoke "Work GitHub token" --operation pr-inbox#PRInbox.listPRs --realm <workspace-url>
 boxel keys ungrant "Work GitHub token" --destination https://api.github.com/
 
