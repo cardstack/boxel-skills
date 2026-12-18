@@ -362,12 +362,18 @@ allowed in `derive`. Reach for these instead of a JavaScript `computeVia`:
 ```ts
 @field cardTitle = contains(StringField, {
   computeVia: expression(
-    'IF(ISBLANK(Headline), "Untitled " & cardDisplayName(), Headline)',
+    'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, Headline, "Untitled " & cardDisplayName()))',
   ),
 });
 ```
 
-- **Write the parentheses.** A bare `cardDisplayName` is read as a field label.
+This reads `cardInfo.name` first, as every `cardTitle` override does, and
+falls back on an empty or blank headline. `ISBLANK` is false for `""` and for
+whitespace, so it can't stand in for `this.headline?.trim() ||`.
+
+- **Write the parentheses.** `cardDisplayName()` calls the builtin in any
+  casing, but a bare PascalCase `CardDisplayName` is read as a field label and
+  gives `null`.
 - **They read the card the formula runs on, or what a path reached.**
   `Customer | cardDisplayName()` names the linked card's type, and inside a
   `FieldDef` `cardDisplayName()` names the field type. Parenthesize a pipe
@@ -375,6 +381,10 @@ allowed in `derive`. Reach for these instead of a JavaScript `computeVia`:
 - **Plain data reads as `null`.** A value that isn't a card or field value has
   no type, metadata or location, and a relative reference with nothing to
   resolve against gives `null`. `resolveURL(ref, base)` takes an explicit base.
+- **A prefix-form id stays in its realm.** `resolveURL` returns a
+  `@scope/name/…` reference unchanged, and against a prefix-form id `/` and
+  `..` stop at the realm's root: `resolveURL("/images/a.png")` on
+  `@cardstack/catalog/Listing/l-1` gives `@cardstack/catalog/images/a.png`.
 - **`formatNumber` is always `en-US`.** Indexing runs on a server whose locale
   isn't the viewer's, so the formula pins one. Show a viewer's own locale in
   the template instead.
