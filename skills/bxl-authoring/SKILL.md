@@ -81,11 +81,14 @@ their second argument to the current time — so the profile classes them with
 `NOW`. Compare two stored dates with the operators instead
 (`` fx`StartDate < EndDate` ``), which is deterministic and needs no helper.
 
-A helper may call other helpers, and its body follows every rule above, so
+A helper may call other helpers —
+`` jq`def lineTotal: .quantity * .unitPrice; def taxed: lineTotal * 1.2; .lineItems | map(taxed)` ``
+— and its body follows every rule above, so
 `` jq`def stamp: NOW(); stamp` `` is refused the same way `NOW()` is. A helper
 that calls itself, directly or through another helper, is refused with
-`derive-def-recursive`; write the loop as `reduce` over the record's array
-instead.
+`derive-def-recursive`. Write the loop with `reduce` or `foreach` over an array,
+or with a bounded builtin such as `range` or `until` instead: a factorial is
+`` jq`reduce range(1; .n + 1) as $i (1; . * $i)` ``.
 
 The boundary is determinism: a derived value comes from the record snapshot, not
 from the clock, the viewer, or the request. It is computed once server-side and
