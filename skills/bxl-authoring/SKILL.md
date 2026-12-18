@@ -93,9 +93,11 @@ or over `range` instead: a factorial is
 A helper's parameters belong to the helper. Inside its body, a parameter named
 like one of the card's fields is the argument, never the field, so name
 parameters for what they mean without checking the card's labels. In
-`` fx`def netOf(Subtotal; pct): Subtotal - Subtotal * pct / 100; netOf(50; DiscountPercent)` ``
-the body's `Subtotal` is `50`, even on a card with a Subtotal field. Fields that
-aren't parameters, like `DiscountPercent` here, read the card as usual.
+`` fx`def netOf(Subtotal): Subtotal - Subtotal * DiscountPercent / 100; netOf(50)` ``
+the body's `Subtotal` is `50`, even on a card with a Subtotal field, while
+`DiscountPercent`, which isn't a parameter, reads the card as usual. Spell the
+parameter in the body exactly as the parameter list declares it: with a
+parameter `subtotal`, a body that writes `Subtotal` reads the field.
 
 The boundary is determinism: a derived value comes from the record snapshot, not
 from the clock, the viewer, or the request. It is computed once server-side and
