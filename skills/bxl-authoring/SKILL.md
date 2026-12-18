@@ -346,6 +346,41 @@ export class RiskBandField extends FieldDef {
 Without `as`, a structured value reaches the serializer as an anonymous object
 and fails to identify.
 
+## 12. Reading the card itself: type name, metadata, URLs, formatting
+
+A few inputs a formula needs aren't fields. Builtins read them, and each is
+allowed in `derive`. Reach for these instead of a JavaScript `computeVia`:
+
+| Instead of this JavaScript | Write | Gives |
+| --- | --- | --- |
+| `` `Untitled ${this.constructor.displayName}` `` | `"Untitled " & cardDisplayName()` | The display name of the card's type |
+| `getCardMeta(this, 'lastModified')` | `cardMeta("lastModified")` | One key of the card's metadata (`lastModified` is in seconds) |
+| `new URL(this.logoURL, this[relativeTo])` | `resolveURL(LogoURL)` | The URL resolved against the card's id, or a field value's card |
+| `this.amount.toLocaleString()` | `formatNumber(Amount)` or `formatNumber(Amount, 2)` | `1,234,567.5` / `1,234,567.50`, the same in every browser |
+| A regex chain that strips Markdown, then counts words | `words(markdownText(Body))` | The word count a reader sees |
+
+```ts
+@field cardTitle = contains(StringField, {
+  computeVia: expression(
+    'IF(ISBLANK(Headline), "Untitled " & cardDisplayName(), Headline)',
+  ),
+});
+```
+
+- **Write the parentheses.** A bare `cardDisplayName` is read as a field label.
+- **They read the card the formula runs on, or what a path reached.**
+  `Customer | cardDisplayName()` names the linked card's type, and inside a
+  `FieldDef` `cardDisplayName()` names the field type. Parenthesize a pipe
+  inside a list: `[(Customer | cardDisplayName()), Title]`.
+- **Plain data reads as `null`.** A value that isn't a card or field value has
+  no type, metadata or location, and a relative reference with nothing to
+  resolve against gives `null`. `resolveURL(ref, base)` takes an explicit base.
+- **`formatNumber` is always `en-US`.** Indexing runs on a server whose locale
+  isn't the viewer's, so the formula pins one. Show a viewer's own locale in
+  the template instead.
+- **No relative time.** `cardMeta("lastModified")` is a fixed timestamp; "3
+  days ago" still belongs in the template (§9).
+
 ## Reviewing a card's BXL
 
 1. Every aggregate argument that iterates is collected — `SUM([Claims[].Paid])`,
