@@ -90,6 +90,13 @@ that calls itself, directly or through another helper, is refused with
 or over `range` instead: a factorial is
 `` jq`reduce range(1; .n + 1) as $i (1; . * $i)` ``.
 
+A helper's parameters belong to the helper. Inside its body, a parameter named
+like one of the card's fields is the argument, never the field, so name
+parameters for what they mean without checking the card's labels. In
+`` fx`def netOf(Subtotal; pct): Subtotal - Subtotal * pct / 100; netOf(50; DiscountPercent)` ``
+the body's `Subtotal` is `50`, even on a card with a Subtotal field. Fields that
+aren't parameters, like `DiscountPercent` here, read the card as usual.
+
 The boundary is determinism: a derived value comes from the record snapshot, not
 from the clock, the viewer, or the request. It is computed once server-side and
 stored in the search doc, so anything ambient would bake one viewer's answer in
