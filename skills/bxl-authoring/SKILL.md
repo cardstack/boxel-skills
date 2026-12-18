@@ -86,8 +86,8 @@ A helper may call other helpers —
 — and its body follows every rule above, so
 `` jq`def stamp: NOW(); stamp` `` is refused the same way `NOW()` is. A helper
 that calls itself, directly or through another helper, is refused with
-`derive-def-recursive`. Write the loop with `reduce` or `foreach` over an array,
-or with a bounded builtin such as `range` or `until` instead: a factorial is
+`derive-def-recursive`. Write the loop with `reduce` or `foreach` over an array
+or over `range` instead: a factorial is
 `` jq`reduce range(1; .n + 1) as $i (1; . * $i)` ``.
 
 The boundary is determinism: a derived value comes from the record snapshot, not
