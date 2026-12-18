@@ -354,7 +354,7 @@ allowed in `derive`. Reach for these instead of a JavaScript `computeVia`:
 | Instead of this JavaScript | Write | Gives |
 | --- | --- | --- |
 | `` `Untitled ${this.constructor.displayName}` `` | `"Untitled " & cardDisplayName()` | The display name of the card's type |
-| `getCardMeta(this, 'lastModified')` | `cardMeta("lastModified")` | One key of the card's metadata (`lastModified` is in seconds) |
+| `getCardMeta(this, 'lastModified')` | `cardMeta("lastModified")` | When the card last changed, in seconds |
 | `new URL(this.logoURL, this[relativeTo])` | `resolveURL(LogoURL)` | The URL resolved against the card's id, or a field value's card |
 | `this.amount.toLocaleString()` | `formatNumber(Amount)` or `formatNumber(Amount, 2)` | `1,234,567.5` / `1,234,567.50`, the same in every browser |
 | A regex chain that strips Markdown, then counts words | `words(markdownText(Body))` | The word count a reader sees |
@@ -388,6 +388,10 @@ whitespace, so it can't stand in for `this.headline?.trim() ||`.
 - **`formatNumber` is always `en-US`.** Indexing runs on a server whose locale
   isn't the viewer's, so the formula pins one. Show a viewer's own locale in
   the template instead.
+- **`cardMeta` reads only `lastModified`.** The realm fills in the card's
+  other metadata (`realmInfo`, `resourceCreatedAt`) after indexing or when it
+  serves the card, so any other key is an error rather than a stored value
+  that disagrees with the live card. Read those in the template.
 - **No relative time.** `cardMeta("lastModified")` is a fixed timestamp; "3
   days ago" still belongs in the template (§9).
 
