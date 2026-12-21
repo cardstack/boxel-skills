@@ -266,12 +266,10 @@ The user opens edit mode → sets `cardInfo.name`, `cardInfo.summary`, picks a `
 
 #### Default cardTitle: `cardInfo.name` || `Untitled <DisplayName>`
 
-```gts
-computeVia: function (this: CardDef) {
-  return this.cardInfo.name?.trim()?.length
-    ? this.cardInfo.name
-    : `Untitled ${this.constructor.displayName}`;
-}
+As a BXL formula, the base computation is:
+
+```
+IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, "Untitled " & cardDisplayName())
 ```
 
 #### Override `cardTitle` to compute from a primary field (canonical pattern)
@@ -279,22 +277,24 @@ computeVia: function (this: CardDef) {
 When your card has a natural identifier field (`headline`, `firstName + lastName`, `email`, etc.), override `cardTitle` to fall back to that field. Read `cardInfo.name` first, as the base cards and the catalog do (recommended, not required; see the table).
 
 ```gts
+import { expression } from '@cardstack/bxl';
+
 // ✅ Canonical — respects cardInfo.name, then primary field, then default
 @field cardTitle = contains(StringField, {
-  computeVia: function (this: BlogPost) {
-    return this.cardInfo?.name?.trim()?.length
-      ? this.cardInfo.name
-      : (this.headline?.trim() || `Untitled ${this.constructor.displayName}`);
-  },
+  computeVia: expression(
+    'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, TRIM(Headline), "Untitled " & cardDisplayName()))',
+  ),
 });
 ```
+
+Write the override in BXL. `cardDisplayName()` gives the type's display name, where JavaScript would read `this.constructor.displayName`, and a subclass's own `displayName` still wins. [`bxl-authoring`](../../bxl-authoring/SKILL.md) §12 lists the other card inputs a formula can read (metadata, URLs, number formatting) and their traps.
 
 Real catalog patterns, plus the one to avoid unless you mean it:
 
 | Form | Example | Use when |
 |---|---|---|
 | `cardInfo.name` first → primary field → `Untitled` | `BlogPost`, *recommended default* | Card has both a user-editable identity AND a meaningful primary field. |
-| `cardInfo.name ?? this.displayName` | `WineBottle`, `WineCellar` | Card has no obvious primary field; rely on user input. |
+| `IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, cardDisplayName())` | `WineBottle`, `WineCellar` | Card has no obvious primary field; rely on user input. |
 | Primary field → `Untitled` | — | The title must always come from the field; the Name input then does nothing. |
 | Static return | `Blackjack` (`return 'Blackjack'`) | Card is conceptually singleton — the title is fixed. |
 
