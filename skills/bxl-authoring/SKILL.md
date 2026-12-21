@@ -148,13 +148,17 @@ import { clampMin, netOf } from './money';
   a namespace import is passed under the def name,
   `bxl.with({ netOf: money.netOf })`. Inside a formula, `money.netOf` is a
   field path, never a helper.
+- **Don't name a helper after an Excel function.** `sum`, `round`, `value`
+  and the like reach the builtin from a readable formula, so `bxl.with`
+  refuses them; call it `lineSum` or `roundTo`.
 - **Separate parameters with `;`.** A helper is a jq `def`, so
   `netOf(Subtotal; DiscountPercent)`, not `netOf(Subtotal, DiscountPercent)`.
 - **The `derive` rules cover every helper.** A banned call inside an imported
   helper is refused like one in the formula, and so are two helpers in
   different modules that call each other.
 - **Parameters shadow builtins too,** so `floor` above is the argument, not
-  the `floor` function.
+  the `floor` function. A parameter spelled like a call `derive` refuses,
+  such as `now`, is refused like the call.
 
 `bxl.with` takes only helpers: a string or a compute function there is a type
 error. Write a helper used by one card inline in its formula instead.
