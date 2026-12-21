@@ -12,17 +12,23 @@ is the same mistake: atoms, search results and card pickers still show
 "Untitled". Put that `computeVia` on `cardTitle` instead.
 
 ```gts
+import { expression } from '@cardstack/bxl';
+
 export class BlogPost extends CardDef {
   static displayName = 'Blog Post';
   @field headline = contains(StringField);
   
   @field cardTitle = contains(StringField, {
-    computeVia: function(this: BlogPost) {
-      return this.cardInfo?.name?.trim() || this.headline?.trim() || `Untitled ${this.constructor.displayName}`;
-    }
+    computeVia: expression(
+      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, Headline, "Untitled " & cardDisplayName()))',
+    ),
   });
 }
 ```
+
+`cardDisplayName()` is the BXL builtin for the type's display name, in place
+of JavaScript's `this.constructor.displayName`; `bxl-authoring` §12 covers it
+and the other card inputs.
 
 The override replaces the base computation, so it reads `cardInfo.name` first
 to keep a name the user sets, as the base cards and the catalog do. That's the
@@ -71,6 +77,7 @@ import { CardDef, field, contains, linksTo, containsMany, linksToMany, Component
 import StringField from '@cardstack/base/string';
 import DateField from '@cardstack/base/date';
 import FileTextIcon from '@cardstack/boxel-icons/file-text';
+import { expression } from '@cardstack/bxl';
 import { Author } from './author';
 
 export class BlogPost extends CardDef {
@@ -87,23 +94,18 @@ export class BlogPost extends CardDef {
   @field tags = containsMany(TagField);
   @field relatedPosts = linksToMany(() => BlogPost);
   
+  // A user-set cardInfo.name wins over the derived value
   @field cardTitle = contains(StringField, {
-    computeVia: function(this: BlogPost) {
-      try {
-        // A user-set cardInfo.name wins over the derived value
-        const baseTitle =
-          this.cardInfo?.name?.trim() || this.headline?.trim() || `Untitled ${this.constructor.displayName}`;
-        const maxLength = 50;
-        if (baseTitle.length <= maxLength) return baseTitle;
-        return baseTitle.substring(0, maxLength - 3) + '...';
-      } catch (e) {
-        console.error('BlogPost: Error computing cardTitle', e);
-        return `Untitled ${this.constructor.displayName}`;
-      }
-    }
+    computeVia: expression(
+      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, Headline, "Untitled " & cardDisplayName()))',
+    ),
   });
 }
 ```
+
+BXL reads a blank field as `null` instead of throwing, so the formula needs no
+`try`/`catch`. Keep the full title in the data and shorten a long one where it
+is shown, with CSS (`text-overflow: ellipsis`, `-webkit-line-clamp`).
 
 ### 2. Field Definition (Always Include Embedded Template)
 

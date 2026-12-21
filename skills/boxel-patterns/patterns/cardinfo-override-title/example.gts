@@ -1,6 +1,7 @@
 import { CardDef, field, contains } from '@cardstack/base/card-api';
 import StringField from '@cardstack/base/string';
 import NumberField from '@cardstack/base/number';
+import { expression } from '@cardstack/bxl';
 
 // 🧩 PATTERN: cardTitle override — cardInfo.name first, then primary field, then default.
 //
@@ -13,19 +14,14 @@ export class BlogPost extends CardDef {
 
   @field headline = contains(StringField);
 
+  // 1) Respect user-entered cardInfo.name first.
+  // 2) Fall back to the primary field.
+  // 3) Final fallback — the default behavior. cardDisplayName() is the
+  //    type's display name ('Blog Post'), a subclass's own when it sets one.
   @field cardTitle = contains(StringField, {
-    computeVia: function (this: BlogPost) {
-      // 1) Respect user-entered cardInfo.name first.
-      if (this.cardInfo?.name?.trim()?.length) {
-        return this.cardInfo.name;
-      }
-      // 2) Fall back to the primary field.
-      if (this.headline?.trim()) {
-        return this.headline;
-      }
-      // 3) Final fallback — the default behavior.
-      return `Untitled ${this.constructor.displayName}`;
-    },
+    computeVia: expression(
+      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, Headline, "Untitled " & cardDisplayName()))',
+    ),
   });
 }
 
@@ -37,14 +33,11 @@ export class Person extends CardDef {
   @field firstName = contains(StringField);
   @field lastName  = contains(StringField);
 
+  // TEXTJOIN with TRUE skips a blank first or last name.
   @field cardTitle = contains(StringField, {
-    computeVia: function (this: Person) {
-      if (this.cardInfo?.name?.trim()?.length) {
-        return this.cardInfo.name;
-      }
-      let parts = [this.firstName, this.lastName].map((p) => p?.trim()).filter(Boolean);
-      return parts.length ? parts.join(' ') : `Untitled ${this.constructor.displayName}`;
-    },
+    computeVia: expression(
+      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TEXTJOIN(" ", TRUE, TRIM(FirstName), TRIM(LastName))) > 0, TEXTJOIN(" ", TRUE, TRIM(FirstName), TRIM(LastName)), "Untitled " & cardDisplayName()))',
+    ),
   });
 }
 
