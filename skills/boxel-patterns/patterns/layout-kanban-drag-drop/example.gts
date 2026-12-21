@@ -14,6 +14,7 @@ import BooleanField from '@cardstack/base/boolean';
 import ColorField from '@cardstack/base/color';
 import NumberField from '@cardstack/base/number';
 import StringField from '@cardstack/base/string';
+import { expression } from '@cardstack/bxl';
 
 import {
   Button,
@@ -130,9 +131,9 @@ export class WorkBoard extends CardDef {
   @field hideEmptyColumns = contains(BooleanField);
 
   @field cardTitle = contains(StringField, {
-    computeVia: function (this: WorkBoard) {
-      return this.cardInfo.name?.trim() || this.boardTitle?.trim() || 'Work Board';
-    },
+    computeVia: expression(
+      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(BoardTitle)) > 0, TRIM(BoardTitle), cardDisplayName()))',
+    ),
   });
 
   static isolated = class extends Component<typeof WorkBoard> {

@@ -20,7 +20,7 @@ export class BlogPost extends CardDef {
   
   @field cardTitle = contains(StringField, {
     computeVia: expression(
-      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, Headline, "Untitled " & cardDisplayName()))',
+      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, TRIM(Headline), "Untitled " & cardDisplayName()))',
     ),
   });
 }
@@ -97,7 +97,7 @@ export class BlogPost extends CardDef {
   // A user-set cardInfo.name wins over the derived value
   @field cardTitle = contains(StringField, {
     computeVia: expression(
-      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, Headline, "Untitled " & cardDisplayName()))',
+      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, TRIM(Headline), "Untitled " & cardDisplayName()))',
     ),
   });
 }

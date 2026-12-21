@@ -234,7 +234,7 @@ export class SectionedRecord extends CardDef {
 
   @field cardTitle = contains(StringField, {
     computeVia: expression(
-      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Identity.DisplayName)) > 0, Identity.DisplayName, "Untitled " & cardDisplayName()))',
+      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Identity.DisplayName)) > 0, TRIM(Identity.DisplayName), "Untitled " & cardDisplayName()))',
     ),
   });
 

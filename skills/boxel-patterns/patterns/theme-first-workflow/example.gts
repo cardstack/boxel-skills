@@ -23,7 +23,7 @@ export class BlogPost extends CardDef {
   // then falls back to the primary field, then to the default.
   @field cardTitle = contains(StringField, {
     computeVia: expression(
-      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, Headline, "Untitled " & cardDisplayName()))',
+      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, TRIM(Headline), "Untitled " & cardDisplayName()))',
     ),
   });
 
