@@ -1,6 +1,6 @@
 ---
 name: realm-policy-authoring
-description: 'Use when writing, linking, or debugging a realm policy — "let teachers read their own classrooms", "let anyone signed in create a ticket", "only the posts under blog/", "why does this grant admit nobody", "point this realm at a policy", "anyone may read", "a public form", "why was this caller refused", "should I grant update", "is snapshot ok here". The reference for a `RealmPolicy` card: rules and grants, path-scoped grants, the create lane and where a created card lands, file and source-read grants, `where` in the `policy` BXL profile, which `query` grants compile to a search filter, `snapshot: true`, every issue code, `validate` and `explain`, anonymous callers and rate limits, the refusals a caller sees, and the judgment calls. Activates on `RealmPolicy`, `PolicyRule`, `OperationGrant`, `"policy"` in `realm.json`, `where`, `paths`, `PathSpecifierField`, `actor()`, `nonGrantable`, `readSource`, `operation-not-permitted`, `policy-not-filterable`, `module-not-granted`, `partial-match`, `unsnapshotted-policy-read`, `invalid-paths`, `grant-paths-outside-rule`, `grant-misses-declared-directory`, `outside-paths`, `boxel:creationPath`, `allowCreationPath`, `explain`, `explainDraft`, `explainUnstored`, `depends-on-card`, `policy-not-in-force`, `actingUser`, `blocklist`, `rateLimitRequests`, `rate-limited`, "An app connected with OAuth may not change".'
+description: 'Use when writing, linking, or debugging a realm policy, or when someone asks to share a workspace or give a person access — "share my workspace with Alex", "give her read-only access", "let him edit my cards", "invite a collaborator", "only Sam can approve", "who can see my workspace", "let teachers read their own classrooms", "let anyone signed in create a ticket", "only the posts under blog/", "why does this grant admit nobody", "point this realm at a policy", "anyone may read", "a public form", "why was this caller refused", "should I grant update", "is snapshot ok here". The reference for a `RealmPolicy` card: rules and grants, path-scoped grants, the create lane and where a created card lands, file and source-read grants, `where` in the `policy` BXL profile, which `query` grants compile to a search filter, `snapshot: true`, every issue code, `validate` and `explain`, anonymous callers and rate limits, the refusals a caller sees, and the judgment calls. Activates on `RealmPolicy`, `PolicyRule`, `OperationGrant`, `"policy"` in `realm.json`, `where`, `paths`, `PathSpecifierField`, `actor()`, `nonGrantable`, `readSource`, `operation-not-permitted`, `policy-not-filterable`, `module-not-granted`, `partial-match`, `unsnapshotted-policy-read`, `invalid-paths`, `grant-paths-outside-rule`, `grant-misses-declared-directory`, `outside-paths`, `boxel:creationPath`, `allowCreationPath`, `explain`, `explainDraft`, `explainUnstored`, `depends-on-card`, `policy-not-in-force`, `actingUser`, `blocklist`, `rateLimitRequests`, `rate-limited`, "An app connected with OAuth may not change".'
 boxel:
   kind: skill
 ---
@@ -105,6 +105,42 @@ deliberate, and each is the kind a reader learns about only when it bites.
 - **An archived realm tells a caller only the policy admits that it is
   archived where a grant would admit them**, and tells every signed-in caller
   on the routes that serve stored bytes (§13).
+
+## Sharing a workspace with someone
+
+"Share my workspace with Alex", "give her read-only access", "only Sam can
+approve". Tell the user two facts first: direct WRITE permission makes the
+person a realm administrator, who can change everyone's permissions and the
+policy (read permission does not). Only a realm administrator, meaning someone
+with direct write permission, can change direct permissions (`_permissions`,
+§3). A policy can be limited to particular
+cards and operations, which direct permission cannot, so read-only sharing is a
+policy granting `read` and `query` to someone with no realm permission. Do not
+recommend direct read permission as the default answer.
+
+When the user only asks how to share, answer and offer to set it up. Write
+nothing until they say yes. Do not answer that permissions exist and stop, and
+do not send them to a sharing panel.
+
+- **Read-only:** a rule on `CardDef` with `read` and `query` grants, and a rule
+  on `TsFileDef` (`@cardstack/base/ts-file-def`) with a `readSource` grant, so
+  the workspace's own card types render for them (§5). All three use the `where`
+  `realmConfig("collaborators") | any(. == actor())`, with
+  `"config": { "collaborators": ["@alex:example.org"] }` in `realm.json`.
+  Adding or removing a person later edits that list, not the policy. The code
+  grant lets them read the workspace's module source, so tell the user. Grant
+  `readSource` on `CardDef` only if they should see the raw `.json` (§5).
+- **Only one person approves:** an `approve` grant whose `where` is
+  `realmConfig("approver") == actor()` (§6), on the type that declares the
+  operation. Anyone with direct write can still approve; a policy can't take
+  that away.
+- **Then link and check:** set `policy` on `realm.json` to the new card's
+  absolute URL (§1). To set it in an existing `realm.json`, edit the file with
+  `realm.fs.replace`, not `writeText`. Then you must run `explain` for the
+  person's Matrix id, and `validate` as well (§9, §10), and tell the user the
+  result: who can now do what. Anyone with write on the
+  workspace can change or remove the policy (§1), so the share holds only as
+  long as they leave it.
 
 ## 1. Linking a policy
 
@@ -300,7 +336,7 @@ everything, for a caller with no permission on the realm; writes, for a caller
 who may read it. A caller who isn't signed in reaches it only through a grant
 that opts in (§12). The two exceptions are the policy's own tools: an `explain`
 runs the predicates for the actor it names, and a `validate` compiles the
-policy (§9, §10). A route that needs the realm's owner, such as
+policy (§9, §10). A route that needs a realm administrator, such as
 `_permissions`, answers on the permissions alone, and no grant reaches it.
 
 **Taking a realm permission away doesn't revoke a caller a grant admits.** It
