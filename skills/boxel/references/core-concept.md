@@ -294,7 +294,7 @@ Real catalog patterns, plus the one to avoid unless you mean it:
 | Form | Example | Use when |
 |---|---|---|
 | `cardInfo.name` first → primary field → `Untitled` | `BlogPost`, *recommended default* | Card has both a user-editable identity AND a meaningful primary field. |
-| `cardInfo.name ?? this.displayName` | `WineBottle`, `WineCellar` | Card has no obvious primary field; rely on user input. |
+| `IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, cardDisplayName())` | `WineBottle`, `WineCellar` | Card has no obvious primary field; rely on user input. |
 | Primary field → `Untitled` | — | The title must always come from the field; the Name input then does nothing. |
 | Static return | `Blackjack` (`return 'Blackjack'`) | Card is conceptually singleton — the title is fixed. |
 

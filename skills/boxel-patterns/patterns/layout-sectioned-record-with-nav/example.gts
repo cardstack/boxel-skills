@@ -18,6 +18,7 @@ import {
 } from '@cardstack/base/card-api';
 import StringField from '@cardstack/base/string';
 import DateField from '@cardstack/base/date';
+import { expression } from '@cardstack/bxl';
 import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
 import { fn } from '@ember/helper';
@@ -232,9 +233,9 @@ export class SectionedRecord extends CardDef {
   @field notes    = contains(NotesSection);
 
   @field cardTitle = contains(StringField, {
-    computeVia: function (this: SectionedRecord) {
-      return this.identity?.displayName || `Untitled ${this.constructor.displayName}`;
-    },
+    computeVia: expression(
+      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Identity.DisplayName)) > 0, Identity.DisplayName, "Untitled " & cardDisplayName()))',
+    ),
   });
 
   static isolated = Isolated;
