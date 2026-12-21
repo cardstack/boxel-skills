@@ -11,36 +11,29 @@ BXL is the workspace's expression language: readable spreadsheet syntax and Exce
 formula libraries on top of a jq engine. In a card it drives `computeVia`.
 
 ```ts
-import { expression, fx, jq } from '@cardstack/bxl';
+import { bxl } from '@cardstack/bxl';
 
 export class Claim extends CardDef {
   @field paidAmount = contains(NumberField);
   @field reserveAmount = contains(NumberField);
   @field incurredAmount = contains(NumberField, {
-    computeVia: expression(fx`ROUND((PaidAmount + ReserveAmount) * 100) / 100`),
+    computeVia: bxl`ROUND((PaidAmount + ReserveAmount) * 100) / 100`,
   });
 }
 ```
 
-`expression` is the factory (`bxl` and `expr` are aliases); it compiles the
-source once when the class body runs, then evaluates it against the card
+Write a readable formula with no options as the tag, `` bxl`…` ``. It builds
+the same function as ``bxl(fx`…`)`` and is the form to use for a new field,
+even when the card's existing fields still use ``expression(fx`…`)``. The
+formula compiles once when the class body runs, then evaluates against the card
 instance on each read.
-
-`bxl` is also a tag. For readable BXL with no options, `` bxl`…` `` is the
-shortest form, and it builds the same function as ``bxl(fx`…`)``:
-
-```ts
-import { bxl } from '@cardstack/bxl';
-
-@field total = contains(NumberField, {
-  computeVia: bxl`Subtotal * 2`,
-});
-```
 
 The tag takes no JavaScript `${…}`: write the value into the formula, or read
 it from a field. A `${…}` is a type error, and it throws when the class body
 runs. Plain jq and `{ as: … }` use the call form, ``bxl(jq`…`)`` or
-``bxl(fx`…`, { as: … })``; `expression` and `expr` take only the call form.
+``bxl(fx`…`, { as: … })``. `expression` and `expr` are older aliases of `bxl`
+that take only the call form; ``expression(fx`…`)`` with no options is the
+same as `` bxl`…` ``, so write the tag.
 
 The rest of this skill is the decision layer and the trap list. For the full
 syntax surface — labels, row selectors, predicates, the Excel function matrix —
@@ -67,7 +60,7 @@ construct.
 
 ## 2. The `derive` profile — what a computed may not do
 
-`expression()` validates against the `derive` profile **when the field is
+A BXL `computeVia` validates against the `derive` profile **when the field is
 defined**, so a violation throws while the card module loads rather than
 producing a wrong value. The diagnostic names the rule:
 
@@ -111,13 +104,13 @@ results instead of one number. Nothing errors.
 
 ```ts
 // WRONG — compiles to SUM(.claims[].paid); with two claims the field gets [10, 5]
-computeVia: expression(fx`SUM(Claims[].Paid)`);
+computeVia: bxl`SUM(Claims[].Paid)`;
 
 // RIGHT — collect first, then aggregate: 15
-computeVia: expression(fx`SUM([Claims[].Paid])`);
+computeVia: bxl`SUM([Claims[].Paid])`;
 
 // RIGHT — the jq spelling, with a fallback for the empty case
-computeVia: expression(jq`[.claims[] | .paidAmount] | add // 0`);
+computeVia: bxl(jq`[.claims[] | .paidAmount] | add // 0`);
 ```
 
 Same for `AVERAGE`, `COUNT`, `MAX`, `MIN`, `SUMIF`. Collect **the argument that
@@ -147,7 +140,7 @@ passes one.
 Check the compiled jq when in doubt — the factory exposes it:
 
 ```ts
-expression(fx`SUM([Claims[].Paid])`).bxl;
+bxl`SUM([Claims[].Paid])`.bxl;
 // { source, compiledSource: 'SUM([.claims[].paid])', warnings, deps, memoize }
 ```
 
@@ -159,10 +152,10 @@ text `(.bpSystolic)/(.bpDiastolic)`. No lint pass in a realm flags this.
 
 ```ts
 // WRONG — yields "(.bpSystolic)/(.bpDiastolic)"
-computeVia: expression('"\(.bpSystolic)/\(.bpDiastolic)"');
+computeVia: bxl('"\(.bpSystolic)/\(.bpDiastolic)"');
 
 // RIGHT — the tag passes the raw source through
-computeVia: expression(jq`"\(.bpSystolic)/\(.bpDiastolic)"`);
+computeVia: bxl(jq`"\(.bpSystolic)/\(.bpDiastolic)"`);
 ```
 
 Either tag preserves it — both read the raw strings, so `` fx`"\(.bpSystolic)"` ``
@@ -306,7 +299,7 @@ stored dates with the operators (`` fx`StartDate < EndDate` ``). So:
 
 ## 10. Memoization is per-instance and microtask-scoped
 
-`expression()` caches its result per card instance until the current microtask
+A BXL `computeVia` caches its result per card instance until the current microtask
 ends, which collapses the repeated synchronous reads a serialization or search
 pass makes. Glimmer flushes re-renders synchronously at the end of an action, so
 an action that **reads a formula and then writes one of that formula's inputs in
@@ -317,7 +310,7 @@ Pass `memoize: false` for a formula an action reads before writing its inputs:
 
 ```ts
 @field statusPanel = contains(PanelField, {
-  computeVia: expression(jq`{ label: .status }`, {
+  computeVia: bxl(jq`{ label: .status }`, {
     as: PanelField,
     memoize: false,
   }),
@@ -341,7 +334,7 @@ export class RiskBandField extends FieldDef {
 }
 
 @field riskBand = contains(RiskBandField, {
-  computeVia: expression(
+  computeVia: bxl(
     jq`{
       label: (if .lossRatio >= 0.8 then "High" else "Low" end),
       score: ((.lossRatio * 100) | round),
@@ -353,7 +346,7 @@ export class RiskBandField extends FieldDef {
 
 // containsMany — one materialized instance per element
 @field claimBands = containsMany(RiskBandField, {
-  computeVia: expression(
+  computeVia: bxl(
     jq`[.claims[] | { label: .severityBand, score: .paidAmount }]`,
     { as: RiskBandField },
   ),
@@ -378,7 +371,9 @@ and fails to identify.
    `totalMatchCount` instead of aggregating.
 6. Output shaped as an object or an array of objects for a `FieldDef`-typed field
    has `{ as: … }`.
-7. Every function name is spelled the way the catalog spells it — a typo indexes
+7. A readable formula with no options is the tag, `` bxl`…` ``, not
+   ``expression(fx`…`)``, and no tag holds a JavaScript `${…}`.
+8. Every function name is spelled the way the catalog spells it — a typo indexes
    as an error, not as a blank.
 
 ## Where these rules are pinned
