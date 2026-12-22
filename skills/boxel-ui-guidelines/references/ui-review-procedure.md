@@ -23,7 +23,8 @@ var(--[a-z-]+, #               #[0-9a-f]{3,8}                 rgba?(
 <button                        <input                         <select
 style='                        [0-9]v[hw]                     @media (other than prefers-reduced-motion)
 <[A-Z][A-Za-z]*Icon (without width= and height=)
-overflow-wrap: anywhere         word-break: break-all          word-break: break-word
+overflow-wrap: anywhere  (right on URLs, ids, hashes, file paths and stack traces, in a box that can't shrink to a few characters; prose takes break-word outside the boxes step 5 names)
+word-break: break-all          word-break: break-word
 @variant=                       (and any other argument a component's contract marks deprecated)
 @field title = contains(        (fine as domain data, or as the field a cardTitle override reads; not as a copy of cardInfo.name)
 {{#if @model.cardInfo.name}}  /  {{#if @model.cardTitle}}   (around cardTitle, which always renders)
@@ -62,7 +63,7 @@ Either the template follows the realm's theme, or it is pinned to a fixed theme.
 ### 5. Geometry and icons
 
 - Fixed widths and heights the layout is built around (rails, search boxes, column templates, max-widths) are hoisted onto the root as private rem variables (`--_x-rail-w`) when their value is off the ladder; one that lands on a `--boxel-*` step reads the token in place (step 4). Small dots and boxes are rem in place.
-- Long words and identifiers wrap with `overflow-wrap: break-word`, paired with `min-width: 0` on the flex or grid item that holds them. `overflow-wrap: anywhere` also counts every character as a break when sizing the box, so in a content-sized track it can collapse to one character wide; use it only when that shrinking is the point. `word-break: break-all` breaks every word, not just the ones that overflow, and `word-break: break-word` is a deprecated, nonstandard value; replace both.
+- Prose wraps long words with `overflow-wrap: break-word`, paired with `min-width: 0` on the flex or grid item that holds it. Unbroken non-prose strings (URLs, ids, hashes, file paths, stack traces) use `overflow-wrap: anywhere`; text in a `<pre>` also needs `white-space: pre-wrap`, since neither value wraps where white space can't. `break-word`'s breaks don't count when a box sizes itself to its content, so a long URL still sets the minimum width of a table cell, a `fit-content` or inline-block box, or a flex or grid item at any level that lacks `min-width: 0`, and overflows. `min-width: 0` can't fix the first three, so prose that can hold a URL takes `anywhere` there too. `anywhere`'s breaks do count, every character a break point, so a box that sizes itself to its content needs a minimum width (`min-width` on the item, a `minmax()` floor on the track, or `width` on a table's cell or `<col>`) or it can collapse to one character wide. `word-break: break-all` breaks every word, not just the ones that overflow, and `word-break: break-word` is a deprecated legacy value that acts like `overflow-wrap: anywhere`; replace both, with `anywhere` on non-prose strings and on prose in a table cell, `fit-content` or inline-block box, and `break-word` on other prose.
 - Icons get `width` and `height` attributes on the component, always. CSS may resize an icon on top of them, such as a percentage of a sized parent, but never in place of them. Color usually inherits.
 - No `vh`/`vw`; the isolated root is `height: 100%; overflow-y: auto`.
 
