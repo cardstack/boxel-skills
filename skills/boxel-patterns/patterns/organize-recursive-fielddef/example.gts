@@ -1,4 +1,4 @@
-// Pattern example: recursive FieldDef with lazy self-reference.
+// Pattern example: a FieldDef that contains itself.
 import {
   CardDef,
   Component,
@@ -19,8 +19,8 @@ export class CommentThread extends FieldDef {
   @field body = contains(TextAreaField);
   @field depth = contains(NumberField);
 
-  // The lazy arrow is the point of the pattern.
-  @field replies = containsMany(() => CommentThread);
+  // The point of the pattern: the field contains its own class, by name.
+  @field replies = containsMany(CommentThread);
 
   static embedded = class Embedded extends Component<typeof this> {
     get shouldRenderReplies() {

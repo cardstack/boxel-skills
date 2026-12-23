@@ -12,16 +12,14 @@ is the same mistake: atoms, search results and card pickers still show
 "Untitled". Put that `computeVia` on `cardTitle` instead.
 
 ```gts
-import { expression } from '@cardstack/bxl';
+import { bxl } from '@cardstack/bxl';
 
 export class BlogPost extends CardDef {
   static displayName = 'Blog Post';
   @field headline = contains(StringField);
   
   @field cardTitle = contains(StringField, {
-    computeVia: expression(
-      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, TRIM(Headline), "Untitled " & cardDisplayName()))',
-    ),
+    computeVia: bxl`IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, TRIM(Headline), "Untitled " & cardDisplayName()))`,
   });
 }
 ```
@@ -77,7 +75,7 @@ import { CardDef, field, contains, linksTo, containsMany, linksToMany, Component
 import StringField from '@cardstack/base/string';
 import DateField from '@cardstack/base/date';
 import FileTextIcon from '@cardstack/boxel-icons/file-text';
-import { expression } from '@cardstack/bxl';
+import { bxl } from '@cardstack/bxl';
 import { Author } from './author';
 
 export class BlogPost extends CardDef {
@@ -96,9 +94,7 @@ export class BlogPost extends CardDef {
   
   // A user-set cardInfo.name wins over the derived value
   @field cardTitle = contains(StringField, {
-    computeVia: expression(
-      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, TRIM(Headline), "Untitled " & cardDisplayName()))',
-    ),
+    computeVia: bxl`IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, TRIM(Headline), "Untitled " & cardDisplayName()))`,
   });
 }
 ```
@@ -157,33 +153,25 @@ Beyond the cardinal rules in `SKILL.md` (contains vs linksTo, exports, three for
 
 - **Never use JS/TS reserved words as field names** (`class`, `new`, `default`, `static`, …).
 - **No duplicate field definitions** — one `@field name = ...` per name per class.
-- **Keep computed fields simple and unidirectional** — no self-reference or cycles (see next section); wrap cross-card access in try-catch.
+- **Keep computed fields simple and unidirectional** — no self-reference or cycles (see next section); give a value read through a link a fallback with `//`.
 
 ### 3. Computed Properties with Safety
 
-**CRITICAL:** Avoid cycles and infinite recursion in computed fields.
+**CRITICAL:** Write `computeVia` as a BXL formula, not a JavaScript function
+(`js-compute` in [`card-definition-syntax`](../../card-definition-syntax/SKILL.md)),
+and never read a computed field from its own formula.
 
 ```gts
-// ❌ DANGEROUS: Self-reference causes infinite recursion
+import { bxl } from '@cardstack/bxl';
+
+// ❌ WRONG: reads itself, which is blank, so every card is "Untitled"
 @field cardTitle = contains(StringField, {
-  computeVia: function(this: BlogPost) {
-    return this.cardTitle || 'Untitled'; // STACK OVERFLOW!
-  }
+  computeVia: bxl`CardTitle // "Untitled"`,
 });
 
-// ✅ SAFE: Reference only base fields
+// ✅ SAFE: reads only stored fields, and skips a blank one
 @field fullName = contains(StringField, {
-  computeVia: function(this: Person) {
-    try {
-      const first = this.firstName ?? '';
-      const last = this.lastName ?? '';
-      const full = first + ' ' + last;
-      return full.trim() || 'Name not provided';
-    } catch (e) {
-      console.error('Person: Error computing fullName', e);
-      return 'Name unavailable';
-    }
-  }
+  computeVia: bxl`IF(LEN(CONCAT(FirstName, LastName)) > 0, TEXTJOIN(" ", TRUE, FirstName, LastName), "Name not provided")`,
 });
 ```
 

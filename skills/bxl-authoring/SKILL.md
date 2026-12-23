@@ -1,6 +1,6 @@
 ---
 name: bxl-authoring
-description: 'Use when writing or reviewing a BXL expression in a Boxel card — a computeVia built from the bxl`…` tag, bxl.with({ … }) or expression(), the fx / jq tags, spreadsheet-formula fields, aggregations over linked or query-backed collections. Covers which tag to reach for, what the derive profile refuses outright, the silent traps (a stream where an aggregate was meant, jq interpolation in a plain string, & on a blank field, dates and "today"), and why an indexed computed can differ from the one the viewer sees. Covers sharing def helpers between modules with bxl.with. Activates on bxl`…`, bxl.with(, expression(, fx`…`, jq`…`, "BXL", "formula field", "computed field with Excel functions", "sum the linked cards".'
+description: 'Use when writing or reviewing a BXL expression in a Boxel card — a computeVia built from the bxl`…` tag, bxl(…) or bxl.with({ … }), the fx / jq tags, spreadsheet-formula fields, aggregations over linked or query-backed collections. Covers which tag to reach for, what the derive profile refuses outright, the silent traps (a stream where an aggregate was meant, jq interpolation in a plain string, & on a blank field, dates and "today"), and why an indexed computed can differ from the one the viewer sees. Covers sharing def helpers between modules with bxl.with. Activates on bxl`…`, bxl.with(, expression(, fx`…`, jq`…`, "BXL", "formula field", "computed field with Excel functions", "sum the linked cards".'
 boxel:
   kind: skill
 ---
@@ -8,7 +8,10 @@ boxel:
 # Authoring BXL in a card
 
 BXL is the workspace's expression language: readable spreadsheet syntax and Excel
-formula libraries on top of a jq engine. In a card it drives `computeVia`.
+formula libraries on top of a jq engine. In a card it drives `computeVia`, which
+takes a BXL formula and never a JavaScript function. The forms a definition may
+use, and the reason code for each one it may not, are in
+[`card-definition-syntax`](../card-definition-syntax/SKILL.md).
 
 ```ts
 import { bxl } from '@cardstack/bxl';
@@ -31,9 +34,9 @@ instance on each read.
 The tag takes no JavaScript `${…}`: write the value into the formula, or read
 it from a field. A `${…}` is a type error, and it throws when the class body
 runs. Plain jq and `{ as: … }` use the call form, ``bxl(jq`…`)`` or
-``bxl(fx`…`, { as: … })``. `expression` and `expr` are older aliases of `bxl`
-that take only the call form; ``expression(fx`…`)`` with no options is the
-same as `` bxl`…` ``, so write the tag.
+``bxl(fx`…`, { as: … })``. `expression` and `expr` are older aliases of `bxl`,
+and a definition can't use them (`bxl-string-form`). When you edit a card that
+does, change ``expression(fx`…`)`` and `expression('…')` to `` bxl`…` ``.
 
 The rest of this skill is the decision layer and the trap list. For the full
 syntax surface — labels, row selectors, predicates, the Excel function matrix —
@@ -48,10 +51,17 @@ read [bxl.boxel.site](https://bxl.boxel.site).
 | Excel functions (`ROUND`, `IFS`, `SUM`)     | `` fx`…` ``     | Readable-syntax compilation, explicit at the call site |
 | Bare PascalCase field labels (`PaidAmount`) | `` fx`…` ``     | The compiler resolves them to `.paidAmount`            |
 | Pure jq (`.claims \| length`)               | `` jq`…` ``     | Skips the readable-syntax compile step                 |
-| Quoted multi-word labels (`"Line Item"`)    | `fx` + `schema` | Label resolution needs the schema — see trap 3         |
 
-A plain string compiles exactly like `` fx`…` ``. Prefer a tag: it tells the next
-reader which dialect they are in, and it is the only form that survives `\(…)`.
+Write a multi-word field in PascalCase, `LineItem`. In quotes, `"Line Item"` is
+text and not the field.
+
+Some field names need the dot form, `.end`, because the PascalCase name means
+something else. `End`, `Then`, `Else`, `As` and other jq keywords are syntax
+errors; `X`, `Q1` and `URL` are read as function calls; `Not` gives `false` with
+no error. Write `.end`, `.x`, `.q1`, `.URL` and `.not`.
+
+Always write a tag. A plain string compiles like `` fx`…` ``, but a definition
+can't use one (`bxl-string-form`), and it breaks `\(…)`.
 
 Mixing dialects inside one source is fine — `` fx`IF(.status == "Open", 1, 0)` ``
 and `` fx`if Status == "Open" then 1 else 0 end` `` both work. Case is the
@@ -88,8 +98,8 @@ non-recursive `def` helpers · structural ops (`keys`, `to_entries`, `group_by`,
 `isAfter` and `isBefore` are the surprise on that list: they sit among the
 validator helpers, they look like ordinary date comparisons, and they default
 their second argument to the current time — so the profile classes them with
-`NOW`. Compare two stored dates with the operators instead
-(`` fx`StartDate < EndDate` ``), which is deterministic and needs no helper.
+`NOW`. Compare the `tojson` text of two stored dates instead; the operators
+don't work on dates themselves (§9).
 
 A helper may call other helpers —
 `` jq`def lineTotal: .quantity * .unitPrice; def taxed: lineTotal * 1.2; .lineItems | map(taxed)` ``
@@ -203,12 +213,10 @@ wrapping the wrong thing is its own bug:
   `NPV([0.1], CashFlows)` hand an array to a function that wants a number; each
   returns null.
 
-Passing a `schema` is the other way to get this right — with field metadata, the
-compiler collects implicitly, so `SUM("Line Item"."Line Total")` compiles to
-`SUM([.lineItems[].lineTotal])`. Without a schema, quoted multi-word labels fail
-loudly (`Cannot index string with string`) and a bare PascalCase label resolves
-to a single camelCase path segment. A card gets no schema unless the expression
-passes one.
+A bare PascalCase label resolves to a single camelCase path segment. A quoted
+multi-word label is text, and a path through one fails loudly (`Cannot index
+string with string`). The `schema` option that changes both is rejected in a
+definition (`bxl-options`).
 
 Check the compiled jq when in doubt — the factory exposes it:
 
@@ -307,16 +315,17 @@ the part worth understanding before you aggregate over one:
 - It resolves a **bounded page** of its query, not the whole match set — 500
   rows by default. An aggregate over an inverse with more matches than that
   reduces over the first page and reports a confidently wrong number, with
-  nothing in the card to say so. `COUNT([Claims[]])` over 600 claims is 500.
+  nothing in the card to say so. `Claims | length` over 600 claims is 500.
 
 Guidance: aggregate over query-backed inverses for display and reporting; do not
 treat such a field as a promptly-correct index-time fact, and do not build a
 filter or sort that depends on it being current. Before reducing over one,
 check the match count against the rows in hand:
 `getRelationshipMembershipState(this, 'claims')` reports `totalMatchCount` and
-`isPartial`. A **count-shaped** rollup should read `totalMatchCount` rather than
-aggregate at all, which sidesteps the page ceiling entirely; where the rows
-themselves are needed, the field must declare a page big enough to hold them —
+`isPartial`. It is JavaScript, so call it from a getter; a formula can't. A
+**count-shaped** rollup should read `totalMatchCount` rather than aggregate at
+all, which sidesteps the page ceiling entirely; where the rows themselves are
+needed, the field must declare a page big enough to hold them —
 see [`query-backed-relationships`](../query-backed-relationships/SKILL.md).
 When the aggregate must be index-accurate, put the edge on the aggregating card
 (a stored `linksToMany`) so a write to either side invalidates it. Where you accept the lag, say so in a
@@ -348,19 +357,47 @@ Two consequences for data modeling:
   is not a self-reference problem at all — it throws, because `unique` wants an
   array and a card is an object.
 
-## 9. Dates: serials are safe, "today" is not available
+## 9. Dates: convert the field first, and "today" is not available
 
-Indexing evaluates computeds server-side; a browser evaluates them in the
-viewer's zone. Date functions are anchored so that they answer the same in
-either place: `DATE`, `EDATE`, `EOMONTH`, `WEEKDAY`, `DATEVALUE`, `YEARFRAC`,
-`DAYS`, `NETWORKDAYS` and friends give one answer across host zones. Serial
-arithmetic and explicit Y/M/D construction are the safe idioms.
+A `DateField` or `DateTimeField` reaches a formula as a JavaScript `Date`, which
+most of the language doesn't accept. Nothing warns you about the first three:
+
+| On two date fields that are set | Result |
+| --- | --- |
+| `StartDate < EndDate`, `StartDate > EndDate` | always `false` |
+| `StartDate = EndDate` | always `true` |
+| `DAYS(EndDate, StartDate)`, `EDATE(StartDate, 1)` | `null` |
+| `EndDate - StartDate` | throws, and the card fails to index |
+
+Convert each date first, and check that both are set:
+
+```ts
+// Which is later
+computeVia: bxl`.startDate != null and .endDate != null and (.startDate | tojson) < (.endDate | tojson)`,
+
+// Whole days between them
+computeVia: bxl(jq`
+  def seconds(d): d | tojson | fromjson | .[0:19] + "Z" | fromdateiso8601;
+  if .startDate and .endDate
+  then (seconds(.endDate) - seconds(.startDate)) / 86400 | round
+  else null end
+`),
+
+// The latest date in a list
+computeVia: bxl(jq`[.notes[].createdAt | values] | max_by(tojson)`),
+```
+
+`DATEVALUE(EndDate) - DATEVALUE(StartDate)` looks like a shorter day count, but
+it is a day out in some time zones when the clocks change between the two dates.
+
+Dates a formula builds itself are safe. `DATE`, `EDATE`, `EOMONTH`, `WEEKDAY`,
+`YEARFRAC`, `DAYS` and `NETWORKDAYS` over serials such as `DATE(2026, 3, 1)` give
+one answer in every time zone.
 
 `TODAY` and `NOW` are not available in a computed at all — the `derive` profile
 refuses them, because an indexed value computed once from the clock is wrong for
 every later read. Nor are `isAfter` / `isBefore`, which look like plain date
-comparisons but default their second argument to the current time; compare
-stored dates with the operators (`` fx`StartDate < EndDate` ``). So:
+comparisons but default their second argument to the current time. So:
 
 - Compute the **fact**: a due-date serial, a span between two stored dates, a
   boolean over stored dates.
@@ -379,16 +416,9 @@ an action that **reads a formula and then writes one of that formula's inputs in
 the same burst** paints once with the cached value. It heals on the next change
 to that card. Write-only actions never see it.
 
-Pass `memoize: false` for a formula an action reads before writing its inputs:
-
-```ts
-@field statusPanel = contains(PanelField, {
-  computeVia: bxl(jq`{ label: .status }`, {
-    as: PanelField,
-    memoize: false,
-  }),
-});
-```
+In such an action, write the inputs first, or work from the inputs instead of
+reading the formula. The `memoize: false` option that turns the cache off is
+rejected in a definition (`bxl-options`); `as` is the only option allowed.
 
 ## 11. `{ as: FieldDef }` for structured output
 
@@ -444,9 +474,7 @@ allowed in `derive`. Reach for these instead of a JavaScript `computeVia`:
 
 ```ts
 @field cardTitle = contains(StringField, {
-  computeVia: expression(
-    'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, TRIM(Headline), "Untitled " & cardDisplayName()))',
-  ),
+  computeVia: bxl`IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, TRIM(Headline), "Untitled " & cardDisplayName()))`,
 });
 ```
 
@@ -485,7 +513,8 @@ whitespace, so it can't stand in for `this.headline?.trim() ||`.
 2. Every `\(…)` source is tagged, and every label inside `\(…)` is a jq path.
 3. Every divisor that can be blank is guarded; every `&` on a blank-able operand
    is guarded or rewritten as `CONCAT` / `TEXTJOIN`.
-4. Date output is a serial or a span, not a rendered phrase.
+4. Date output is a date, a serial or a span, not a rendered phrase, and no date
+   field is compared or subtracted without converting it first.
 5. Aggregates over query-backed inverses are display values, not filter or sort
    keys — and a field left to lag says so in a comment. The inverse holds a
    bounded page (500 by default), so an aggregate over one that can exceed it is
@@ -493,8 +522,9 @@ whitespace, so it can't stand in for `this.headline?.trim() ||`.
    `totalMatchCount` instead of aggregating.
 6. Output shaped as an object or an array of objects for a `FieldDef`-typed field
    has `{ as: … }`.
-7. A readable formula with no options is the tag, `` bxl`…` ``, not
-   ``expression(fx`…`)``, and no tag holds a JavaScript `${…}`.
+7. Every `computeVia` is `` bxl`…` `` or `bxl(…)` around a tagged literal: no
+   JavaScript function, `expression(…)`, plain string or JavaScript `${…}`, and
+   no option but `as`.
 8. A helper shared between cards is an exported `def` literal named for its
    def, and every formula that calls it passes it, and every helper it calls,
    with `bxl.with({ … })`.

@@ -189,9 +189,7 @@ That lands on the most natural thing to write with this feature:
 
 ```ts
 @field itemCount = contains(NumberField, {
-  computeVia: function (this: Board) {
-    return this.items?.length ?? 0;
-  },
+  computeVia: bxl(jq`.items | length`),
 });
 ```
 

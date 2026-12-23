@@ -17,10 +17,7 @@ Declare the relationship directly on the CardDef with a `query:` option. The fie
 ```gts
 @field tasks = linksToMany(Task, {
   query: {
-    filter: {
-      on: { module: new URL('./task', import.meta.url).href, name: 'Task' },
-      eq: { 'project.id': '$this.id' },
-    },
+    filter: { eq: { 'project.id': '$this.id' } },
   },
 });
 
@@ -28,21 +25,23 @@ Declare the relationship directly on the CardDef with a `query:` option. The fie
 // value as of the last index in the indexed document — see the freshness
 // section in `query-systems.md` before relying on one off-card.
 @field taskCount = contains(NumberField, {
-  computeVia: function() { return (this.tasks ?? []).length; },
+  computeVia: bxl(jq`.tasks | length`),
 });
 
 @field progressPct = contains(NumberField, {
-  computeVia: function() {
-    const total = (this.tasks ?? []).length;
-    if (!total) return 0;
-    const done = this.tasks.filter(t => t.status === 'done').length;
-    return Math.round((done / total) * 100);
-  },
+  computeVia: bxl(jq`
+    (.tasks | length) as $total
+    | if $total == 0 then 0
+      else ([.tasks[] | select(.status == "done")] | length) / $total * 100 | round
+      end
+  `),
 });
 
 // In the template: render via @fields for proper chrome
 <@fields.tasks @format='embedded' />
 ```
+
+The query searches for the field's own type, `Task`, so it needs no `on`. Write every value in it as a literal: the realm server reads the query without running the module, and a `codeRef(…)` or `new URL(…)` there is rejected (`non-literal-option` in [`card-definition-syntax`](../../../card-definition-syntax/SKILL.md)).
 
 `$this.id` is the host card's id at query time. `$this.fieldName` and `$REALM` are also available as placeholders. This is the same pattern as the `query-field-playground` example in the experiments realm — query-backed `linksToMany` is a first-class feature, not a workaround.
 
@@ -139,10 +138,7 @@ The pattern often pairs with a return-trip `linksTo` on the child. When you have
 class Opportunity extends CardDef {
   @field activities = linksToMany(() => Activity, {  // ← thunk
     query: {
-      filter: {
-        on: codeRef(import.meta.url, './activity', 'Activity'),
-        eq: { 'opportunity.id': '$this.id' },
-      },
+      filter: { eq: { 'opportunity.id': '$this.id' } },
     },
   });
 }

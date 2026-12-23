@@ -144,6 +144,7 @@ Each section is a `FieldDef` with its own `embedded` view. Keep them in a siblin
 import { FieldDef, Component, field, contains } from '@cardstack/base/card-api';
 import StringField from '@cardstack/base/string';
 import DateField from '@cardstack/base/date';
+import { bxl } from '@cardstack/bxl';
 
 export class IdentitySection extends FieldDef {
   static displayName = 'Identity';
@@ -155,15 +156,10 @@ export class IdentitySection extends FieldDef {
   @field dateOfBirth = contains(DateField);
 
   @field displayName = contains(StringField, {
-    computeVia: function (this: IdentitySection) {
-      return [this.firstName, this.lastName].filter(Boolean).join(' ') || 'Untitled';
-    },
+    computeVia: bxl`IF(LEN(CONCAT(FirstName, LastName)) > 0, TEXTJOIN(" ", TRUE, FirstName, LastName), "Untitled")`,
   });
   @field initials = contains(StringField, {
-    computeVia: function (this: IdentitySection) {
-      const f = this.firstName?.[0] ?? '', l = this.lastName?.[0] ?? '';
-      return (f + l).toUpperCase() || '??';
-    },
+    computeVia: bxl`IF(LEN(CONCAT(FirstName, LastName)) > 0, UPPER(CONCAT(LEFT(FirstName, 1), LEFT(LastName, 1))), "??")`,
   });
 
   static embedded = class Embedded extends Component<typeof this> {
@@ -183,7 +179,7 @@ export class IdentitySection extends FieldDef {
 }
 ```
 
-Pass-through computed fields on the parent CardDef (`@field displayName = contains(StringField, { computeVia: ... return this.identity?.displayName })`) keep the header band clean — the record's own template doesn't have to dig through the section to render the name.
+Pass-through computed fields on the parent CardDef (`` @field displayName = contains(StringField, { computeVia: bxl`Identity.DisplayName` }) ``) keep the header band clean — the record's own template doesn't have to dig through the section to render the name.
 
 ## Linked stub preview in the nav
 

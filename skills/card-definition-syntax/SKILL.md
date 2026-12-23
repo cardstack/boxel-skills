@@ -1,0 +1,138 @@
+---
+name: card-definition-syntax
+description: 'Use when writing, editing or reviewing a CardDef or FieldDef in a .gts module: its extends, @field declarations and their options, computeVia formulas, enumField, static displayName and icon, primitive fields and @operation declarations. Says which forms the platform can read without running the module, which it rejects, and the fix for each. Activates on a reason code such as js-compute, bxl-string-form, class-factory, non-literal-extends, non-reference-type, unknown-option or derive-call-banned, on "computed field", "computeVia function", "mixin", "field factory", and on "why is this definition rejected".'
+boxel:
+  kind: skill
+---
+
+# Card definition syntax
+
+A card or field definition is TypeScript that uses the card API's decorators, but only part of TypeScript is allowed in the places that decide what a card stores and how it is searched. The realm server reads those places with a parser and never runs them, so each has to be written in a form the parser can read. Everywhere else, such as in templates and methods, any JavaScript is fine.
+
+**Write every new definition in the allowed forms**, even where the rejected form still works today.
+
+## Which rollout stage this describes
+
+This skill describes **stage 1**. The browser still indexes every card, lint reports none of these codes yet, and a rejected form still works, unless its entry says it fails in the browser too.
+
+| Stage               | A definition that uses a rejected form                                     | Lint             |
+| ------------------- | -------------------------------------------------------------------------- | ---------------- |
+| **1. Shadow (now)** | Works. The browser indexes its cards.                                      | Silent           |
+| 2. Browser fallback | Works. The browser indexes its cards, and Node indexes the others.         | Warns            |
+| 3. Node only        | Its cards become error rows, which keep showing their last indexed values. | Reports an error |
+
+The realm server never refuses to save a module because of its syntax, in any stage. When you edit a module that already uses a rejected form, change the definitions the request touches and mention the rest.
+
+## At a glance
+
+```gts
+import type { TemplateOnlyComponent } from '@ember/component/template-only';
+import {
+  CardDef,
+  Component,
+  contains,
+  field,
+  linksTo,
+} from '@cardstack/base/card-api';
+import enumField from '@cardstack/base/enum';
+import NumberField from '@cardstack/base/number';
+import StringField from '@cardstack/base/string';
+import { bxl } from '@cardstack/bxl';
+import { Customer } from './customer';
+
+const InvoiceIcon = <template>
+  <svg viewBox='0 0 24 24' ...attributes><path d='M4 4h16v16H4z' /></svg>
+</template> satisfies TemplateOnlyComponent<{ Element: SVGSVGElement }>;
+
+const InvoiceStatus = enumField(StringField, {
+  options: ['draft', 'sent', 'paid'],
+});
+
+export class Invoice extends CardDef {
+  static displayName = 'Invoice';
+  static icon = InvoiceIcon;
+
+  @field customer = linksTo(() => Customer, { searchable: true });
+  @field status = contains(InvoiceStatus);
+  @field subtotal = contains(NumberField);
+  @field taxRate = contains(NumberField, {
+    description: 'A percentage, such as 8.25',
+  });
+  @field total = contains(NumberField, {
+    computeVia: bxl`ROUND(Subtotal * (1 + TaxRate / 100), 2)`,
+  });
+
+  // Nothing below decides what is stored or searched, so any JavaScript works.
+  get isLarge() {
+    return this.total > 1000;
+  }
+
+  static embedded = class Embedded extends Component<typeof Invoice> {
+    <template><@fields.customer /> owes <@fields.total /></template>
+  };
+}
+```
+
+## Computed value: formula, getter or template?
+
+- If it is searched, sorted, filtered, or read by another field or card, write a `computeVia` formula in BXL. [`bxl-authoring`](../bxl-authoring/SKILL.md) covers writing one.
+- If it is only displayed, use a getter or the template. JavaScript is fine there.
+- If it depends on the current time or on who is looking, such as an age, "3 days ago" or "overdue", it can't be a field. Store the date, and work the rest out in the template or a getter.
+
+## What may stay ordinary JavaScript
+
+The parser skips these, so they can hold any JavaScript. A formula can't reach them.
+
+- Templates: `static isolated`, `embedded`, `fitted`, `atom`, `edit`, `head`, `markdown` and any others.
+- Methods, getters, properties without a decorator, and other statics.
+- The `configuration` field option and the `options` of an `enumField`, which shape editing and display.
+- Functions, constants and components at module level, unless a definition depends on one.
+
+## Reason codes
+
+Each rejected form has one code. Its entry has the rule, an allowed example, a rejected example and the fix. Codes never change meaning.
+
+### Names, classes and fields: [`references/definitions.md`](references/definitions.md)
+
+| Code                                                                               | What is rejected                                                          |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [`platform-name-not-static`](references/definitions.md#platform-name-not-static)   | `field`, `contains`, `bxl` and the like stored, passed around or wrapped  |
+| [`non-literal-extends`](references/definitions.md#non-literal-extends)             | `extends` with a mixin call or other expression                           |
+| [`class-factory`](references/definitions.md#class-factory)                         | A definition returned by a function other than `enumField`                |
+| [`non-realm-definition`](references/definitions.md#non-realm-definition)           | A parent or field type from npm, a CDN or an app module                   |
+| [`non-literal-display-name`](references/definitions.md#non-literal-display-name)   | A `displayName` that isn't a string literal                               |
+| [`non-literal-icon`](references/definitions.md#non-literal-icon)                   | An `icon` that isn't the name of a component                              |
+| [`field-initializer`](references/definitions.md#field-initializer)                 | A `@field` whose value isn't a direct `contains` or `linksTo` style call  |
+| [`non-reference-type`](references/definitions.md#non-reference-type)               | A field type that isn't a class's name, such as `contains(() => Name)`    |
+| [`options-not-literal`](references/definitions.md#options-not-literal)             | Field options in a variable or with a spread                              |
+| [`unknown-option`](references/definitions.md#unknown-option)                       | A field option the platform doesn't have, such as `required`              |
+| [`non-literal-option`](references/definitions.md#non-literal-option)               | A constant, call or `${…}` in `searchable`, `query`, `description`, `eager` |
+| [`non-literal-serializer`](references/definitions.md#non-literal-serializer)       | A `[fieldSerializer]` that isn't a string literal                         |
+| [`unknown-serializer`](references/definitions.md#unknown-serializer)               | A `[fieldSerializer]` the platform doesn't have                           |
+| [`serializer-override`](references/definitions.md#serializer-override)             | `[serialize]`, `[deserialize]`, `[queryableValue]` or `[formatQuery]`     |
+| [`operation-form`](references/definitions.md#operation-form)                       | An `@operation` that isn't plain data                                     |
+
+### Formulas and helpers: [`references/formulas.md`](references/formulas.md)
+
+| Code                                                                                              | What is rejected                                              |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [`js-compute`](references/formulas.md#js-compute)                                                 | A JavaScript function as `computeVia`                         |
+| [`bxl-string-form`](references/formulas.md#bxl-string-form)                                       | `bxl('…')`, `expression(…)`, `expr(…)`                        |
+| [`bxl-interpolation`](references/formulas.md#bxl-interpolation)                                   | `${…}` or `+` building a formula                              |
+| [`bxl-options`](references/formulas.md#bxl-options)                                               | Any formula option but `as`                                   |
+| [`bxl-syntax`](references/formulas.md#bxl-syntax)                                                 | A formula that doesn't parse                                  |
+| [`with-not-literal`](references/formulas.md#with-not-literal)                                     | `bxl.with` given a spread, a variable or a later helper       |
+| [`unknown-helper`](references/formulas.md#unknown-helper)                                         | A call to a function that is neither built in nor passed      |
+| [`with-key-mismatch`](references/formulas.md#with-key-mismatch)                                   | A `bxl.with` key that isn't the helper's `def` name           |
+| [`helper-name-mismatch`](references/formulas.md#helper-name-mismatch)                             | A helper exported under another name than its `def`            |
+| [`helper-not-one-def`](references/formulas.md#helper-not-one-def)                                 | A helper literal with more than one `def`                     |
+| [`helper-shadows-builtin`](references/formulas.md#helper-shadows-builtin)                         | A helper with a built-in function's name                      |
+| [`recursive-helper`](references/formulas.md#recursive-helper)                                     | A helper that calls itself                                    |
+| [`derive-call-banned`](references/formulas.md#derive-call-banned)                                 | `NOW()`, `TODAY()`, `RAND()`, `env`, `error` and the like     |
+| [`derive-context-banned`](references/formulas.md#derive-context-banned)                           | `@User`, `$new`, `$old`                                       |
+| [`derive-try-banned`](references/formulas.md#derive-try-banned)                                   | `try` and `try … catch`                                       |
+| [`derive-assignment-banned`](references/formulas.md#derive-assignment-banned)                     | jq's `=`, `\|=`, `+=`                                         |
+| [`derive-recursive-descent-banned`](references/formulas.md#derive-recursive-descent-banned)       | jq's `..`                                                     |
+| [`derive-control-flow-banned`](references/formulas.md#derive-control-flow-banned)                 | `label` and `break`                                           |
+| [`derive-format-banned`](references/formulas.md#derive-format-banned)                             | `@json`, `@csv`, `@uri` and other format filters              |
+| [`derive-def-recursive`](references/formulas.md#derive-def-recursive)                             | A `def` inside a formula that calls itself                    |

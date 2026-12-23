@@ -46,6 +46,8 @@ You are generating idiomatic Boxel: **Card Definitions** in `.gts` (Glimmer Type
 Needs own identity / referenced from multiple places? → CardDef + linksTo
 URL pointing at a card or realm file?                → linksTo / linksToMany — never StringField/UrlField (Rule 16)
 Fixed set of values (status, priority)?              → enumField(StringField, { options: [{ value, label }, …] }); exported → markDefinition(enumField(…)) (see references/enumerations.md)
+Computed from the card's other fields?               → computeVia: bxl`…`, a BXL formula — never a JavaScript function (see bxl-authoring)
+Depends on the current time, or only displayed?      → component getter or template, not a field
 A date, or any value with a known shape?             → DateField, EmailField, UrlField, … — never a StringField (see references/base-field-catalog.md)
 Image / document / file asset?                       → FileDef subtype + linksTo (see boxel-file-def)
 Generated/uploaded media payload?                    → Write bytes with WriteBinaryFileCommand, then linksTo FileDef/ImageDef/PngDef. Never StringField data URI.
@@ -127,7 +129,7 @@ Subsystems (load when used):
 - `references/formatters.md` — Canonical `@cardstack/boxel-ui/helpers` formatter list (`formatDateTime`, `formatNumber`, `formatCurrency`, duration, file size, lists, names, ordinals, periods, age) and display-boundary guidance.
 - `references/external-libraries.md` — Async loading, ember-concurrency, DOM modifiers, third-party libs.
 - `references/enumerations.md` — `enumField` for constrained-value dropdowns, rich/dynamic options, helpers. Includes label-rendering pattern (const-map + `get` helper).
-- `references/date-math.md` — Date arithmetic idioms inside `computeVia` vs Component getters, `formatDateTime` boundary, streak/overdue patterns.
+- `references/date-math.md` — Date arithmetic idioms in BXL formulas vs Component getters, `formatDateTime` boundary, streak/overdue patterns.
 - `references/base-field-catalog.md` — Every importable base field (`AddressField`, `DateRangeField`, `PercentageField`, `CodeRefField`, `ColorField`, `EmailField`, `PhoneNumberField`, `CoordinateField`, etc.) — reach past `StringField` when the value has a known shape.
 - `references/qunit-testing.md` — Writing co-located `.test.gts` card tests for `boxel test`: `runTests()` contract, `setupCardTest`, `renderCard`, shimmed modules, `data-test-*` conventions.
 - `references/icons.md` — `@cardstack/boxel-icons` naming convention (Lucide-style descriptor-first like `square-check` not `check-square`), common-use icon table, how to verify before importing.
@@ -138,6 +140,8 @@ Specialty (load only when explicitly needed):
 
 Sibling skills:
 
+- `card-definition-syntax` — the forms a card or field definition may use, with the fix for each rejected one.
+- `bxl-authoring` — writing the BXL formula in a computed field's `computeVia`.
 - `boxel-design` — visual / design language decisions (colors, typography, mood).
 - `boxel-theme-development` — creating, converting, auditing, or patching Theme, StyleReference, DetailedStyleReference, BrandGuide, and DESIGN.md artifacts.
 - `boxel-ui-guidelines` — applying theme tokens, using Pret UI components (boxel-ui where Pret UI has no equivalent) in templates.

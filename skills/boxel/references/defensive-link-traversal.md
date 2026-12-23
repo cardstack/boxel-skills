@@ -1,6 +1,6 @@
 # Defensive Link Traversal
 
-Reading a `linksTo` or `linksToMany` field is **not** the same as reading a `contains` field. A linked card is loaded lazily and can be broken. Until it resolves — and forever, if the link is broken — the slot reads as `undefined`. Card authors must guard every traversal of a linked field, or the card throws.
+Reading a `linksTo` or `linksToMany` field is **not** the same as reading a `contains` field. A linked card is loaded lazily and can be broken. Until it resolves — and forever, if the link is broken — the slot reads as `undefined`. JavaScript that reads a linked field (a getter, a method, a helper) must guard every traversal, or the card throws. A `computeVia` formula in BXL reads a missing link as `null` instead of throwing, and needs only a fallback.
 
 ## The per-slot contract
 
@@ -20,117 +20,81 @@ Key facts:
 The trap is not just genuinely broken links. **Every prerender hits the lazy-load window**: the first time a card renders, its links are not yet loaded, so they read as `undefined` even when the data is perfectly fine. Unguarded traversal throws *during normal rendering*, not only in the rare broken case.
 
 ```ts
-@field friendsOfFriend = linksToMany(() => Person, {
-  computeVia(this: Person) {
-    return this.friends[0].friends; // this.friends[0] is undefined while loading → THROWS
-  },
-});
+get friendsOfFriend() {
+  return this.args.model.friends[0].friends; // friends[0] is undefined while loading → THROWS
+}
 ```
 
 ```ts
-return this.friends[0]?.friends ?? []; // guarded — yields [] until loaded, then the real list
+return this.args.model.friends?.[0]?.friends ?? []; // guarded — yields [] until loaded, then the real list
 ```
 
-A thrown computed turns the whole card into an error card. The guarded form degrades gracefully: it renders empty during the load window, then re-renders with real data once the link resolves (the field is tracked, so the recompute is automatic).
+A getter that throws during render turns the whole card into an error card. The guarded form degrades gracefully: it renders empty during the load window, then re-renders with real data once the link resolves (the field is tracked, so the recompute is automatic).
 
-## Singular `linksTo` in a computed
+## In a computed field
+
+Write the field as a BXL formula ([`card-definition-syntax`](../../card-definition-syntax/SKILL.md)). Every hop of a path that is missing reads as `null`, so there is nothing to guard. Add a fallback with `//` where a blank would mislead:
 
 ```ts
-// ❌ UNSAFE — throws while `manager` is loading or if the link is broken
+import { bxl, jq } from '@cardstack/bxl';
+
 @field managerName = contains(StringField, {
-  computeVia(this: Employee) {
-    return this.manager.name;
-  },
+  computeVia: bxl`Manager.Name // "Unassigned"`,
 });
 
-// ✅ SAFE — optional chaining + fallback
-@field managerName = contains(StringField, {
-  computeVia(this: Employee) {
-    return this.manager?.name ?? 'Unassigned';
-  },
+// Two links deep: either one may be missing
+@field departmentName = contains(StringField, {
+  computeVia: bxl`Manager.Department.Name // "Unknown"`,
+});
+
+// A list link derived from another link
+@field teammates = linksToMany(() => Person, {
+  computeVia: bxl`Manager.Reports // []`,
 });
 ```
 
-Chain the `?.` through every hop — each link in the chain can independently be `undefined`:
+A `linksToMany` keeps its missing elements as holes, and a formula reads each hole as `null`. Drop them with `values` before you list or count. `SUM` skips them by itself:
 
 ```ts
-// ❌ this.manager is undefined → throws; even if present, .department can be undefined
-return this.manager.department.name;
+@field memberNames = containsMany(StringField, {
+  computeVia: bxl`[Members[].Name | values]`,
+});
+
+@field totalSalary = contains(NumberField, {
+  computeVia: bxl`SUM([Members[].Salary])`,
+});
+
+// `.members | length` would count the holes too
+@field loadedCount = contains(NumberField, {
+  computeVia: bxl(jq`[.members[] | values] | length`),
+});
+```
+
+## In a getter or method
+
+JavaScript throws on the first missing link, so chain `?.` through every hop. Each link in the chain can independently be `undefined`:
+
+```ts
+// ❌ throws while `manager` is loading; even if present, `department` can be undefined
+return this.args.model.manager.department.name;
 
 // ✅ every hop guarded
-return this.manager?.department?.name ?? 'Unknown';
+return this.args.model.manager?.department?.name ?? 'Unknown';
 ```
 
-## `linksToMany` in a computed
-
-Every element can be `undefined`, so never assume `arr[i]` is a renderable card.
+Every element of a `linksToMany` can be `undefined`, so never assume `arr[i]` is a renderable card:
 
 ```ts
-// ❌ UNSAFE — `c.name` throws on the first undefined (unloaded/broken) slot
-@field memberNames = containsMany(StringField, {
-  computeVia(this: Team) {
-    return this.members.map((c) => c.name);
-  },
-});
+let members = this.args.model.members ?? [];
 
-// ✅ SAFE — `?.` in the map, then drop the empties
-@field memberNames = containsMany(StringField, {
-  computeVia(this: Team) {
-    return this.members.map((c) => c?.name).filter(Boolean);
-  },
-});
-```
+members.map((m) => m.name);                  // ❌ throws on the first missing slot
+members.map((m) => m?.name).filter(Boolean); // ✅
 
-```ts
-// ❌ UNSAFE — indexing assumes a card is there
-return this.members[0].role;
+members[0].role;           // ❌ assumes a card is there
+members[0]?.role ?? 'TBD'; // ✅
 
-// ✅ SAFE
-return this.members[0]?.role ?? 'TBD';
-```
-
-Iterating with a `== null` skip is the explicit form when you need a loop:
-
-```ts
-@field totalSalary = contains(NumberField, {
-  computeVia(this: Team) {
-    let total = 0;
-    for (let m of this.members) {
-      if (m == null) continue; // skip unloaded / broken slots
-      total += m.salary ?? 0;
-    }
-    return total;
-  },
-});
-```
-
-Filter to renderable cards before deriving a count or building a list:
-
-```ts
-// ❌ counts undefined holes too
-@field loadedCount = contains(NumberField, {
-  computeVia(this: Team) {
-    return this.members.length;
-  },
-});
-
-// ✅ counts only present cards
-@field loadedCount = contains(NumberField, {
-  computeVia(this: Team) {
-    return this.members.filter(Boolean).length;
-  },
-});
-```
-
-A computed `linksToMany` that derives from another link must guard the upstream traversal too:
-
-```ts
-// ✅ guard the upstream singular link before spreading its plural link
-@field teammates = linksToMany(() => Person, {
-  computeVia(this: Person) {
-    return this.manager?.reports ?? [];
-  },
-});
+members.length;                 // ❌ counts the holes too
+members.filter(Boolean).length; // ✅ counts only present cards
 ```
 
 ## In templates and helpers
@@ -199,6 +163,7 @@ For **fixing** a broken link (recognising the DOM placeholder, following the URL
 
 - A `linksTo` / `linksToMany` slot is `Card | undefined` — treat `undefined` as the default, present as the exception.
 - Guard during the lazy-load window, not just for "broken data": **every prerender** reads links as `undefined` first.
-- Optional-chain every hop (`a?.b?.c`), provide a fallback (`?? default`), `?.` inside `.map`, `== null` skip in loops, `.filter(Boolean)` before counting or rendering.
+- In a `computeVia` formula, a missing link is `null`: add a `//` fallback, and drop holes from a list with `values`.
+- In JavaScript, optional-chain every hop (`a?.b?.c`), provide a fallback (`?? default`), `?.` inside `.map`, `== null` skip in loops, `.filter(Boolean)` before counting or rendering.
 - Never assume `arr[i]` is renderable, and never assume `arr.length` equals the number of present cards.
 - Reach for `getRelationshipMembershipState` only when you must distinguish loading vs not-found vs error; for the common case, optional chaining is enough.

@@ -119,10 +119,10 @@ For the wider taxonomy (direct call, reactive resource, menu, typed progress, op
 
 - `organize-base-class-taxonomy` — An empty base CardDef as a query-by-type taxonomy. No `kind` field needed.
 - `organize-variant-field-dispatcher` — A FieldDef that swaps among 3–5 edit components by `configuration.variant`.
-- `organize-atomic-field-factory` — Factory `createOptionSelectField({ options, view })` returning a `class extends StringField`.
+- `organize-atomic-field-factory` — Option fields that share one editor: each field is a class written out, and `optionEditor({ name, options, view })` builds its `static edit`.
 - `organize-resource-class-data-loader` — Resource subclass with a **boxed** constructor (`{ ctor, fields }`) to side-step Glimmer's `{{...}}` auto-binding bug.
 - `organize-lru-cached-parser` — Generic `LruCache<K,V>` using `Map`-insertion-order eviction.
-- `organize-recursive-fielddef` — Self-referential nested structures with `@field replies = containsMany(() => CommentThread)`. The lazy arrow is the required syntax for threaded comments, org charts, file trees, and nested categories.
+- `organize-recursive-fielddef` — Self-referential nested structures with `@field replies = containsMany(CommentThread)`, the class containing itself by name. For threaded comments, org charts, file trees, and nested categories.
 - `organize-sensitive-stub-pair` — Sensitive full record + safe operational stub kept in sync via a projection Command. Full record owns the link to the stub; app surfaces link to the stub. A `syncIssues` getter surfaces drift in the UI. Use for school/HR records, healthcare charts, any private-vs-public projection.
 - `organize-typed-activity-feed` — Base `FeedEntry` CardDef + N specialized subclasses (Academic / Behavioral / Social / …) sharing common chrome. Queries against the base get mixed-type streams; queries against a subclass get filtered streams. Replaces single-Entry-with-giant-`kind`-enum + conditional rendering shapes.
 

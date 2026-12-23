@@ -1,7 +1,7 @@
 import { CardDef, field, contains, Component } from '@cardstack/base/card-api';
 import StringField from '@cardstack/base/string';
 import MarkdownField from '@cardstack/base/markdown';
-import { expression } from '@cardstack/bxl';
+import { bxl } from '@cardstack/bxl';
 
 // 🧩 PATTERN: Theme-first workflow.
 //
@@ -22,9 +22,7 @@ export class BlogPost extends CardDef {
   // The canonical cardTitle override — respects user-entered cardInfo.name first,
   // then falls back to the primary field, then to the default.
   @field cardTitle = contains(StringField, {
-    computeVia: expression(
-      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, TRIM(Headline), "Untitled " & cardDisplayName()))',
-    ),
+    computeVia: bxl`IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, TRIM(Headline), "Untitled " & cardDisplayName()))`,
   });
 
   static isolated = class extends Component<typeof BlogPost> {

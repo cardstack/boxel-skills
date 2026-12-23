@@ -27,7 +27,7 @@ The base CardDef declares the common surface:
 - `aiInterpretation = contains(MarkdownField)` — optional structured/AI-summarized version
 - `isAIGenerated = contains(BooleanField)`
 - `relatedGoals = linksToMany(GoalCard)` — domain-specific cross-link
-- Computed: `timeAgo`, `cardTitle`
+- `cardTitle`, a computed field, and `timeAgo`, a getter
 
 The base owns the `isolated` / `embedded` / `fitted` views — the chrome of "who, when, what category, content" with appropriate format-density. Subclasses override only the body slot where their specialized fields go.
 
@@ -48,6 +48,7 @@ import StringField from '@cardstack/base/string';
 import BooleanField from '@cardstack/base/boolean';
 import DatetimeField from '@cardstack/base/datetime';
 import MarkdownField from '@cardstack/base/markdown';
+import { bxl } from '@cardstack/bxl';
 
 import { FeedCategory, /* domain enums */ } from './enums';
 import { Subject } from './subject';
@@ -69,25 +70,21 @@ export class FeedEntry extends CardDef {
 
   @field relatedGoals = linksToMany(() => Goal);
 
-  @field timeAgo = contains(StringField, {
-    computeVia: function (this: FeedEntry) {
-      if (!this.timestamp) return '';
-      const diffMs = Date.now() - new Date(this.timestamp).getTime();
-      const m = Math.floor(diffMs / 60_000);
-      if (m < 1) return 'just now';
-      if (m < 60) return `${m}m ago`;
-      const h = Math.floor(m / 60);
-      if (h < 24) return `${h}h ago`;
-      return `${Math.floor(h / 24)}d ago`;
-    },
-  });
+  // A getter, not a field: it depends on the current time, and a field's
+  // value is stored when the card is indexed.
+  get timeAgo() {
+    if (!this.timestamp) return '';
+    const diffMs = Date.now() - new Date(this.timestamp).getTime();
+    const m = Math.floor(diffMs / 60_000);
+    if (m < 1) return 'just now';
+    if (m < 60) return `${m}m ago`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h}h ago`;
+    return `${Math.floor(h / 24)}d ago`;
+  }
 
   @field cardTitle = contains(StringField, {
-    computeVia: function (this: FeedEntry) {
-      const cat = this.category?.value || 'Entry';
-      const subj = this.subject?.displayName || 'Unknown';
-      return `${cat}: ${subj}`;
-    },
+    computeVia: bxl`IF(LEN(TRIM(Category)) > 0, Category, "Entry") & ": " & IF(LEN(TRIM(Subject.DisplayName)) > 0, Subject.DisplayName, "Unknown")`,
   });
 
   static isolated = class Isolated extends Component<typeof this> {
@@ -217,7 +214,7 @@ The `category` enum is a denormalization of the type — it makes some filter sh
 
 ## Source
 
-- An `activity-feed.gts` card in the workspace, ~479 lines including base + 4 subclasses (Academic / Behavioral / Social / Curriculum), the timeAgo + cardTitle computations, and full `isolated` template chrome on the base.
+- An `activity-feed.gts` card in the workspace, ~479 lines including base + 4 subclasses (Academic / Behavioral / Social / Curriculum), `timeAgo` and `cardTitle`, and full `isolated` template chrome on the base.
 - Common shape across multiple realms in the workspace that model journals / streams / typed event logs.
 
 ## See also

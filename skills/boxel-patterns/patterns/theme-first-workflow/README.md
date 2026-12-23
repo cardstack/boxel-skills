@@ -69,9 +69,7 @@ The relationship key is **`cardInfo.theme`** with a literal dot — not nested `
 ```gts
 // Task inherits Project's theme by default; cardInfo.theme overrides
 @field cardTheme = linksTo(() => Theme, {
-  computeVia: function (this: Task) {
-    return this.cardInfo?.theme ?? this.project?.cardTheme ?? null;
-  },
+  computeVia: bxl`CardInfo.Theme // Project.CardTheme`,
 });
 ```
 

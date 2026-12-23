@@ -15,13 +15,11 @@ The canonical order is:
 2. Else use the primary field.
 3. Else a fallback: usually `Untitled <DisplayName>`, or any string that suits the card.
 
-**Recipe shape:** a BXL formula, with `import { expression } from '@cardstack/bxl';`. `<PrimaryField>` is the field's name in PascalCase (`headline` → `Headline`).
+**Recipe shape:** a BXL formula, with `import { bxl } from '@cardstack/bxl';`. `<PrimaryField>` is the field's name in PascalCase (`headline` → `Headline`).
 
 ```gts
 @field cardTitle = contains(StringField, {
-  computeVia: expression(
-    'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(<PrimaryField>)) > 0, <PrimaryField>, "Untitled " & cardDisplayName()))',
-  ),
+  computeVia: bxl`IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(<PrimaryField>)) > 0, <PrimaryField>, "Untitled " & cardDisplayName()))`,
 });
 ```
 
@@ -29,9 +27,7 @@ For multi-field composition, `TEXTJOIN` with `TRUE` skips blank parts:
 
 ```gts
 @field cardTitle = contains(StringField, {
-  computeVia: expression(
-    'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TEXTJOIN(" ", TRUE, TRIM(FirstName), TRIM(LastName))) > 0, TEXTJOIN(" ", TRUE, TRIM(FirstName), TRIM(LastName)), "Untitled " & cardDisplayName()))',
-  ),
+  computeVia: bxl`IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TEXTJOIN(" ", TRUE, TRIM(FirstName), TRIM(LastName))) > 0, TEXTJOIN(" ", TRUE, TRIM(FirstName), TRIM(LastName)), "Untitled " & cardDisplayName()))`,
 });
 ```
 
@@ -41,10 +37,7 @@ For multi-field composition, `TEXTJOIN` with `TRUE` skips blank parts:
 
 ```gts
 @field cardDescription = contains(StringField, {
-  computeVia: function (this: Recipe) {
-    if (this.cardInfo?.summary?.trim()?.length) return this.cardInfo.summary;
-    return `${this.totalTime} · ${this.servings} servings`;
-  },
+  computeVia: bxl`IF(LEN(TRIM(CardInfo.Summary)) > 0, CardInfo.Summary, TEXTJOIN(" · ", TRUE, IF(TotalMinutes > 0, TotalMinutes & " min", ""), IF(Servings > 0, Servings & " servings", "")))`,
 });
 ```
 
@@ -54,7 +47,7 @@ For multi-field composition, `TEXTJOIN` with `TRUE` skips blank parts:
 - **Prefer `"Untitled " & cardDisplayName()` to a hard-coded "Untitled …" string** — the `displayName` is set on the class and benefits from subclass overrides.
 - **Don't reference computed fields in the computation.** Reading `CardTitle` (your own override) from within the formula creates a circular dependency. Use the raw fields (`Headline`, etc.) directly.
 - **You can override `cardDescription`, `cardThumbnailURL`, and `cardTheme` the same way.** The base class only provides default pass-throughs.
-- **For singleton-ish cards** where the title is conceptually fixed (`Blackjack`, `WeeklyDigest`), a static return is fine: `computeVia: function () { return 'Blackjack'; }`. But this is the exception.
+- **For singleton-ish cards** where the title is conceptually fixed (`Blackjack`, `WeeklyDigest`), a fixed title is fine: `` computeVia: bxl`"Blackjack"` ``. But this is the exception.
 
 **Source:** `boxel-catalog/blog-app/blog-post.gts` (primary-field-first form), `boxel-catalog/4b6602-wine-cellar-card-definition/wine-bottle.gts` (cardInfo-first form), `boxel-catalog/673fb6-blackjack-cardgame-definition/blackjack.gts` (static form). The base definition is `packages/base/card-api.gts:2905`.
 

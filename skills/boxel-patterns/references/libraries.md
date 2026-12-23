@@ -144,11 +144,12 @@ import { modifier } from 'ember-modifier';
 ### `@cardstack/bxl` — expression language for computed fields
 
 ```ts
-import { expression, fx, jq } from '@cardstack/bxl';
+import { bxl, fx, jq } from '@cardstack/bxl';
 ```
 
-Nothing needs hosting in the workspace. `expression()` returns a function shaped
-for `computeVia`; `fx` and `jq` are the two source tags. Writing the expressions
+Nothing needs hosting in the workspace. `` bxl`…` `` is the value of a field's
+`computeVia`; `fx` and `jq` tag the source when `bxl(…)` is called with options
+or with plain jq. Writing the expressions
 themselves — tag choice, what the `derive` profile refuses, aggregation over
 linked collections, and the traps that yield a plausible wrong value — is
 `bxl-authoring`.
@@ -207,7 +208,7 @@ Audio cards can also reach for the browser's built-in `AudioContext` directly �
 | `FittedCard`, `CardContainer`, helpers, icons | 2 | `@cardstack/boxel-ui/{components,helpers,icons/*}` |
 | `KanbanPlane`, `KanbanPlacement`, drag/drop board helpers | 2 | `@cardstack/boxel-ui/components` |
 | Any host command (`ai-assistant`, `switch-submode`, etc.) | 2 | `@cardstack/boxel-host/tools/<name>` |
-| `expression`, `fx`, `jq` for a `computeVia` formula | 2 | `@cardstack/bxl` |
+| `bxl`, `fx`, `jq` for a `computeVia` formula | 2 | `@cardstack/bxl` |
 | `{{motion}}`, `Presence`, `LayoutGroup`, `motionValue`, `animate` | 2 | `glimmer-motion` — see `card-motion` |
 | `Choreo`, `beacon` (sequenced scenes) | 2 | `@cardstack/choreo` — see `card-motion` |
 | `restartableTask` | 2 | `ember-concurrency` |
