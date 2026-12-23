@@ -1,6 +1,6 @@
 ---
 name: bxl-authoring
-description: 'Use when writing or reviewing a BXL expression in a Boxel card — a computeVia built from the bxl`…` tag or expression(), the fx / jq tags, spreadsheet-formula fields, aggregations over linked or query-backed collections. Covers which tag to reach for, what the derive profile refuses outright, the silent traps (a stream where an aggregate was meant, jq interpolation in a plain string, & on a blank field, dates and "today"), and why an indexed computed can differ from the one the viewer sees. Activates on bxl`…`, expression(, fx`…`, jq`…`, "BXL", "formula field", "computed field with Excel functions", "sum the linked cards".'
+description: 'Use when writing or reviewing a BXL expression in a Boxel card — a computeVia built from the bxl`…` tag, bxl.with({ … }) or expression(), the fx / jq tags, spreadsheet-formula fields, aggregations over linked or query-backed collections. Covers which tag to reach for, what the derive profile refuses outright, the silent traps (a stream where an aggregate was meant, jq interpolation in a plain string, & on a blank field, dates and "today"), and why an indexed computed can differ from the one the viewer sees. Covers sharing def helpers between modules with bxl.with. Activates on bxl`…`, bxl.with(, expression(, fx`…`, jq`…`, "BXL", "formula field", "computed field with Excel functions", "sum the linked cards".'
 boxel:
   kind: skill
 ---
@@ -108,6 +108,60 @@ the body's `Subtotal` is `50`, even on a card with a Subtotal field, while
 `DiscountPercent`, which isn't a parameter, reads the card as usual. Spell the
 parameter in the body exactly as the parameter list declares it: with a
 parameter `subtotal`, a body that writes `Subtotal` reads the field.
+
+### Sharing a helper between cards
+
+A helper several cards need lives in its own module, as an exported `fx` or
+`jq` literal that holds one `def`, exported under the def's name. A formula
+that calls it passes it with `bxl.with({ … })`, which returns the same tag and
+call with those helpers in scope:
+
+```ts
+// money.gts
+import { fx } from '@cardstack/bxl';
+export const netOf = fx`def netOf(amount; pct): amount - amount * pct / 100;`;
+export const clampMin = fx`def clampMin(val; floor): IF(val < floor, floor, val);`;
+
+// invoice.gts
+import { bxl, jq } from '@cardstack/bxl';
+import { clampMin, netOf } from './money';
+
+@field total = contains(NumberField, {
+  computeVia: bxl.with({ netOf })`netOf(Subtotal; DiscountPercent)`,
+});
+@field flooredTotal = contains(NumberField, {
+  computeVia: bxl.with({ clampMin, netOf })`clampMin(netOf(Subtotal; DiscountPercent); 0)`,
+});
+@field badge = contains(BadgeField, {
+  computeVia: bxl.with({ netOf })(
+    jq`{ label: (if netOf(.subtotal; .discountPercent) > 1000 then "Large" else "Standard" end) }`,
+    { as: BadgeField },
+  ),
+});
+```
+
+- **Only the helpers passed to `with` are in scope.** A call to any other name
+  that isn't a builtin throws when the card module loads. A helper that calls
+  another helper reaches it only when the formula passes both, so pass every
+  helper the formula reaches, not just the one it calls.
+- **Each key is the helper's `def` name.** `bxl.with({ net: netOf })` throws;
+  a namespace import is passed under the def name,
+  `bxl.with({ netOf: money.netOf })`. Inside a formula, `money.netOf` is a
+  field path, never a helper.
+- **Don't name a helper after an Excel function.** `sum`, `round`, `value`
+  and the like reach the builtin from a readable formula, so `bxl.with`
+  refuses them; call it `lineSum` or `roundTo`.
+- **Separate parameters with `;`.** A helper is a jq `def`, so
+  `netOf(Subtotal; DiscountPercent)`, not `netOf(Subtotal, DiscountPercent)`.
+- **The `derive` rules cover every helper.** A banned call inside an imported
+  helper is refused like one in the formula, and so are two helpers in
+  different modules that call each other.
+- **Parameters shadow builtins too,** so `floor` above is the argument, not
+  the `floor` function. A parameter spelled like a call `derive` refuses,
+  such as `now`, is refused like the call.
+
+`bxl.with` takes only helpers: a string or a compute function there is a type
+error. Write a helper used by one card inline in its formula instead.
 
 The boundary is determinism: a derived value comes from the record snapshot, not
 from the clock, the viewer, or the request. It is computed once server-side and
@@ -441,7 +495,10 @@ whitespace, so it can't stand in for `this.headline?.trim() ||`.
    has `{ as: … }`.
 7. A readable formula with no options is the tag, `` bxl`…` ``, not
    ``expression(fx`…`)``, and no tag holds a JavaScript `${…}`.
-8. Every function name is spelled the way the catalog spells it — a typo indexes
+8. A helper shared between cards is an exported `def` literal named for its
+   def, and every formula that calls it passes it, and every helper it calls,
+   with `bxl.with({ … })`.
+9. Every function name is spelled the way the catalog spells it — a typo indexes
    as an error, not as a blank.
 
 ## Where these rules are pinned
@@ -463,8 +520,8 @@ place to check a detail or add a case:
 - `packages/host/tests/integration/bxl-cyclic-graph-test.gts` — the `{ id }`
   clip and structural operations across a cycle.
 - `packages/bxl/tests/boxel/` — null tolerance, tag dispatch, the `\(…)`
-  preservation rule, sentinel catching, and `as` materialization over plain
-  objects.
+  preservation rule, sentinel catching, `as` materialization over plain
+  objects, and `bxl.with` helper scope (`expression-factory.ts` §11c).
 - `packages/bxl/docs/` — `syntax-modes.md` (call-site modes), `profiles.md`
   (the `derive` contract), `formulas.md` (the Excel matrix),
   `realm-composition.md` (threading inputs into child field defs).
