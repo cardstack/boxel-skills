@@ -1,6 +1,6 @@
 ---
 name: card-definition-syntax
-description: 'Use when writing, editing or reviewing a CardDef or FieldDef in a .gts module: its extends, @field declarations and their options, computeVia formulas, enumField, static displayName and icon, primitive fields and @operation declarations. Says which forms the platform can read without running the module, which it rejects, and the fix for each. Activates on a reason code such as js-compute, bxl-string-form, class-factory, non-literal-extends, non-reference-type, unknown-option or derive-call-banned, on "computed field", "computeVia function", "mixin", "field factory", and on "why is this definition rejected".'
+description: 'Use when writing, editing or reviewing a CardDef or FieldDef in a .gts module: its extends, @field declarations and their options, computeVia formulas, enumField, static displayName and icon, primitive fields and @operation declarations. Says which forms the platform can read without running the module, which it rejects, and the fix for each. Activates on a reason code such as js-compute, bxl-string-form, class-factory, non-literal-extends, non-reference-type, unknown-option or derive-call-banned, on a `@cardstack/boxel/definition-syntax` lint message, on "computed field", "computeVia function", "mixin", "field factory", and on "why is this definition rejected".'
 boxel:
   kind: skill
 ---
@@ -22,6 +22,20 @@ This skill describes **stage 1**. The browser still indexes every card, lint rep
 | 3. Node only        | Its cards become error rows, which keep showing their last indexed values. | Reports an error |
 
 The realm server never refuses to save a module because of its syntax, in any stage. When you edit a module that already uses a rejected form, change the definitions the request touches and mention the rest.
+
+One setting, `INDEXING_STAGE`, holds the stage for an environment: `shadow` (stage 1, and the default when it isn't set), `browser-fallback` (stage 2) or `node-only` (stage 3). Lint takes its severity from it. Whoever runs the environment sets it, so don't change it to silence a message.
+
+## Reading a lint message
+
+From stage 2 on, lint reports these codes through the realm server's `_lint` endpoint, which the Boxel CLI and code mode call, and in an editor whose own environment sets `INDEXING_STAGE` to that stage. In stage 1, or in an editor where it isn't set, lint reports none, so a clean lint says nothing about whether a definition uses the allowed forms. A save that succeeds doesn't either: the realm server never checks, and not every tool that saves a module shows these messages.
+
+A message comes from the ESLint rule `@cardstack/boxel/definition-syntax`. It says what to change, then gives the reason code and a link to the code's entry:
+
+> `computeVia` must be a BXL formula written here with `bxl`, not a function, a constant or a bare `fx` or `jq` literal. (js-compute: https://github.com/cardstack/boxel/blob/main/docs/card-definition-syntax.md#js-compute)
+
+- **To fix one,** find its code under [Reason codes](#reason-codes) and follow the entry's **Fix**. The link goes to the same entry in Boxel's own reference. Don't disable the rule: that hides the message, and the form is still rejected.
+- **Some codes never appear in lint,** in any stage, because the rule reads one module at a time and doesn't check what a formula says: `non-realm-definition`, `unknown-serializer`, `bxl-syntax`, `with-key-mismatch`, `unknown-helper`, `recursive-helper`, and those that start with `helper-` or `derive-`. Nor does it report `bxl-options` for an `as` that names a class the formula can't use. Check for these yourself.
+- **"Card definition syntax wasn't checked"** means the Node running ESLint couldn't load the rule's parser. It says nothing about the card.
 
 ## At a glance
 
