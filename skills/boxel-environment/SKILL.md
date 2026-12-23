@@ -35,7 +35,7 @@ If you find yourself about to say you lack a tool, or asking the user to switch 
 ├─ B) DATA  (card content, field values)              → Step 4
 ├─ C) SEARCH / FIND                                   → Step 5
 ├─ D) NAVIGATE                                        → Step 6
-├─ E) QUESTION about Boxel itself (Claude Code, publishing, credits) → answer from references/questions-about-boxel.md; only credits take a call (`room.credits()`)
+├─ E) QUESTION about Boxel itself (Claude Code, publishing, credits) → answer from references/questions-about-boxel.md; only credits take a call (`room.credits()`), and mounting at a host URL takes a `run-realm-code` script in the workspace (Step 6)
 └─ F) LATER (work Boxel does at a later time, once or again and again: "an hour from now", "every Monday", "keep these cards in step with my GitHub repo"; or Preview, run or switch on an automation the workspace holds) → an automation: read [`../automation-authoring/SKILL.md`](../automation-authoring/SKILL.md)
 ```
 
@@ -96,7 +96,9 @@ Which `realm.*` call creates or edits a card, file naming, and path rules: `refe
 │   ├─ Switch to code                → `realm.ui.switchSubmode('code')`, or `realm.ui.openFile(path)` to open a file, in a `run-realm-code` script in that file's realm
 │   ├─ Open workspace                → `realm.ui.openWorkspace()` in a `run-realm-code` script in that workspace
 │   ├─ Create workspace              → `run-realm-code` with `realm.workspaces.create` (opens the new workspace when the run ends; report its URL)
-│   └─ Delete workspace              → `run-realm-code` with `realm.workspaces.delete` (permanent; confirm with the user first)
+│   ├─ Delete workspace              → `run-realm-code` with `realm.workspaces.delete` (permanent; confirm with the user first)
+│   ├─ Mount at a host URL           → `run-realm-code` with `realm.hostURLs.mount` (only where Host mode shows **Host URLs**; report the returned `url`)
+│   └─ Unmount from a host URL       → `run-realm-code` with `realm.hostURLs.unmount` (a site name is freed for anyone; say so first)
 ├─ CODE MODE:
 │   ├─ Create or edit a file         → `run-realm-code`. Never ask to open a file the tab already shows — the last tool result's `context.codeMode.currentFile` tells you where you are
 │   ├─ Preview card + module         → `realm.ui.previewFormat(cardPath, format)` in a `run-realm-code` script
@@ -104,6 +106,8 @@ Which `realm.*` call creates or edits a card, file naming, and path rules: `refe
 │   ├─ Switch to interact            → `realm.ui.switchSubmode('interact')` in a `run-realm-code` script
 │   ├─ Create workspace              → `run-realm-code` with `realm.workspaces.create` (opens the new workspace when the run ends; report its URL)
 │   ├─ Delete workspace              → `run-realm-code` with `realm.workspaces.delete` (permanent; confirm with the user first)
+│   ├─ Mount at a host URL           → `run-realm-code` with `realm.hostURLs.mount` (only where Host mode shows **Host URLs**; report the returned `url`)
+│   ├─ Unmount from a host URL       → `run-realm-code` with `realm.hostURLs.unmount` (a site name is freed for anyone; say so first)
 │   └─ Open workspace                → `realm.ui.openWorkspace()` in a `run-realm-code` script in that workspace (⚠️ lands in interact mode — to change realm and stay in code mode, `realm.ui.openFile` in a script in that realm)
 └─ EITHER MODE:
     └─ Toggle mode                   → `realm.ui.switchSubmode` in a `run-realm-code` script
@@ -131,7 +135,7 @@ Always-relevant — read these together, first:
 - [`references/user-environment-awareness.md`](references/user-environment-awareness.md) — Parse workspace, mode, open cards from each message.
 
 By task:
-- [`references/questions-about-boxel.md`](references/questions-about-boxel.md) — Answering a user's questions about Boxel itself: working from Claude Code (boxel-cli and its plugin), publishing a workspace (where it can go, republishing, what blocks it, no domain of your own), and where credit answers come from.
+- [`references/questions-about-boxel.md`](references/questions-about-boxel.md) — Answering a user's questions about Boxel itself: working from Claude Code (boxel-cli and its plugin), publishing a workspace (where it can go, republishing, what blocks it, no domain of your own), mounting a workspace at a host URL where host URLs are on, and where credit answers come from.
 - [`references/searching-and-querying.md`](references/searching-and-querying.md) — Query syntax for finding cards with `realm.cards.search`.
 - [`references/card-tool-selection.md`](references/card-tool-selection.md) — Which `realm.*` call creates or edits a card.
 - [`references/workflows-and-orchestration.md`](references/workflows-and-orchestration.md) — Multi-step and multi-realm patterns (migrations, bulk operations, reading or copying between realms).
