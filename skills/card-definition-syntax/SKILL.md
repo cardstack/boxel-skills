@@ -27,7 +27,7 @@ One setting, `INDEXING_STAGE`, holds the stage for an environment: `shadow` (sta
 
 ## Reading a lint message
 
-From stage 2 on, lint reports these codes in an editor and through the realm server's `_lint` endpoint, which the Boxel CLI and code mode call. In stage 1 it reports none, so a clean lint says nothing about whether a definition uses the allowed forms.
+From stage 2 on, lint reports these codes through the realm server's `_lint` endpoint, which the Boxel CLI and code mode call, and in an editor whose own environment sets `INDEXING_STAGE` to that stage. In stage 1, or in an editor where it isn't set, lint reports none, so a clean lint says nothing about whether a definition uses the allowed forms. A save that succeeds doesn't either: the realm server never checks, and not every tool that saves a module shows these messages.
 
 A message comes from the ESLint rule `@cardstack/boxel/definition-syntax`. It says what to change, then gives the reason code and a link to the code's entry:
 
