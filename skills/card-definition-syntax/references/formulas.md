@@ -410,7 +410,7 @@ import { discount } from './money';
 export class Order extends CardDef {
   @field price = contains(NumberField);
   @field net = contains(NumberField, {
-    computeVia: bxl.with({ discount })`discount(Price; 10)`,
+    computeVia: bxl.with({ netOf: discount })`netOf(Price; 10)`,
   });
 }
 ```
@@ -419,7 +419,7 @@ export class Order extends CardDef {
 
 ### `helper-not-one-def`
 
-A helper literal holds one `def` and nothing after it. Anything else passed as a helper, such as a function or a value from an npm package, gets this code too.
+A helper literal holds one `def` and nothing after it. Anything else imported by name and passed as a helper, such as a function or a value from an npm package, gets this code too. A function written in the card's own module gets `with-not-literal`.
 
 **Allowed**
 

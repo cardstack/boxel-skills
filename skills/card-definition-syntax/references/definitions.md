@@ -189,7 +189,7 @@ export class Invoice extends CardDef {
 }
 ```
 
-**Fix:** write the whole name as one string. For an `enumField`, write its second argument out as an object literal. Its `options` can still be a variable.
+**Fix:** write the whole name as one string. For an `enumField`, write its second argument out as an object literal. Its `options` can still be a variable. If the code comes from a parent class, fix the parent's name.
 
 ### `non-literal-icon`
 

@@ -94,45 +94,45 @@ Each rejected form has one code. Its entry has the rule, an allowed example, a r
 
 ### Names, classes and fields: [`references/definitions.md`](references/definitions.md)
 
-| Code                                                                               | What is rejected                                                          |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [`platform-name-not-static`](references/definitions.md#platform-name-not-static)   | `field`, `contains`, `bxl` and the like stored, passed around or wrapped  |
-| [`non-literal-extends`](references/definitions.md#non-literal-extends)             | `extends` with a mixin call or other expression                           |
-| [`class-factory`](references/definitions.md#class-factory)                         | A definition returned by a function other than `enumField`                |
-| [`non-realm-definition`](references/definitions.md#non-realm-definition)           | A parent or field type from npm, a CDN or an app module                   |
-| [`non-literal-display-name`](references/definitions.md#non-literal-display-name)   | A `displayName` that isn't a string literal                               |
-| [`non-literal-icon`](references/definitions.md#non-literal-icon)                   | An `icon` that isn't the name of a component                              |
-| [`field-initializer`](references/definitions.md#field-initializer)                 | A `@field` whose value isn't a direct `contains` or `linksTo` style call  |
-| [`non-reference-type`](references/definitions.md#non-reference-type)               | A field type that isn't a class's name, such as `contains(() => Name)`    |
-| [`options-not-literal`](references/definitions.md#options-not-literal)             | Field options in a variable or with a spread                              |
-| [`unknown-option`](references/definitions.md#unknown-option)                       | A field option the platform doesn't have, such as `required`              |
-| [`non-literal-option`](references/definitions.md#non-literal-option)               | A constant, call or `${…}` in `searchable`, `query`, `description`, `eager` |
-| [`non-literal-serializer`](references/definitions.md#non-literal-serializer)       | A `[fieldSerializer]` that isn't a string literal                         |
-| [`unknown-serializer`](references/definitions.md#unknown-serializer)               | A `[fieldSerializer]` the platform doesn't have                           |
-| [`serializer-override`](references/definitions.md#serializer-override)             | `[serialize]`, `[deserialize]`, `[queryableValue]` or `[formatQuery]`     |
-| [`operation-form`](references/definitions.md#operation-form)                       | An `@operation` that isn't plain data                                     |
+| Code                                                                             | What is rejected                                                            |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [`platform-name-not-static`](references/definitions.md#platform-name-not-static) | `field`, `contains`, `bxl` and the like stored, passed around or wrapped    |
+| [`non-literal-extends`](references/definitions.md#non-literal-extends)           | `extends` with a mixin call or other expression                             |
+| [`class-factory`](references/definitions.md#class-factory)                       | A definition returned by a function other than `enumField`                  |
+| [`non-realm-definition`](references/definitions.md#non-realm-definition)         | A parent or field type from npm, a CDN or an app module                     |
+| [`non-literal-display-name`](references/definitions.md#non-literal-display-name) | A `displayName` that isn't a string literal, on the class or one it extends |
+| [`non-literal-icon`](references/definitions.md#non-literal-icon)                 | An `icon` that isn't the name of a component                                |
+| [`field-initializer`](references/definitions.md#field-initializer)               | A `@field` whose value isn't a direct `contains` or `linksTo` style call    |
+| [`non-reference-type`](references/definitions.md#non-reference-type)             | A field type that isn't a class's name, such as `contains(() => Name)`      |
+| [`options-not-literal`](references/definitions.md#options-not-literal)           | Field options in a variable or with a spread                                |
+| [`unknown-option`](references/definitions.md#unknown-option)                     | A field option the platform doesn't have, such as `required`                |
+| [`non-literal-option`](references/definitions.md#non-literal-option)             | A constant, call or `${…}` in `searchable`, `query`, `description`, `eager` |
+| [`non-literal-serializer`](references/definitions.md#non-literal-serializer)     | A `[fieldSerializer]` that isn't a string literal                           |
+| [`unknown-serializer`](references/definitions.md#unknown-serializer)             | A `[fieldSerializer]` the platform doesn't have                             |
+| [`serializer-override`](references/definitions.md#serializer-override)           | `[serialize]`, `[deserialize]`, `[queryableValue]` or `[formatQuery]`       |
+| [`operation-form`](references/definitions.md#operation-form)                     | An `@operation` that isn't plain data                                       |
 
 ### Formulas and helpers: [`references/formulas.md`](references/formulas.md)
 
-| Code                                                                                              | What is rejected                                              |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| [`js-compute`](references/formulas.md#js-compute)                                                 | A JavaScript function as `computeVia`                         |
-| [`bxl-string-form`](references/formulas.md#bxl-string-form)                                       | `bxl('…')`, `expression(…)`, `expr(…)`                        |
-| [`bxl-interpolation`](references/formulas.md#bxl-interpolation)                                   | `${…}` or `+` building a formula                              |
-| [`bxl-options`](references/formulas.md#bxl-options)                                               | Any formula option but `as`                                   |
-| [`bxl-syntax`](references/formulas.md#bxl-syntax)                                                 | A formula that doesn't parse                                  |
-| [`with-not-literal`](references/formulas.md#with-not-literal)                                     | `bxl.with` given a spread, a variable or a later helper       |
-| [`unknown-helper`](references/formulas.md#unknown-helper)                                         | A call to a function that is neither built in nor passed      |
-| [`with-key-mismatch`](references/formulas.md#with-key-mismatch)                                   | A `bxl.with` key that isn't the helper's `def` name           |
-| [`helper-name-mismatch`](references/formulas.md#helper-name-mismatch)                             | A helper exported under another name than its `def`            |
-| [`helper-not-one-def`](references/formulas.md#helper-not-one-def)                                 | A helper literal with more than one `def`                     |
-| [`helper-shadows-builtin`](references/formulas.md#helper-shadows-builtin)                         | A helper with a built-in function's name                      |
-| [`recursive-helper`](references/formulas.md#recursive-helper)                                     | A helper that calls itself                                    |
-| [`derive-call-banned`](references/formulas.md#derive-call-banned)                                 | `NOW()`, `TODAY()`, `RAND()`, `env`, `error` and the like     |
-| [`derive-context-banned`](references/formulas.md#derive-context-banned)                           | `@User`, `$new`, `$old`                                       |
-| [`derive-try-banned`](references/formulas.md#derive-try-banned)                                   | `try` and `try … catch`                                       |
-| [`derive-assignment-banned`](references/formulas.md#derive-assignment-banned)                     | jq's `=`, `\|=`, `+=`                                         |
-| [`derive-recursive-descent-banned`](references/formulas.md#derive-recursive-descent-banned)       | jq's `..`                                                     |
-| [`derive-control-flow-banned`](references/formulas.md#derive-control-flow-banned)                 | `label` and `break`                                           |
-| [`derive-format-banned`](references/formulas.md#derive-format-banned)                             | `@json`, `@csv`, `@uri` and other format filters              |
-| [`derive-def-recursive`](references/formulas.md#derive-def-recursive)                             | A `def` inside a formula that calls itself                    |
+| Code                                                                                        | What is rejected                                                                          |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [`js-compute`](references/formulas.md#js-compute)                                           | A JavaScript function as `computeVia`                                                     |
+| [`bxl-string-form`](references/formulas.md#bxl-string-form)                                 | `bxl('…')`, `expression(…)`, `expr(…)`                                                    |
+| [`bxl-interpolation`](references/formulas.md#bxl-interpolation)                             | `${…}` or `+` building a formula                                                          |
+| [`bxl-options`](references/formulas.md#bxl-options)                                         | Any formula option but `as`, or an `as` class that is neither exported nor a field's type |
+| [`bxl-syntax`](references/formulas.md#bxl-syntax)                                           | A formula that doesn't parse                                                              |
+| [`with-not-literal`](references/formulas.md#with-not-literal)                               | `bxl.with` given a spread, a variable or a later helper                                   |
+| [`unknown-helper`](references/formulas.md#unknown-helper)                                   | A call to a function that is neither built in nor passed                                  |
+| [`with-key-mismatch`](references/formulas.md#with-key-mismatch)                             | A `bxl.with` key that isn't the helper's `def` name                                       |
+| [`helper-name-mismatch`](references/formulas.md#helper-name-mismatch)                       | A helper exported under another name than its `def`                                       |
+| [`helper-not-one-def`](references/formulas.md#helper-not-one-def)                           | An imported helper that isn't a literal holding exactly one `def`                         |
+| [`helper-shadows-builtin`](references/formulas.md#helper-shadows-builtin)                   | A helper with a built-in function's name                                                  |
+| [`recursive-helper`](references/formulas.md#recursive-helper)                               | A helper that calls itself                                                                |
+| [`derive-call-banned`](references/formulas.md#derive-call-banned)                           | `NOW()`, `TODAY()`, `RAND()`, `env`, `error` and the like                                 |
+| [`derive-context-banned`](references/formulas.md#derive-context-banned)                     | `@User`, `$new`, `$old`                                                                   |
+| [`derive-try-banned`](references/formulas.md#derive-try-banned)                             | `try` and `try … catch`                                                                   |
+| [`derive-assignment-banned`](references/formulas.md#derive-assignment-banned)               | jq's `=`, `\|=`, `+=`                                                                     |
+| [`derive-recursive-descent-banned`](references/formulas.md#derive-recursive-descent-banned) | jq's `..`                                                                                 |
+| [`derive-control-flow-banned`](references/formulas.md#derive-control-flow-banned)           | `label` and `break`                                                                       |
+| [`derive-format-banned`](references/formulas.md#derive-format-banned)                       | `@json`, `@csv`, `@uri` and other format filters                                          |
+| [`derive-def-recursive`](references/formulas.md#derive-def-recursive)                       | A `def` inside a formula that calls itself                                                |
