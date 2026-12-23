@@ -17,7 +17,7 @@ Two warnings belong in the answer:
 
 ## Publishing a workspace
 
-The workspace's owner publishes; the assistant can't. Publishing is in Host mode, which the user opens from the mode menu (a `run-realm-code` script switches only between interact and code mode). Host mode shows the workspace as visitors will see it, so it is also where to check the site before publishing. There, **Publish Site** opens a dialog, "Where to?", with a checkbox for each place the workspace can go, and **Publish to selected domains** publishes to the ones checked:
+The workspace's owner publishes; the assistant can't. (Where host URLs are on, the assistant can mount the workspace at a host URL instead: see *Mounting a workspace at a host URL* below.) Publishing is in Host mode, which the user opens from the mode menu (a `run-realm-code` script switches only between interact and code mode). Host mode shows the workspace as visitors will see it, so it is also where to check the site before publishing. There, **Publish Site** opens a dialog, "Where to?", with a checkbox for each place the workspace can go, and **Publish to selected domains** publishes to the ones checked:
 
 - **Your Boxel Space:** `<username>.boxel.space/<workspace>`. Dots in the username become hyphens (`first.last` → `first-last.boxel.space`), and `<workspace>` is the last part of the workspace's URL, in lower case, not its display name.
 - **Unlisted Link:** an address with a random path, for sharing with people who have the link. Until it is published, **New link** picks a different path.
@@ -39,6 +39,10 @@ Each place has its own **Unpublish**.
 - **Host isn't in the mode menu.** The workspace can't be published: it is itself a published copy (publish from the workspace it was copied from), or a shared system workspace.
 
 From a terminal, `npx boxel realm publish <source> <published>` and `realm unpublish` do the same.
+
+## Mounting a workspace at a host URL
+
+Some deployments have host URLs in place of publishing. There, Host mode has a **Host URLs** dialog, and the workspace itself is served at each address it is mounted at, so a change shows to visitors at once, with no copy to publish again. When the user asks to put the workspace online at a site name, a custom domain or their Boxel Space, the assistant can mount it with `realm.hostURLs.mount` in a `run-realm-code` script, and take it off an address with `realm.hostURLs.unmount` ([`../../source-code-editing/SKILL.md`](../../source-code-editing/SKILL.md) has the calls). The user approves each run that makes one of these calls. A mount refuses a workspace whose home page visitors who aren't signed in can't view: the user chooses what visitors can see in the Host URLs dialog. When the call says host URLs are off in this deployment, answer from *Publishing a workspace* above.
 
 ## Credits
 
