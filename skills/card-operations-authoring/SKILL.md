@@ -709,6 +709,39 @@ The `bxl` tag **takes no substitutions**. A program reads the payload, the
 caller and the target through the `params()`, `actor()`, `instance()` and
 `realmConfig()` builtins rather than having values spliced into its text.
 
+It is a different tag from the `bxl` a computed field uses, which comes from
+`@cardstack/bxl`. Neither works in the other's place, and importing both as
+`bxl` is a duplicate declaration, so a card with a computed field and a program
+renames this one:
+
+```ts
+import { CardDef, contains, field } from '@cardstack/base/card-api';
+import {
+  bxl as program,
+  instance,
+  operation,
+  type OperationDeclaration,
+} from '@cardstack/base/operations';
+import StringField from '@cardstack/base/string';
+import { bxl } from '@cardstack/bxl';
+
+export class Repository extends CardDef {
+  @field owner = contains(StringField);
+  @field name = contains(StringField);
+  @field cardTitle = contains(StringField, {
+    computeVia: bxl`Owner & "/" & Name`,
+  });
+
+  @operation static openIssues = {
+    base: 'callApi',
+    label: 'List the open issues in this repository',
+    url: 'https://api.github.com/repos/{owner}/{repo}/issues',
+    path: { owner: instance('owner'), repo: instance('name') },
+    output: program`{status: .status, issues: .body}`,
+  } satisfies OperationDeclaration;
+}
+```
+
 A declaration expresses its work with clauses **or** with a program, never both.
 The two appends and a file's `update` edit stored bytes rather than running a
 program over a document, so they carry no `transformations` at all. A create

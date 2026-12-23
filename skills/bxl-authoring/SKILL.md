@@ -55,6 +55,11 @@ read [bxl.boxel.site](https://bxl.boxel.site).
 Write a multi-word field in PascalCase, `LineItem`. In quotes, `"Line Item"` is
 text and not the field.
 
+Some field names need the dot form, `.end`, because the PascalCase name means
+something else. `End`, `Then`, `Else`, `As` and other jq keywords are syntax
+errors; `X`, `Q1` and `URL` are read as function calls; `Not` gives `false` with
+no error. Write `.end`, `.x`, `.q1`, `.URL` and `.not`.
+
 Always write a tag. A plain string compiles like `` fx`…` ``, but a definition
 can't use one (`bxl-string-form`), and it breaks `\(…)`.
 
