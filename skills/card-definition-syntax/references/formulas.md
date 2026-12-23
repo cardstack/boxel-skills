@@ -118,7 +118,7 @@ export class Line extends CardDef {
 }
 ```
 
-**Fix:** from stage 2 on, lint fixes most of these. By hand, change `bxl('…')` and `expression('…')` to `` bxl`…` ``, and ``expression(jq`…`)`` to ``bxl(jq`…`)``. If the call has `{ as }`, write ``bxl(fx`…`, { as: SomeField })``. If the literal is in a constant, move it into the call. In a string BXL's interpolation is written `\\(…)`. In a template literal it has one backslash, `\(…)`.
+**Fix:** from stage 2 on, code mode and `run-realm-code` fix most of these when they save, and so does `boxel file lint --fix`. By hand, change `bxl('…')` and `expression('…')` to `` bxl`…` ``, and ``expression(jq`…`)`` to ``bxl(jq`…`)``. If the call has `{ as }`, write ``bxl(fx`…`, { as: SomeField })``. If the literal is in a constant, move it into the call. In a string BXL's interpolation is written `\\(…)`. In a template literal it has one backslash, `\(…)`.
 
 ### `bxl-interpolation`
 
