@@ -25,6 +25,7 @@ import {
 } from '@cardstack/base/card-api';
 import StringField from '@cardstack/base/string';
 import BooleanField from '@cardstack/base/boolean';
+import { bxl } from '@cardstack/bxl';
 import { Command } from '@cardstack/runtime-common';
 import SaveCardCommand from '@cardstack/boxel-host/tools/save-card';
 import { Button } from '@cardstack/boxel-ui/components';
@@ -46,10 +47,7 @@ export class OperationalStub extends CardDef {
   @field hasAllergy = contains(BooleanField);
 
   @field cardTitle = contains(StringField, {
-    computeVia: function (this: OperationalStub) {
-      return [this.firstName, this.lastName].map((p) => p?.trim()).filter(Boolean).join(' ')
-        || `Stub ${this.recordId ?? ''}`;
-    },
+    computeVia: bxl`IF(LEN(TEXTJOIN(" ", TRUE, TRIM(FirstName), TRIM(LastName))) > 0, TEXTJOIN(" ", TRUE, TRIM(FirstName), TRIM(LastName)), "Stub " & (RecordId // ""))`,
   });
 }
 
@@ -82,10 +80,7 @@ export class FullRecord extends CardDef {
   @field operationalStub = linksTo(() => OperationalStub);
 
   @field cardTitle = contains(StringField, {
-    computeVia: function (this: FullRecord) {
-      const f = this.identity?.firstName, l = this.identity?.lastName;
-      return [f, l].map((p) => p?.trim()).filter(Boolean).join(' ') || `Record ${this.identity?.recordId ?? ''}`;
-    },
+    computeVia: bxl`IF(LEN(TEXTJOIN(" ", TRUE, TRIM(Identity.FirstName), TRIM(Identity.LastName))) > 0, TEXTJOIN(" ", TRUE, TRIM(Identity.FirstName), TRIM(Identity.LastName)), "Record " & (Identity.RecordId // ""))`,
   });
 
   static isolated = class Isolated extends Component<typeof this> {

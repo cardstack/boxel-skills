@@ -8,6 +8,7 @@ import {
 } from '@cardstack/base/card-api';
 import StringField from '@cardstack/base/string';
 import NumberField from '@cardstack/base/number';
+import { bxl } from '@cardstack/bxl';
 import SendRequestViaProxyCommand from '@cardstack/boxel-host/tools/send-request-via-proxy';
 import WriteBinaryFileCommand from '@cardstack/boxel-host/tools/write-binary-file';
 
@@ -30,9 +31,7 @@ class OpenRouterImageInput extends CardDef {
 class OpenRouterImageResult extends CardDef {
   @field image = linksTo(ImageDef);
   @field imageUrl = contains(StringField, {
-    computeVia: function (this: OpenRouterImageResult) {
-      return this.image?.url ?? this.image?.sourceUrl ?? '';
-    },
+    computeVia: bxl`Image.Url // Image.SourceUrl // ""`,
   });
   @field model = contains(StringField);
   @field contentType = contains(StringField);

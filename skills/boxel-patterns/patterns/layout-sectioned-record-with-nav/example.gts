@@ -18,7 +18,7 @@ import {
 } from '@cardstack/base/card-api';
 import StringField from '@cardstack/base/string';
 import DateField from '@cardstack/base/date';
-import { expression } from '@cardstack/bxl';
+import { bxl } from '@cardstack/bxl';
 import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
 import { fn } from '@ember/helper';
@@ -35,15 +35,10 @@ class IdentitySection extends FieldDef {
   @field dateOfBirth = contains(DateField);
 
   @field displayName = contains(StringField, {
-    computeVia: function (this: IdentitySection) {
-      return [this.firstName, this.lastName].filter(Boolean).join(' ') || 'Untitled';
-    },
+    computeVia: bxl`IF(LEN(CONCAT(FirstName, LastName)) > 0, TEXTJOIN(" ", TRUE, FirstName, LastName), "Untitled")`,
   });
   @field initials = contains(StringField, {
-    computeVia: function (this: IdentitySection) {
-      const f = this.firstName?.[0] ?? '', l = this.lastName?.[0] ?? '';
-      return (f + l).toUpperCase() || '??';
-    },
+    computeVia: bxl`IF(LEN(CONCAT(FirstName, LastName)) > 0, UPPER(CONCAT(LEFT(FirstName, 1), LEFT(LastName, 1))), "??")`,
   });
 
   static embedded = class Embedded extends Component<typeof this> {
@@ -233,9 +228,7 @@ export class SectionedRecord extends CardDef {
   @field notes    = contains(NotesSection);
 
   @field cardTitle = contains(StringField, {
-    computeVia: expression(
-      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Identity.DisplayName)) > 0, TRIM(Identity.DisplayName), "Untitled " & cardDisplayName()))',
-    ),
+    computeVia: bxl`IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Identity.DisplayName)) > 0, TRIM(Identity.DisplayName), "Untitled " & cardDisplayName()))`,
   });
 
   static isolated = Isolated;

@@ -9,7 +9,7 @@ A surprisingly common source of wasted time. The runtime types of `DateField` / 
 @field birthday = contains(DateField);
 ```
 
-At runtime (inside a `computeVia` or a Component getter), `this.publishedAt` is:
+At runtime, in a Component getter or a BXL formula, the value is:
 
 - **`Date` object** for `DateField` / `DateTimeField` once the card has been loaded and deserialized.
 - **`null`** if the field has never been set.
@@ -19,17 +19,32 @@ A `DateField` value is **local midnight** of its day: it parses `YYYY-MM-DD` in 
 
 For computation, treat it as `Date | null` and code defensively.
 
+A computed field is a BXL formula, not a JavaScript function ([`card-definition-syntax`](../../card-definition-syntax/SKILL.md)), and a date behaves differently there: `<` and `>` on two dates are always false, `=` is always true, and `EndDate - StartDate` fails the card. The formulas below convert the dates first.
+
 ## Idioms that work
 
 ### Day difference (whole days between two dates)
 
 ```gts
+import { bxl, jq } from '@cardstack/bxl';
+
 @field daysBetween = contains(NumberField, {
-  computeVia: function(this: Trip) {
-    if (!this.startDate || !this.endDate) return 0;
-    const ms = this.endDate.getTime() - this.startDate.getTime();
-    return Math.round(ms / 86_400_000); // 24 * 60 * 60 * 1000
-  },
+  computeVia: bxl(jq`
+    def seconds(d): d | tojson | fromjson | .[0:19] + "Z" | fromdateiso8601;
+    if .startDate and .endDate
+    then (seconds(.endDate) - seconds(.startDate)) / 86400 | round
+    else null end
+  `),
+});
+```
+
+The `round` absorbs the hour a clock change adds or removes. `DATEVALUE(EndDate) - DATEVALUE(StartDate)` doesn't: it can be a day out when the clocks change between the two dates.
+
+### Which of two dates is later
+
+```gts
+@field late = contains(BooleanField, {
+  computeVia: bxl`.dueDate != null and .arrivedDate != null and (.arrivedDate | tojson) > (.dueDate | tojson)`,
 });
 ```
 
@@ -43,21 +58,20 @@ get today(): Date {
 }
 ```
 
-Note this re-evaluates each render (good — so "today" stays current). If you put `new Date()` inside a `computeVia`, it'll bind to the *indexing* time, which is wrong for "is overdue today?" checks.
+This is a Component getter. It re-evaluates each render, so "today" stays current. A computed field can't read the clock at all: `TODAY()` and `NOW()` are refused, because the value is stored when the card is indexed.
 
 ### "Is overdue?" (more than N days ago)
 
-```gts
-@field isOverdue = contains(BooleanField, {
-  computeVia: function(this: Task) {
-    if (!this.dueAt || this.status === 'done') return false;
-    const cutoff = Date.now() - 7 * 86_400_000; // 7 days
-    return this.dueAt.getTime() < cutoff;
-  },
-});
+```ts
+// In a Component getter, not a field: it needs the current time.
+get isOverdue(): boolean {
+  const { dueAt, status } = this.args.model;
+  if (!dueAt || status === 'done') return false;
+  return dueAt.getTime() < Date.now() - 7 * 86_400_000; // 7 days
+}
 ```
 
-Same caveat — `Date.now()` here is index-time. Acceptable for "was overdue when last indexed", not for "is overdue right now".
+To search for overdue cards, filter on the stored `dueAt` with a `range` and put today's date in the query.
 
 ### Streak / consecutive days
 
@@ -95,26 +109,20 @@ Key days with local parts, as `dayKey` does, not `toISOString().slice(0, 10)`. `
 
 ```ts
 @field lastTouched = contains(DateTimeField, {
-  computeVia: function(this: Contact) {
-    const dates = (this.notes ?? [])
-      .map(n => n?.createdAt)
-      .filter((d): d is Date => d instanceof Date);
-    if (!dates.length) return null;
-    return new Date(Math.max(...dates.map(d => d.getTime())));
-  },
+  computeVia: bxl(jq`[.notes[].createdAt | values] | max_by(tojson)`),
 });
 ```
+
+`values` drops notes with no date, and an empty list gives `null`. Plain `max` picks the wrong date, because it compares the dates themselves.
 
 ## Idioms that DON'T work
 
 ### ❌ Template helpers inside `computeVia`
 
 ```ts
-// ❌ Don't do this — formatDateTime is a Glimmer helper, not a value function
-@field cardTitle = contains(StringField, {
-  computeVia: function() {
-    return formatDateTime(this.date); // ReferenceError at index time
-  },
+// ❌ Don't do this — formatDateTime is a Glimmer helper, not a BXL function
+@field dateLabel = contains(StringField, {
+  computeVia: bxl`formatDateTime(Date)`,
 });
 ```
 
@@ -124,7 +132,7 @@ Format dates inside templates instead:
 {{formatDateTime @model.date size="medium"}}
 ```
 
-If you need a formatted string in a `computeVia`, a getter, or any function a template or loop calls, use an `Intl.DateTimeFormat` built once at module scope. Never construct one inside the function: each date formatter holds memory outside the JavaScript heap that the garbage collector does not count, so a per-row formatter grows the tab by GBs until the render is killed. That part is a memory hazard, not a speed tip. Calling `toLocaleDateString` / `toLocaleString` with options there rebuilds a formatter internally on every call, which costs CPU per row instead. See Cardinal Rule 18, and [`boxel-workspace-cardinal-rules/SKILL.md`](../../boxel-workspace-cardinal-rules/SKILL.md) #13 for the module-level cache to use when the time zone varies:
+If you need a formatted string in a getter, or any function a template or loop calls, use an `Intl.DateTimeFormat` built once at module scope. Never construct one inside the function: each date formatter holds memory outside the JavaScript heap that the garbage collector does not count, so a per-row formatter grows the tab by GBs until the render is killed. That part is a memory hazard, not a speed tip. Calling `toLocaleDateString` / `toLocaleString` with options there rebuilds a formatter internally on every call, which costs CPU per row instead. See Cardinal Rule 18, and [`boxel-workspace-cardinal-rules/SKILL.md`](../../boxel-workspace-cardinal-rules/SKILL.md) #13 for the module-level cache to use when the time zone varies:
 
 ```ts
 const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }); // module scope
@@ -183,4 +191,4 @@ Imported from `@cardstack/boxel-ui/helpers`. See `formatters.md` for the full fo
 
 If your computation involves `new Date()` or "right now": Component getter, not `computeVia`.
 If your computation involves template formatting helpers: template, not `computeVia`.
-If your computation only reads other fields and returns a primitive: `computeVia` is fine.
+If your computation only reads other fields: a BXL formula in `computeVia`.

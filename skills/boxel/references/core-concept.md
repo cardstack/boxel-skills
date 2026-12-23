@@ -52,7 +52,8 @@ Adding to existing field? → extends BaseFieldName
 **Value Setup:**
 
 ```
-Computed from other fields? → computeVia
+Computed from other fields? → computeVia with a BXL formula, bxl`…`
+Depends on now or the viewer? → component getter, never a field
 User-editable with default? → Field literal or computeVia
 Simple one-time value? → Field literal
 ```
@@ -75,34 +76,37 @@ For computed fields, ask: "Am I keeping this simple and unidirectional?"
 
 - Only reference base fields, never self-reference
 - No circular dependencies between computed fields
-- Wrap in try-catch when accessing relationships
+- Give a link or value that may be missing a fallback with `//`
 - If it feels complex, simplify it!
 
 ### Computed field shapes (use the right one)
 
 Boxel has **two distinct "computed" mechanisms**, with very different capabilities. Picking the wrong one is the most common source of wasted iteration cycles.
 
-#### 1. `computeVia` — synchronous JS, primitives only
+#### 1. `computeVia` — a BXL formula
 
 ```gts
+import { bxl } from '@cardstack/bxl';
+
 @field totalCost = contains(NumberField, {
-  computeVia: function(this: Recipe) {
-    return (this.ingredients ?? []).reduce((sum, i) => sum + (i?.subtotal ?? 0), 0);
-  },
+  computeVia: bxl`SUM([Ingredients[].Subtotal])`,
 });
 ```
 
+Write the formula in BXL, never as a JavaScript function: the realm server reads a definition without running it, and rejects a function there (`js-compute` in [`card-definition-syntax`](../../card-definition-syntax/SKILL.md)). A field's name is written in PascalCase, so `Subtotal` reads `subtotal`. [`bxl-authoring`](../../bxl-authoring/SKILL.md) covers the language and its traps.
+
 What it can do:
-- Read other fields on `this`
-- Return primitives, strings, numbers, booleans, `Date`, or arrays of those
-- Walk through `linksTo`/`linksToMany` chains (with optional chaining `?.`)
+- Read the card's other fields
+- Return a string, number, boolean, date, an array of those, or a compound field (`{ as: SomeField }`)
+- Walk through `linksTo`/`linksToMany` chains: `Manager.Name // "Unassigned"`. A missing link reads as `null`
+- Return a card that a link already holds, as `CardInfo.Theme // Project.CardTheme` does
 
 What it **cannot** do:
-- Be `async` — it runs synchronously on every read, during indexing and during rendering (see "Cost" below)
-- Return a live CardDef instance (use `query`-backed linksTo for that — see #2 below)
-- Call `getCards()`, fetch, or any I/O
-- Use Glimmer template helpers like `formatDateTime`
-- Reliably read "now" — `new Date()` here means index time, not render time
+- Search for cards (use a `query`-backed link for that — see #2 below), fetch, or do any I/O
+- Call a JavaScript function, or a Glimmer template helper like `formatDateTime`
+- Read "now" or who is looking: `TODAY()` and `NOW()` are refused
+
+A value that is only displayed doesn't need a field. Compute it in a component getter or the template, where any JavaScript is fine.
 
 #### 2. `linksTo` / `linksToMany` with `query:` — canonical query-backed relationships
 
@@ -151,8 +155,8 @@ This is **schema-level** and resolves against the index, so it reflects any card
 
 #### Common traps
 
-- **Computed accessing a relationship can throw if the link is broken.** A `linksTo` returning `null` mid-walk crashes a naive `this.foo.bar`. Wrap in `try/catch` or use `?.` everywhere.
-- **`formatDateTime` and other template helpers do NOT work in `computeVia`.** Format inside templates or use plain `Date` methods in the compute. See `date-math.md`.
+- **A JavaScript getter that reads a relationship can throw if the link is broken.** `this.foo.bar` crashes when `foo` is missing, so use `?.` everywhere. A formula reads the same path as `null`.
+- **`formatDateTime` and other template helpers do NOT work in `computeVia`.** Format inside templates. See `date-math.md`.
 - **Don't stub a query-backed computed.** If you need a count of linked tasks on a loaded card, declare `@field tasks = linksToMany(Task, { query: ... })` and read `@model.tasks.length` — don't create a `computeVia` that hard-returns 0. That length counts one page of results and is current only on a loaded card; when the number has to be right in the indexed document, hold the links explicitly instead. See `query-systems.md`.
 
 **Source:** Boxel monorepo `packages/experiments-realm/query-field-playground.gts` (single-level), `packages/experiments-realm/nested-query-field-playground.gts` (inside a FieldDef).
@@ -165,7 +169,7 @@ Looping `@fields` is right for stored and linked fields. For a derived list, fol
 
 - Put the derivation in a plain module function that returns plain objects; build any `Intl` formatter it uses once, at module scope — a formatter built per row piles up memory the GC does not count (Cardinal Rule 18).
 - Call it from a `@cached` component getter and loop the plain result. Counters read the same getter, never the computed list.
-- Keep a computed field only if the card's JSON or search needs the list, and have it call the same function.
+- Keep a computed field only if the card's JSON or search needs the list, and write it as a formula.
 - A card whose isolated view is expensive also needs its own `static markdown`, or the default markdown renders that view a second time (see `boxel-markdown-format`).
 
 ```gts
@@ -242,9 +246,9 @@ This is the single most useful piece of Boxel knowledge — most "this card look
 @field id           = contains(ReadOnlyField);
 @field cardInfo     = contains(CardInfoField);
 @field cardTitle    = contains(StringField,        { computeVia: <cardInfo.name fallback>     });
-@field cardDescription = contains(StringField,     { computeVia: () => this.cardInfo.summary  });
-@field cardTheme    = linksTo(() => Theme,         { computeVia: () => this.cardInfo.theme    });
-@field cardThumbnailURL = contains(MaybeBase64Field,{ computeVia: () => this.cardInfo.cardThumbnailURL });
+@field cardDescription = contains(StringField,     { computeVia: <cardInfo.summary>           });
+@field cardTheme    = linksTo(() => Theme,         { computeVia: <cardInfo.theme>             });
+@field cardThumbnailURL = contains(MaybeBase64Field,{ computeVia: <cardInfo.cardThumbnailURL, then the linked thumbnail> });
 ```
 
 #### The CardInfo field (where the user actually edits)
@@ -277,13 +281,11 @@ IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, "Untitled " & cardDisplayName())
 When your card has a natural identifier field (`headline`, `firstName + lastName`, `email`, etc.), override `cardTitle` to fall back to that field. Read `cardInfo.name` first, as the base cards and the catalog do (recommended, not required; see the table).
 
 ```gts
-import { expression } from '@cardstack/bxl';
+import { bxl } from '@cardstack/bxl';
 
 // ✅ Canonical — respects cardInfo.name, then primary field, then default
 @field cardTitle = contains(StringField, {
-  computeVia: expression(
-    'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, TRIM(Headline), "Untitled " & cardDisplayName()))',
-  ),
+  computeVia: bxl`IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, TRIM(Headline), "Untitled " & cardDisplayName()))`,
 });
 ```
 
@@ -296,7 +298,7 @@ Real catalog patterns, plus the one to avoid unless you mean it:
 | `cardInfo.name` first → primary field → `Untitled` | `BlogPost`, *recommended default* | Card has both a user-editable identity AND a meaningful primary field. |
 | `IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, cardDisplayName())` | `WineBottle`, `WineCellar` | Card has no obvious primary field; rely on user input. |
 | Primary field → `Untitled` | — | The title must always come from the field; the Name input then does nothing. |
-| Static return | `Blackjack` (`return 'Blackjack'`) | Card is conceptually singleton — the title is fixed. |
+| Fixed title | `` bxl`"Blackjack"` `` | Card is conceptually singleton — the title is fixed. |
 
 #### Same idea for `cardDescription`
 
@@ -304,26 +306,13 @@ Default just passes through `cardInfo.summary`. Override when description is com
 
 ```gts
 @field cardDescription = contains(StringField, {
-  computeVia: function (this: Recipe) {
-    return this.cardInfo?.summary?.trim()?.length
-      ? this.cardInfo.summary
-      : `${this.totalTime} · ${this.servings} servings`;
-  },
+  computeVia: bxl`IF(LEN(TRIM(CardInfo.Summary)) > 0, CardInfo.Summary, TEXTJOIN(" · ", TRUE, IF(TotalMinutes > 0, TotalMinutes & " min", ""), IF(Servings > 0, Servings & " servings", "")))`,
 });
 ```
 
 #### Theme: `cardTheme` is computed; `cardInfo.theme` is an override
 
-The host renders against `this.cardTheme`. The DEFAULT computeVia just passes through `cardInfo.theme`:
-
-```gts
-// card-api.gts:2917 — default behaviour
-@field cardTheme = linksTo(() => Theme, {
-  computeVia: function (this: CardDef) {
-    return this.cardInfo.theme;
-  },
-});
-```
+The host renders against `this.cardTheme`. The base card's `cardTheme` just passes through `cardInfo.theme`.
 
 Boxel's default token values come from `theme.css` and need no Theme card; only a utility card should rely on them alone. To give a card its Theme, there are two ways to install it — pick whichever fits the schema:
 
@@ -332,13 +321,10 @@ Boxel's default token values come from `theme.css` and need no Theme card; only 
 **(B) Computed `cardTheme` on the CardDef.** Override the computeVia to derive a theme from somewhere else:
 
 ```gts
-// Task inherits its Project's theme
+// Task inherits its Project's theme. A theme the user pinned on this
+// instance wins; otherwise the linked Project's theme applies.
 @field cardTheme = linksTo(() => Theme, {
-  computeVia: function (this: Task) {
-    // If the user pinned a theme on this instance, honor it (override).
-    // Otherwise fall back to the linked Project's theme.
-    return this.cardInfo?.theme ?? this.project?.cardTheme ?? null;
-  },
+  computeVia: bxl`CardInfo.Theme // Project.CardTheme`,
 });
 
 // Or query for a "default" Theme in the realm
@@ -347,7 +333,7 @@ Boxel's default token values come from `theme.css` and need no Theme card; only 
 });
 ```
 
-Other valid sources for a computed `cardTheme`: lookup by `cardId` pattern, by tag, by category, by enclosing-app's choice — any business logic that yields a Theme card (or null).
+Other valid sources for a computed `cardTheme`: any linked card's theme, a choice between links the card holds, or a query by tag or category.
 
 **When `cardInfo.theme` IS set on an instance, it acts as an override** of whatever the CardDef's computed `cardTheme` would have returned. That's the right way to read the cardInfo-theme relationship — it's not "the only way to install a theme", it's "the per-instance escape hatch over the computed default".
 

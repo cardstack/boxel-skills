@@ -144,11 +144,12 @@ import { modifier } from 'ember-modifier';
 ### `@cardstack/bxl` — expression language for computed fields
 
 ```ts
-import { expression, fx, jq } from '@cardstack/bxl';
+import { bxl, fx, jq } from '@cardstack/bxl';
 ```
 
-Nothing needs hosting in the workspace. `expression()` returns a function shaped
-for `computeVia`; `fx` and `jq` are the two source tags. Writing the expressions
+Nothing needs hosting in the workspace. `` bxl`…` `` is the value of a field's
+`computeVia`; `fx` and `jq` tag the source when `bxl(…)` is called with options
+or with plain jq. Writing the expressions
 themselves — tag choice, what the `derive` profile refuses, aggregation over
 linked collections, and the traps that yield a plausible wrong value — is
 `bxl-authoring`.

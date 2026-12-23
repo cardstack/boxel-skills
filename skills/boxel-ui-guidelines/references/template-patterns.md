@@ -357,15 +357,14 @@ import { Fieldset } from '@cardstack/pretui/components/fieldset';
 import { RadioGroup } from '@cardstack/pretui/components/radio-group';
 import { Select } from '@cardstack/pretui/components/select';
 import { baseRRI } from '@cardstack/runtime-common';
+import { bxl } from '@cardstack/bxl';
 import { Blog } from './blog';
 
 export class Post extends CardDef {
   @field blog = linksTo(() => Blog);
   // The post's own choice first, then its blog's theme
   @field cardTheme = linksTo(() => Theme, {
-    computeVia: function (this: Post) {
-      return this.cardInfo?.theme ?? this.blog?.cardTheme ?? null;
-    },
+    computeVia: bxl`CardInfo.Theme // Blog.CardTheme`,
   });
 
   static isolated = class Isolated extends Component<typeof this> {

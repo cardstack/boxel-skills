@@ -101,10 +101,7 @@ export class Student extends CardDef {
 //
 //   @field logs = linksToMany(TeacherLog, {
 //     query: {
-//       filter: {
-//         on: { module: new URL('./teacher-log', import.meta.url).href, name: 'TeacherLog' },
-//         eq: { 'studentLink.id': '$this.id' },
-//       },
+//       filter: { eq: { 'studentLink.id': '$this.id' } },
 //     },
 //   });
 //

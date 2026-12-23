@@ -7,7 +7,7 @@ import {
   type CardContext,
 } from '@cardstack/base/card-api';
 import StringField from '@cardstack/base/string';
-import { expression } from '@cardstack/bxl';
+import { bxl } from '@cardstack/bxl';
 import GlimmerComponent from '@glimmer/component';
 import { on } from '@ember/modifier';
 import { tracked } from '@glimmer/tracking';
@@ -283,9 +283,7 @@ export class DashboardOverview extends CardDef {
   @field heading = contains(StringField);
 
   @field cardTitle = contains(StringField, {
-    computeVia: expression(
-      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Heading)) > 0, TRIM(Heading), cardDisplayName()))',
-    ),
+    computeVia: bxl`IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Heading)) > 0, TRIM(Heading), cardDisplayName()))`,
   });
 
   static isolated = Isolated;

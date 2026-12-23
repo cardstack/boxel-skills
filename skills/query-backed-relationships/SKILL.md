@@ -35,34 +35,38 @@ looks entirely plausible:
 ```ts
 // WRONG. Silently counts the page, not the matches.
 @field activityCount = contains(NumberField, {
-  computeVia: function (this: Classroom) {
-    return this.everyActivity.length;
-  },
+  computeVia: bxl(jq`.everyActivity | length`),
 });
 ```
 
 A classroom with 600 activity updates reports 500. Read the count off the
 field's status instead — it comes from the search's own `COUNT(*)`, which no page
-ever bounds:
+ever bounds. A formula can't read the status, so this is a getter on the card,
+which its templates read as `@model.activityCount`:
 
 ```ts
 import { getRelationshipMembershipState } from '@cardstack/base/card-api';
 
-@field activityCount = contains(NumberField, {
-  computeVia: function (this: Classroom) {
+export class Classroom extends CardDef {
+  // …fields…
+
+  get activityCount() {
     let { totalMatchCount } = getRelationshipMembershipState(
       this,
       'everyActivity',
     );
     // Returned as-is. `undefined` means the count is unknown (see below), and
-    // leaving the field empty says that; `?? 0` would render a confident nought
+    // rendering nothing says that; `?? 0` would render a confident nought
     // over a set nobody counted.
     return totalMatchCount;
-  },
-});
+  }
+}
 ```
 
-The ceiling then stops mattering for this field entirely — no rows are held to
+A getter isn't a field, so nothing can search or sort by it. That loses nothing
+here: a count over a query field is a display value even when it is computed.
+
+The ceiling then stops mattering for this count entirely — no rows are held to
 count. Same for "are there any?": `(totalMatchCount ?? 0) > 0` reads a genuine
 zero and an unknown alike as "none", so where that difference matters, branch on
 `totalMatchCount === undefined` first. Either way it beats
@@ -207,9 +211,7 @@ Copy the value into a computed attribute and interpolate that:
 
 ```ts
 @field classroomId = contains(StringField, {
-  computeVia: function (this: Activity) {
-    return this.classroom?.id;
-  },
+  computeVia: bxl`Classroom.Id`,
 });
 // query: { filter: { eq: { 'classroom.id': '$this.classroomId' } } }
 ```

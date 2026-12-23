@@ -12,6 +12,7 @@ import NumberField from '@cardstack/base/number';
 import StringField from '@cardstack/base/string';
 import UrlField from '@cardstack/base/url';
 import ThemeCard from '@cardstack/base/theme';
+import { bxl } from '@cardstack/bxl';
 import { Button } from '@cardstack/boxel-ui/components';
 import { eq } from '@cardstack/boxel-ui/helpers';
 
@@ -45,9 +46,7 @@ export class SiteShell extends CardDef {
   @field currentPageId = contains(StringField);
 
   @field cardTheme = linksTo(() => ThemeCard, {
-    computeVia: function (this: SiteShell) {
-      return this.cardInfo?.theme ?? this.site?.brandGuide ?? null;
-    },
+    computeVia: bxl`CardInfo.Theme // Site.BrandGuide`,
   });
 
   static isolated = class Isolated extends Component<typeof SiteShell> {

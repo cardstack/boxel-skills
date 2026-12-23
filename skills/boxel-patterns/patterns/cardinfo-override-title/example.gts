@@ -1,7 +1,7 @@
 import { CardDef, field, contains } from '@cardstack/base/card-api';
 import StringField from '@cardstack/base/string';
 import NumberField from '@cardstack/base/number';
-import { expression } from '@cardstack/bxl';
+import { bxl } from '@cardstack/bxl';
 
 // 🧩 PATTERN: cardTitle override — cardInfo.name first, then primary field, then default.
 //
@@ -19,9 +19,7 @@ export class BlogPost extends CardDef {
   // 3) Final fallback — the default behavior. cardDisplayName() is the
   //    type's display name ('Blog Post'), a subclass's own when it sets one.
   @field cardTitle = contains(StringField, {
-    computeVia: expression(
-      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, TRIM(Headline), "Untitled " & cardDisplayName()))',
-    ),
+    computeVia: bxl`IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Headline)) > 0, TRIM(Headline), "Untitled " & cardDisplayName()))`,
   });
 }
 
@@ -35,9 +33,7 @@ export class Person extends CardDef {
 
   // TEXTJOIN with TRUE skips a blank first or last name.
   @field cardTitle = contains(StringField, {
-    computeVia: expression(
-      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TEXTJOIN(" ", TRUE, TRIM(FirstName), TRIM(LastName))) > 0, TEXTJOIN(" ", TRUE, TRIM(FirstName), TRIM(LastName)), "Untitled " & cardDisplayName()))',
-    ),
+    computeVia: bxl`IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TEXTJOIN(" ", TRUE, TRIM(FirstName), TRIM(LastName))) > 0, TEXTJOIN(" ", TRUE, TRIM(FirstName), TRIM(LastName)), "Untitled " & cardDisplayName()))`,
   });
 }
 
@@ -50,15 +46,7 @@ export class Recipe extends CardDef {
   @field servings     = contains(NumberField);
 
   @field cardDescription = contains(StringField, {
-    computeVia: function (this: Recipe) {
-      if (this.cardInfo?.summary?.trim()?.length) {
-        return this.cardInfo.summary;
-      }
-      let pieces: string[] = [];
-      if (this.totalMinutes) pieces.push(`${this.totalMinutes} min`);
-      if (this.servings)     pieces.push(`${this.servings} servings`);
-      return pieces.join(' · ');
-    },
+    computeVia: bxl`IF(LEN(TRIM(CardInfo.Summary)) > 0, CardInfo.Summary, TEXTJOIN(" · ", TRUE, IF(TotalMinutes > 0, TotalMinutes & " min", ""), IF(Servings > 0, Servings & " servings", "")))`,
   });
 }
 
@@ -71,8 +59,6 @@ export class Blackjack extends CardDef {
 
   // No user-facing title to compute from. Static is appropriate here.
   @field cardTitle = contains(StringField, {
-    computeVia: function (this: Blackjack) {
-      return 'Blackjack';
-    },
+    computeVia: bxl`"Blackjack"`,
   });
 }

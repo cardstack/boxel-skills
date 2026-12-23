@@ -85,7 +85,8 @@ export const StatusField = markDefinition(
 );
 ```
 
-- **Wrap every exported definition made by a call.** That covers `enumField`, the catalog's `statusField` and `priorityField`, and any factory function in your own realm that returns a card or field class. Wrap the outermost call, the one whose result is exported. Exporting it another way still needs the wrap on the `const`: `const StatusField = markDefinition(enumField(...)); export { StatusField };`. A default export takes it directly: `export default markDefinition(enumField(...));`.
+- **Call `enumField` itself, not a function that returns a class.** A definition built by any other function, such as the catalog's `statusField` or a factory of your own, is rejected (`class-factory` in [`card-definition-syntax`](../../card-definition-syntax/SKILL.md)). Write an `enumField(…)` or a class for each field. To share an editor between fields, see pattern `organize-atomic-field-factory`.
+- **Wrap every exported `enumField(…)`.** Exporting it another way still needs the wrap on the `const`: `const StatusField = markDefinition(enumField(...)); export { StatusField };`. A default export takes it directly: `export default markDefinition(enumField(...));`.
 - **Never wrap one that isn't exported.** `const StatusField = enumField(...)` used only in its own module stays as it is: the compiler rejects a `markDefinition` that isn't the value of an exported binding or the default export.
 - **Import it by exactly `'@cardstack/base/mark-definition'`.** Another spelling of the base realm is a compile error.
 
@@ -200,7 +201,7 @@ Both resolve to `@configuration.enum.options` for templates/formats.
 
 ## Callback Context
 
-`computeVia`, `enumField` options functions, and `enumConfig` usage callbacks all receive the containing instance as `this`.
+`enumField` options functions and `enumConfig` usage callbacks receive the containing instance as `this`.
 
 **Prefer `function() { ... }` (not arrow)** to ensure `this` is bound to the parent instance.
 

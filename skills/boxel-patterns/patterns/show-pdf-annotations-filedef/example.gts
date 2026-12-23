@@ -7,7 +7,7 @@ import {
 } from '@cardstack/base/card-api';
 import StringField from '@cardstack/base/string';
 import NumberField from '@cardstack/base/number';
-import { expression } from '@cardstack/bxl';
+import { bxl } from '@cardstack/bxl';
 import FileDef from '@cardstack/base/file-api';
 import { Button } from '@cardstack/boxel-ui/components';
 import { on } from '@ember/modifier';
@@ -367,9 +367,7 @@ export class PdfAnnotationCard extends CardDef {
   @field annotationData = contains(StringField);
 
   @field cardTitle = contains(StringField, {
-    computeVia: expression(
-      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(DocumentTitle)) > 0, TRIM(DocumentTitle), IF(LEN(PdfFile.Name) > 0, PdfFile.Name, cardDisplayName())))',
-    ),
+    computeVia: bxl`IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(DocumentTitle)) > 0, TRIM(DocumentTitle), IF(LEN(PdfFile.Name) > 0, PdfFile.Name, cardDisplayName())))`,
   });
 
   static isolated = PdfAnnotationIsolated;

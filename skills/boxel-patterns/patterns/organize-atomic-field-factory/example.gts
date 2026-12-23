@@ -1,79 +1,74 @@
+import { fn } from '@ember/helper';
+import { on } from '@ember/modifier';
 import { StringField, Component } from '@cardstack/base/card-api';
 import { BoxelSelect } from '@cardstack/boxel-ui/components';
 import { eq } from '@cardstack/boxel-ui/helpers';
-import { markDefinition } from '@cardstack/base/mark-definition';
 
-// 🧩 PATTERN: Atomic Field factory with view prop
+// 🧩 PATTERN: Option fields that share one editor
 //
-// `createOptionSelectField` returns a StringField subclass parameterised by
-// option list + edit view. One factory, N enum-ish fields.
+// `optionEditor` builds an edit component from an option list and a view.
+// Each field is a class written out, because the realm server reads
+// definitions without running them and can't read a class a function returns.
 
 type View = 'boxel-select' | 'radio';
 
-interface OptionSelectConfig {
-  displayName: string;
+interface OptionEditorConfig {
+  name: string;
   options: readonly string[];
   view?: View;
 }
 
-export function createOptionSelectField(config: OptionSelectConfig) {
-  let { displayName, options, view = 'boxel-select' } = config;
+export function optionEditor(config: OptionEditorConfig) {
+  let { name, options, view = 'boxel-select' } = config;
 
-  return class extends StringField {
-    static displayName = displayName;
-
-    static edit = class extends Component<typeof StringField> {
-      <template>
-        {{#if (eq view 'boxel-select')}}
-          <BoxelSelect
-            @options={{options}}
-            @selected={{@model}}
-            @onChange={{@set}}
-            as |opt|
-          >{{opt}}</BoxelSelect>
-        {{else}}
-          <fieldset class='radio-group'>
-            {{#each options as |opt|}}
-              <label>
-                <input
-                  type='radio'
-                  name={{displayName}}
-                  value={{opt}}
-                  checked={{eq @model opt}}
-                  {{on 'change' (set @set opt)}}
-                />
-                {{opt}}
-              </label>
-            {{/each}}
-          </fieldset>
-        {{/if}}
-      </template>
-    };
+  return class OptionEditor extends Component<typeof StringField> {
+    <template>
+      {{#if (eq view 'boxel-select')}}
+        <BoxelSelect
+          @options={{options}}
+          @selected={{@model}}
+          @onChange={{@set}}
+          as |opt|
+        >{{opt}}</BoxelSelect>
+      {{else}}
+        <fieldset class='radio-group'>
+          <legend>{{name}}</legend>
+          {{#each options as |opt|}}
+            <label>
+              <input
+                type='radio'
+                name={{name}}
+                value={{opt}}
+                checked={{eq @model opt}}
+                {{on 'change' (fn @set opt)}}
+              />
+              {{opt}}
+            </label>
+          {{/each}}
+        </fieldset>
+      {{/if}}
+    </template>
   };
 }
 
 // === Usage =============================================================
 
-// A class the factory returns gets its identity only through markDefinition,
-// so every exported result is wrapped. A result used only in this module
-// stays unwrapped: the compiler rejects markDefinition anywhere but the value
-// of an exported binding or the default export.
+export class StatusField extends StringField {
+  static displayName = 'Status';
+  static edit = optionEditor({
+    name: 'Status',
+    options: ['todo', 'doing', 'done'],
+  });
+}
 
-export const StatusField = markDefinition(
-  createOptionSelectField({
-    displayName: 'Status',
-    options: ['todo', 'doing', 'done'] as const,
-    view: 'boxel-select',
-  }),
-);
-
-export const PriorityField = markDefinition(
-  createOptionSelectField({
-    displayName: 'Priority',
-    options: ['P0', 'P1', 'P2'] as const,
+export class PriorityField extends StringField {
+  static displayName = 'Priority';
+  static edit = optionEditor({
+    name: 'Priority',
+    options: ['P0', 'P1', 'P2'],
     view: 'radio',
-  }),
-);
+  });
+}
 
 // In a card:
 //   @field status   = contains(StatusField);

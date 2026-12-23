@@ -21,6 +21,7 @@ import BooleanField from '@cardstack/base/boolean';
 import NumberField from '@cardstack/base/number';
 import DatetimeField from '@cardstack/base/datetime';
 import MarkdownField from '@cardstack/base/markdown';
+import { bxl } from '@cardstack/bxl';
 
 // Minimal "subject" + "actor" stand-ins. In a real domain these are
 // the cards the feed is *about* (Subject) and *by* (Actor).
@@ -53,25 +54,21 @@ export class FeedEntry extends CardDef {
   @field aiInterpretation = contains(MarkdownField);
   @field isAIGenerated    = contains(BooleanField);
 
-  @field timeAgo = contains(StringField, {
-    computeVia: function (this: FeedEntry) {
-      if (!this.timestamp) return '';
-      const diffMs = Date.now() - new Date(this.timestamp).getTime();
-      const m = Math.floor(diffMs / 60_000);
-      if (m < 1) return 'just now';
-      if (m < 60) return `${m}m ago`;
-      const h = Math.floor(m / 60);
-      if (h < 24) return `${h}h ago`;
-      return `${Math.floor(h / 24)}d ago`;
-    },
-  });
+  // A getter, not a field: it depends on the current time, and a field's
+  // value is stored when the card is indexed.
+  get timeAgo() {
+    if (!this.timestamp) return '';
+    const diffMs = Date.now() - new Date(this.timestamp).getTime();
+    const m = Math.floor(diffMs / 60_000);
+    if (m < 1) return 'just now';
+    if (m < 60) return `${m}m ago`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h}h ago`;
+    return `${Math.floor(h / 24)}d ago`;
+  }
 
   @field cardTitle = contains(StringField, {
-    computeVia: function (this: FeedEntry) {
-      const cat = this.category?.value || 'Entry';
-      const subj = this.subject?.displayName || 'Unknown';
-      return `${cat}: ${subj}`;
-    },
+    computeVia: bxl`(Category.Value // "Entry") & ": " & (Subject.DisplayName // "Unknown")`,
   });
 
   static isolated = class Isolated extends Component<typeof this> {

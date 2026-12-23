@@ -7,7 +7,7 @@ import {
 } from '@cardstack/base/card-api';
 import StringField from '@cardstack/base/string';
 import NumberField from '@cardstack/base/number';
-import { expression } from '@cardstack/bxl';
+import { bxl } from '@cardstack/bxl';
 import FileDef from '@cardstack/base/file-api';
 import ImageDef from '@cardstack/base/image-file-def';
 import MusicIcon from '@cardstack/boxel-icons/music';
@@ -33,9 +33,7 @@ export class AudioTrack extends CardDef {
   @field coverArt = linksTo(ImageDef);
 
   @field cardTitle = contains(StringField, {
-    computeVia: expression(
-      'IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Title)) > 0, TRIM(Title), IF(LEN(Mp3File.Name) > 0, Mp3File.Name, "Untitled " & cardDisplayName())))',
-    ),
+    computeVia: bxl`IF(LEN(TRIM(CardInfo.Name)) > 0, CardInfo.Name, IF(LEN(TRIM(Title)) > 0, TRIM(Title), IF(LEN(Mp3File.Name) > 0, Mp3File.Name, "Untitled " & cardDisplayName())))`,
   });
 
   static isolated = class Isolated extends Component<typeof AudioTrack> {

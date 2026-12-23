@@ -434,20 +434,24 @@ inherits it.
   `requiredRoles`, like the catalog's `vendor-over-100k`, with no new field or
   code. Link or contain a different catalog part when one fits. Extend only
   when behaviour must change, and then:
-  1. In your realm, write a definition that `extends` the catalog one (or calls
-     the factory its Spec ships) and overrides only what changed. Redeclaring
-     an inherited `@field` replaces it in the subclass. For a field a factory
-     builds, call the same factory with the new values:
+  1. In your realm, write a definition that `extends` the catalog one and
+     overrides only what changed. Redeclaring an inherited `@field` replaces it
+     in the subclass. For a field with a fixed list of values, declare your own
+     with `enumField`, even when the catalog builds its field with a function
+     such as `statusField(…)`: a definition can't call one (`class-factory` in
+     [`card-definition-syntax`](../card-definition-syntax/SKILL.md)):
 
      ```gts
      import { contains, field } from '@cardstack/base/card-api';
+     import enumField from '@cardstack/base/enum';
      import { markDefinition } from '@cardstack/base/mark-definition';
-     import { statusField } from '@cardstack/catalog/fields/status/status';
+     import StringField from '@cardstack/base/string';
      import { Shipment } from '@cardstack/catalog/<shipment-module>';
 
      export const OurStageField = markDefinition(
-       statusField({
-         options: [{ value: 'Packed' }, { value: 'At hub' }, { value: 'Delivered' }],
+       enumField(StringField, {
+         displayName: 'Stage',
+         options: ['Packed', 'At hub', 'Delivered'],
        }),
      );
 
@@ -456,7 +460,7 @@ inherits it.
      }
      ```
 
-     An exported definition made by a call is wrapped in `markDefinition`
+     An exported `enumField(…)` is wrapped in `markDefinition`
      (`boxel/references/enumerations.md`).
 
      A catalog readMe that calls a vocabulary "hardcoded" describes the
@@ -517,6 +521,6 @@ replacing with its catalog equivalent. Only then is it done.
   use it whenever the task is writing template UI. This skill is the general form.
 - `catalog-listing` — install / remix / update mechanics for Listings.
 - `boxel/references/enumerations.md` and
-  `boxel-patterns/patterns/organize-atomic-field-factory` — fields built by a
-  factory, and how a usage overrides its defaults.
+  `boxel-patterns/patterns/organize-atomic-field-factory` — fields with a fixed
+  list of values, how a usage overrides the list, and sharing an editor.
 - `boxel` — CardDef / FieldDef authoring, query syntax.
