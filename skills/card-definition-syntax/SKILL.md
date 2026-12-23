@@ -125,7 +125,7 @@ Each rejected form has one code. Its entry has the rule, an allowed example, a r
 | [`unknown-helper`](references/formulas.md#unknown-helper)                                   | A call to a function that is neither built in nor passed                                  |
 | [`with-key-mismatch`](references/formulas.md#with-key-mismatch)                             | A `bxl.with` key that isn't the helper's `def` name                                       |
 | [`helper-name-mismatch`](references/formulas.md#helper-name-mismatch)                       | A helper exported under another name than its `def`                                       |
-| [`helper-not-one-def`](references/formulas.md#helper-not-one-def)                           | An imported helper that isn't a literal holding exactly one `def`                         |
+| [`helper-not-one-def`](references/formulas.md#helper-not-one-def)                           | A helper literal with more than one `def`, or any other imported value passed as a helper |
 | [`helper-shadows-builtin`](references/formulas.md#helper-shadows-builtin)                   | A helper with a built-in function's name                                                  |
 | [`recursive-helper`](references/formulas.md#recursive-helper)                               | A helper that calls itself                                                                |
 | [`derive-call-banned`](references/formulas.md#derive-call-banned)                           | `NOW()`, `TODAY()`, `RAND()`, `env`, `error` and the like                                 |
