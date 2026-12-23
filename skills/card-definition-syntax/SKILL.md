@@ -34,7 +34,9 @@ A message comes from the ESLint rule `@cardstack/boxel/definition-syntax`. It sa
 > `computeVia` must be a BXL formula written here with `bxl`, not a function, a constant or a bare `fx` or `jq` literal. (js-compute: https://github.com/cardstack/boxel/blob/main/docs/card-definition-syntax.md#js-compute)
 
 - **To fix one,** find its code under [Reason codes](#reason-codes) and follow the entry's **Fix**. The link goes to the same entry in Boxel's own reference. Don't disable the rule: that hides the message, and the form is still rejected.
-- **Some codes never appear in lint,** in any stage, because the rule reads one module at a time and doesn't check what a formula says: `non-realm-definition`, `unknown-serializer`, `bxl-syntax`, `with-key-mismatch`, `unknown-helper`, `recursive-helper`, and those that start with `helper-` or `derive-`. Nor does it report `bxl-options` for an `as` that names a class the formula can't use. Check for these yourself.
+- **Some codes never appear in lint,** in any stage, because the rule reads one module at a time and doesn't check what a formula says: `non-realm-definition`, `bxl-syntax`, `unknown-helper`, `recursive-helper`, `helper-not-one-def`, `helper-shadows-builtin`, and those that start with `derive-`. Nor does it report `bxl-options` for an `as` that names a class the formula can't use. Check for these yourself.
+- **`with-key-mismatch` for an imported helper** appears only from the `_lint` endpoint, which reads the helper's module as it is saved in the realm. Save the helper's module first. An editor checks only helpers written in the same module.
+- **Lint fixes most `bxl-string-form` messages itself.** One that stays needs the formula rewritten by hand, for example because the string holds a backtick or is kept in a constant.
 - **"Card definition syntax wasn't checked"** means the Node running ESLint couldn't load the rule's parser. It says nothing about the card.
 
 ## At a glance
