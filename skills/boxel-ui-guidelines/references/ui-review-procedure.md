@@ -23,7 +23,7 @@ var(--[a-z-]+, #               #[0-9a-f]{3,8}                 rgba?(
 <button                        <input                         <select
 style='                        [0-9]v[hw]                     @media (other than prefers-reduced-motion)
 <[A-Z][A-Za-z]*Icon (without width= and height=)
-overflow-wrap: anywhere  (right on URLs, ids, hashes, file paths and stack traces, in a box that can't shrink to a few characters; prose takes break-word outside the boxes step 5 names)
+overflow-wrap: anywhere  (right on URLs, ids, hashes, file paths and stack traces; step 5 says where prose takes it and how to check the render)
 word-break: break-all          word-break: break-word
 @variant=                       (and any other argument a component's contract marks deprecated)
 @field title = contains(        (fine as domain data, or as the field a cardTitle override reads; not as a copy of cardInfo.name)
@@ -63,7 +63,12 @@ Either the template follows the realm's theme, or it is pinned to a fixed theme.
 ### 5. Geometry and icons
 
 - Fixed widths and heights the layout is built around (rails, search boxes, column templates, max-widths) are hoisted onto the root as private rem variables (`--_x-rail-w`) when their value is off the ladder; one that lands on a `--boxel-*` step reads the token in place (step 4). Small dots and boxes are rem in place.
-- Prose wraps long words with `overflow-wrap: break-word`, paired with `min-width: 0` on the flex or grid item that holds it. Unbroken non-prose strings (URLs, ids, hashes, file paths, stack traces) use `overflow-wrap: anywhere`; text in a `<pre>` also needs `white-space: pre-wrap`, since neither value wraps where white space can't. `break-word`'s breaks don't count when a box sizes itself to its content, so a long URL still sets the minimum width of a table cell, a `fit-content` or inline-block box, or a flex or grid item at any level that lacks `min-width: 0`, and overflows. `min-width: 0` can't fix the first three, so prose that can hold a URL takes `anywhere` there too. `anywhere`'s breaks do count, every character a break point, so a box that sizes itself to its content needs a minimum width (`min-width` on the item, a `minmax()` floor on the track, or `width` on a table's cell or `<col>`) or it can collapse to one character wide. `word-break: break-all` breaks every word, not just the ones that overflow, and `word-break: break-word` is a deprecated legacy value that acts like `overflow-wrap: anywhere`; replace both, with `anywhere` on non-prose strings and on prose in a table cell, `fit-content` or inline-block box, and `break-word` on other prose.
+- Long text wraps by kind:
+  - Prose takes `overflow-wrap: break-word`, with `min-width: 0` on the flex or grid item that holds it and on each flex or grid item that contains that one.
+  - Unbroken non-prose strings (URLs, ids, hashes, file paths, stack traces) take `overflow-wrap: anywhere`. So does prose that can hold a URL inside a table cell, an inline-block, an item of a column flex container whose `align-items` or `align-self` is anything but the default `normal` or `stretch`, a grid item whose `justify-items` or `justify-self` is anything but those, or another box that sizes itself to its content, where `min-width: 0` doesn't help.
+  - Neither value wraps text under `white-space: pre` (a `<pre>`'s default) or `nowrap`. A `<pre>` or stack trace that should wrap takes `white-space: pre-wrap`; a code block that scrolls sideways on purpose keeps `pre`.
+  - Replace `word-break: break-all`, which breaks every word, not just the ones that overflow, and `word-break: break-word`, a deprecated legacy value that acts like `overflow-wrap: anywhere`, with the `overflow-wrap` value above.
+  - Step 9 checks what renders, on the final markup: put a URL whose path is one segment of 80 or more letters with no punctuation in each text field of a scratch instance (never the user's own card), render each format at its narrowest width, and flag text that spills outside its box, is cut off without an ellipsis or line clamp, or pushes the card into a sideways scrollbar (text cut off on purpose with `text-overflow: ellipsis` or `-webkit-line-clamp` is fine) and any column squeezed to a few characters or less. A squeezed column takes a floor: `min-width` on the item or table cell (in place of any `min-width: 0`), or a `minmax()` floor on the grid track. Delete the scratch instance afterward.
 - Icons get `width` and `height` attributes on the component, always. CSS may resize an icon on top of them, such as a percentage of a sized parent, but never in place of them. Color usually inherits.
 - No `vh`/`vw`; the isolated root is `height: 100%; overflow-y: auto`.
 
@@ -110,4 +115,5 @@ A card that handles Escape itself (dismissing a dropdown, clearing a search) mus
 - Re-run the dead-selector and repeated-declaration checks from step 7b.
 - Lint: `npx boxel file lint` for a realm card (see `boxel/references/lint-workflow.md`), `pnpm lint` in the package for host or base-realm code, then Prettier. None of them parses the CSS inside `<style scoped>`, so after any scripted deletion of a rule or `@keyframes` block, check that every style block's braces balance; a stray `}` surfaces only at runtime as `<css input>:N: Unexpected }` when the card loads.
 - View the card under the default theme and under a dark or branded theme. If you cannot, say the change is unverified.
+- Run step 5's long-URL render check on the final markup. If you cannot create a scratch instance or render the card, say the wrapping is unverified.
 - The report lists what changed per step, the visible differences to expect, and every remaining item by name with the reason it was left.
