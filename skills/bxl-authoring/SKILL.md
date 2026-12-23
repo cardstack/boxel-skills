@@ -310,7 +310,7 @@ the part worth understanding before you aggregate over one:
 - It resolves a **bounded page** of its query, not the whole match set — 500
   rows by default. An aggregate over an inverse with more matches than that
   reduces over the first page and reports a confidently wrong number, with
-  nothing in the card to say so. `COUNT([Claims[]])` over 600 claims is 500.
+  nothing in the card to say so. `Claims | length` over 600 claims is 500.
 
 Guidance: aggregate over query-backed inverses for display and reporting; do not
 treat such a field as a promptly-correct index-time fact, and do not build a

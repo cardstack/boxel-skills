@@ -11,11 +11,11 @@
 import {
   CardDef,
   Component,
-  FieldDef,
   field,
   contains,
   linksTo,
 } from '@cardstack/base/card-api';
+import enumField from '@cardstack/base/enum';
 import StringField from '@cardstack/base/string';
 import BooleanField from '@cardstack/base/boolean';
 import NumberField from '@cardstack/base/number';
@@ -35,10 +35,10 @@ class Actor extends CardDef {
 }
 
 // Category enum (denormalized — also used for fast filtering).
-class FeedCategory extends FieldDef {
-  static displayName = 'Feed Category';
-  @field value = contains(StringField); // 'academic' | 'behavioral' | 'social' | …
-}
+const FeedCategory = enumField(StringField, {
+  displayName: 'Feed Category',
+  options: ['academic', 'behavioral', 'social'],
+});
 
 // ─── BASE: FeedEntry ────────────────────────────────────────────────
 // Owns the shared surface and the header/footer chrome.
@@ -68,7 +68,7 @@ export class FeedEntry extends CardDef {
   }
 
   @field cardTitle = contains(StringField, {
-    computeVia: bxl`(Category.Value // "Entry") & ": " & (Subject.DisplayName // "Unknown")`,
+    computeVia: bxl`IF(LEN(TRIM(Category)) > 0, Category, "Entry") & ": " & IF(LEN(TRIM(Subject.DisplayName)) > 0, Subject.DisplayName, "Unknown")`,
   });
 
   static isolated = class Isolated extends Component<typeof this> {

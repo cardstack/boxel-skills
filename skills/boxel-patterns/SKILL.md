@@ -119,7 +119,7 @@ For the wider taxonomy (direct call, reactive resource, menu, typed progress, op
 
 - `organize-base-class-taxonomy` — An empty base CardDef as a query-by-type taxonomy. No `kind` field needed.
 - `organize-variant-field-dispatcher` — A FieldDef that swaps among 3–5 edit components by `configuration.variant`.
-- `organize-atomic-field-factory` — Option fields that share one editor: each field is a class written out, and `optionEditor({ options, view })` builds its `static edit`.
+- `organize-atomic-field-factory` — Option fields that share one editor: each field is a class written out, and `optionEditor({ name, options, view })` builds its `static edit`.
 - `organize-resource-class-data-loader` — Resource subclass with a **boxed** constructor (`{ ctor, fields }`) to side-step Glimmer's `{{...}}` auto-binding bug.
 - `organize-lru-cached-parser` — Generic `LruCache<K,V>` using `Map`-insertion-order eviction.
 - `organize-recursive-fielddef` — Self-referential nested structures with `@field replies = containsMany(CommentThread)`, the class containing itself by name. For threaded comments, org charts, file trees, and nested categories.

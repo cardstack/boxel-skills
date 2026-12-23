@@ -84,7 +84,7 @@ export class FeedEntry extends CardDef {
   }
 
   @field cardTitle = contains(StringField, {
-    computeVia: bxl`(Category.Value // "Entry") & ": " & (Subject.DisplayName // "Unknown")`,
+    computeVia: bxl`IF(LEN(TRIM(Category)) > 0, Category, "Entry") & ": " & IF(LEN(TRIM(Subject.DisplayName)) > 0, Subject.DisplayName, "Unknown")`,
   });
 
   static isolated = class Isolated extends Component<typeof this> {

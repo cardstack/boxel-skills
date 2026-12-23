@@ -208,7 +208,7 @@ Audio cards can also reach for the browser's built-in `AudioContext` directly �
 | `FittedCard`, `CardContainer`, helpers, icons | 2 | `@cardstack/boxel-ui/{components,helpers,icons/*}` |
 | `KanbanPlane`, `KanbanPlacement`, drag/drop board helpers | 2 | `@cardstack/boxel-ui/components` |
 | Any host command (`ai-assistant`, `switch-submode`, etc.) | 2 | `@cardstack/boxel-host/tools/<name>` |
-| `expression`, `fx`, `jq` for a `computeVia` formula | 2 | `@cardstack/bxl` |
+| `bxl`, `fx`, `jq` for a `computeVia` formula | 2 | `@cardstack/bxl` |
 | `{{motion}}`, `Presence`, `LayoutGroup`, `motionValue`, `animate` | 2 | `glimmer-motion` — see `card-motion` |
 | `Choreo`, `beacon` (sequenced scenes) | 2 | `@cardstack/choreo` — see `card-motion` |
 | `restartableTask` | 2 | `ember-concurrency` |

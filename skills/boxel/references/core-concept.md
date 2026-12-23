@@ -161,9 +161,9 @@ This is **schema-level** and resolves against the index, so it reflects any card
 
 **Source:** Boxel monorepo `packages/experiments-realm/query-field-playground.gts` (single-level), `packages/experiments-realm/nested-query-field-playground.gts` (inside a FieldDef).
 
-#### Cost: a computed field has no cache
+#### Cost: a computed field is recomputed often
 
-`computeVia` runs again on every read: every `@model.x`, every `this.x` inside another computed or getter, and every row of `@fields.x`. Rows drawn through `@fields` find their value by re-reading the parent field, so `{{#each @fields.days as |Day|}}` (or `<@fields.days />`) over a **computed** list re-runs the whole computation several times per row. Render cost grows with the square of the list: it passes every test on sample data, then slows as real data accumulates until the card's render times out and it drops out of the index.
+A formula keeps its result only until the current microtask ends ([`bxl-authoring`](../../bxl-authoring/SKILL.md) §10), so repeated reads in one synchronous pass share a result and any later read runs the formula again. Don't count on that cache when you render a list. Rows drawn through `@fields` find their value by re-reading the parent field, so `{{#each @fields.days as |Day|}}` (or `<@fields.days />`) over a **computed** list can run the whole computation again for its rows. When it does, render cost grows with the square of the list: it passes every test on sample data, then slows as real data accumulates until the card's render times out and it drops out of the index.
 
 Looping `@fields` is right for stored and linked fields. For a derived list, fold once per render:
 
@@ -192,7 +192,7 @@ function foldDays(entries: Entry[] = []) {
 }
 
 class Isolated extends Component<typeof Timesheet> {
-  // ❌ {{#each @fields.days as |Day|}} over a computed `days` re-folds per row
+  // ❌ {{#each @fields.days as |Day|}} over a computed `days` can re-fold per row
   @cached get days() { return foldDays(this.args.model?.entries); } // ✅ once per render
   <template>
     <p>{{this.days.length}} days</p>
