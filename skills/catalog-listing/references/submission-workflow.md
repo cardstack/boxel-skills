@@ -123,7 +123,13 @@ Workflow failures are recorded on the workflow card:
 - `failedStep`: one of `collect-files`, `lint`, `create-pr-card`, `github-pr`
 - `prCreationError`: readable error message
 
-If a submission fails, inspect the workflow card and the bot/GitHub event cards first. When lint failed, fix every entry in `lintErrors`; `lintWarnings` didn't cause the failure. Then use **Retry** on the card, which runs the `@cardstack/boxel-host/tools/retry-submission-workflow` host command with `{ workflowCardId }`. It reruns the workflow in the same Matrix room, so it needs a card with a `roomId` and a linked listing.
+If a submission fails, inspect the workflow card and the bot/GitHub event cards first. When lint failed, read each entry in `lintErrors` (`lintWarnings` didn't cause the failure):
+
+- `[lint-source/out-of-memory]`, `[lint-source/failed]`, or a message that starts with `lint-source job failed for`: lint itself failed, and the entry says nothing about the code. Retry without changes. If it fails the same way again, report it as a lint problem.
+- `[lint-source/too-large]`: the file is over the 300 KB lint limit. Split it. Linting the source beforehand only warns about this.
+- Any other entry is an error in the code. Fix it.
+
+Then use **Retry** on the card, which runs the `@cardstack/boxel-host/tools/retry-submission-workflow` host command with `{ workflowCardId }`. It reruns the workflow in the same Matrix room, so it needs a card with a `roomId` and a linked listing.
 
 ## Agent Rules
 
