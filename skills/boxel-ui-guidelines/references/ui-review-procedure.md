@@ -63,9 +63,9 @@ Either the template follows the realm's theme, or it is pinned to a fixed theme.
 ### 5. Geometry and icons
 
 - Fixed widths and heights the layout is built around (rails, search boxes, column templates, max-widths) are hoisted onto the root as private rem variables (`--_x-rail-w`) when their value is off the ladder; one that lands on a `--boxel-*` step reads the token in place (step 4). Small dots and boxes are rem in place.
-- Use `overflow-wrap: break-word` for prose, short links and email addresses. Let flex and grid items around prose shrink with `min-width: 0`. Keep short addresses intact when space permits.
+- Use `overflow-wrap: break-word` for prose, short links and email addresses. Set `min-width: 0` on each flex or grid item that contains prose, directly or through a child. [Keep short addresses intact](prevent-content-overflow.md#keep-short-addresses-intact) when space permits.
 - Use `overflow-wrap: anywhere` for long URLs, hashes, IDs, file paths and stack traces. Check that every column stays readable. Replace `word-break: break-all` and `word-break: break-word` with the appropriate `overflow-wrap` value.
-- Use `white-space: pre-wrap` for preformatted text that should wrap. Confine intentional horizontal scrolling to the code block or table. See [Prevent Content Overflow](prevent-content-overflow.md) for layout fixes.
+- `white-space: pre` and `nowrap` disable wrapping even with `overflow-wrap`. Use `pre-wrap` for preformatted text that should wrap. Confine intentional horizontal scrolling to the code block or table. See [Prevent Content Overflow](prevent-content-overflow.md) for layout fixes.
 - Icons get `width` and `height` attributes on the component, always. CSS may resize an icon on top of them, such as a percentage of a sized parent, but never in place of them. Color usually inherits.
 - No `vh`/`vw`; the isolated root is `height: 100%; overflow-y: auto`.
 
@@ -113,7 +113,7 @@ A card that handles Escape itself (dismissing a dropdown, clearing a search) mus
 - Lint: `npx boxel file lint` for a realm card (see `boxel/references/lint-workflow.md`), `pnpm lint` in the package for host or base-realm code, then Prettier. None of them parses the CSS inside `<style scoped>`, so after any scripted deletion of a rule or `@keyframes` block, check that every style block's braces balance; a stray `}` surfaces only at runtime as `<css input>:N: Unexpected }` when the card loads.
 - View the card under the default theme and under a dark or branded theme. If you cannot, say the change is unverified.
 - Check wrapping on a disposable instance, never the user's card. If you can't create or render one, report wrapping as unverified.
-  1. Use [long and ordinary test values](prevent-content-overflow.md#test-values) valid for each field. Confirm the intended text renders.
+  1. Use [long and ordinary test values](prevent-content-overflow.md#test-values) valid for each field. Confirm each value renders. If you see “Invalid URL” or the editor rejects the change, correct the input and retry.
   2. Test each format at its narrowest width and on both sides of each layout breakpoint.
   3. Flag overflow, unintended clipping, squeezed columns and short addresses that break despite having room. Allow deliberate ellipses, line clamps and scrolling within code blocks or tables.
   4. Retest fixes, then delete the instance.

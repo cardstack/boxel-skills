@@ -1,26 +1,29 @@
 ## Prevent Content Overflow
 
-Use `gap` between flex or grid items and size them to the available space. Avoid fixed dimensions that only work in wide containers.
+Content must never overflow its container. Design for narrow containers, even on wide screens. Use `gap` between flex or grid items and size them to the available space.
 
 ### Keep short addresses intact
 
-Use `overflow-wrap: break-word` on reusable email and website fields. In a flex row, let the address move to its own line before breaking a long value.
+Use `overflow-wrap: break-word` on reusable email and website fields. Give a short address its own line before breaking it mid-word.
 
-- Set `flex-wrap: wrap` on the row and `max-width: 100%` on both the row and the address item.
-- Set `min-width: 0` on the row and its flex or grid ancestors. Keep the address item's default minimum width.
+- In a **flex row**, set `flex-wrap: wrap` on the row and `max-width: 100%` on both the row and the address item. Set `min-width: 0` on the row and its enclosing flex or grid items. Keep the address item's default minimum width.
+- In a **grid**, give the address track `minmax(0, 1fr)` so a long address can wrap. For a label beside an address, use `auto minmax(0, 1fr)`. Stack the label above the address with a container query before a short address breaks.
 
 ### Keep columns readable
 
-`overflow-wrap: anywhere` lets the browser count breaks within a word when sizing columns. Use it in table cells that can contain long URLs, even in prose.
+`overflow-wrap: anywhere` can reduce a long string's min-content width to about one character. A wide sibling can then squeeze a table cell, a flex item or a grid track (`auto`, `1fr` or even `minmax(0, 1fr)`).
 
-- In a **grid**, a wide `auto` or `1fr` sibling can squeeze a `minmax(0, 1fr)` track. If both columns can shrink and wrap, try `repeat(2, minmax(0, 1fr))`. Otherwise, stack them with a container query before either becomes unreadable.
-- If a **flex item or table cell** shrinks to a few characters, try `min-width: min(6rem, 100%)` on the flex item or `min-width: 6rem` on the table cell. If the columns no longer fit, wrap the row or stack the content.
+- For equal **grid columns** whose contents can wrap, use `repeat(2, minmax(0, 1fr))`, replacing `2` with the column count. To protect one column, set its minimum on the track with `minmax(min(6rem, 100%), 1fr)` or `minmax(min(6rem, 100%), auto)`. A percentage-based `min-width` on the item can shrink with its track.
+- On a squeezed **flex item**, replace `min-width: 0` with `min-width: min(6rem, 100%)`.
+- In **table cells** that can contain long URLs, use `anywhere` even for prose. Try `min-width: 6rem` if the cell gets too narrow.
+
+If the minimum widths and gaps no longer fit, wrap the flex row or stack the content with a container query.
 
 ### Contain scrolling and clipping
 
 For wide code or tables, use a wrapper with `overflow-x: auto` and set `min-width: 0` on enclosing flex or grid items. Check that the card itself doesn't scroll sideways.
 
-Use `boxel-ellipsize` for deliberate single-line truncation. A line clamp limits the number of lines. Text clipped at the right edge still needs wrapping.
+Use `overflow: hidden` only for intentional clipping or `boxel-ellipsize` for single-line truncation. A line clamp limits the number of lines. Text clipped at the right edge still needs wrapping.
 
 ### Test values
 
