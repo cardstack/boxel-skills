@@ -103,10 +103,18 @@ It stores and displays:
 - `lintStatus`
 - `lintErrors`
 - `lintFixedCount`
+- `lintWarnings`
+- `lintWarningCount`
 - `prCreationError`
 - `failedStep`
 
 It queries GitHub event cards for pull request, check run, check suite, and review events, then computes CI/review/merge status from those events plus the linked `PrCard`.
+
+`lintWarnings` holds the definition warnings from the `lint` step: places where a card or field definition uses a form that the Node indexer can't read. They appear on the **Create PR** step, whether lint passed or failed. Each entry has `file`, `line`, `message` and `referenceUrl`, a link to the rule's entry in the card definition syntax reference.
+
+- **Warnings never stop a submission.** Only `lintErrors` make lint fail. Cards that use a definition with a warning still work, but take longer to index.
+- The saved list can be shorter than the full set of warnings. `lintWarningCount` is how many there were.
+- A card with no warnings isn't proof that there are none: the `lint` step may have been skipped, or the submission may be older than these fields. Lint the source to be sure.
 
 ## Failure Handling
 
@@ -115,13 +123,14 @@ Workflow failures are recorded on the workflow card:
 - `failedStep`: one of `collect-files`, `lint`, `create-pr-card`, `github-pr`
 - `prCreationError`: readable error message
 
-There is no live `retry-submission-workflow` host command in the current monorepo checkout. If a submission fails, inspect the workflow card and the bot/GitHub event cards before deciding whether to rerun the submission workflow or recover manually.
+If a submission fails, inspect the workflow card and the bot/GitHub event cards first. When lint failed, fix every entry in `lintErrors`; `lintWarnings` didn't cause the failure. Then use **Retry** on the card, which runs the `@cardstack/boxel-host/tools/retry-submission-workflow` host command with `{ workflowCardId }`. It reruns the workflow in the same Matrix room, so it needs a card with a `roomId` and a linked listing.
 
 ## Agent Rules
 
 - Use the workflow command for submission. Do not synthesize PR branches or copy catalog files manually.
 - Treat the workflow card as the canonical state object. Report its URL, current step, `failedStep`, `prCreationError`, and PR URL if linked.
 - Run source lint and preview before submission because the bot lint step may be temporarily skipped.
+- Report `lintWarnings` as advice, apart from errors. Never call a submission failed or blocked because of them.
 - If submission fails before the workflow card is created, inspect Matrix room cleanup errors and rerun from the listing. If the workflow card exists, inspect it first so room, branch, and PR card identity are not accidentally duplicated.
 
 ## Source Pointers
@@ -129,6 +138,7 @@ There is no live `retry-submission-workflow` host command in the current monorep
 - Listing menu: [`catalog-app/listing/listing.gts`](https://github.com/cardstack/boxel-catalog/blob/main/catalog-app/listing/listing.gts) in cardstack/boxel-catalog
 - Workflow command: `packages/host/app/tools/create-submission-workflow.ts`
 - Open wrapper: `packages/host/app/tools/create-and-open-submission-workflow-card.ts`
+- Retry command: `packages/host/app/tools/retry-submission-workflow.ts`
 - Workflow card: [`submission-workflow-card/submission-workflow-card.gts`](https://github.com/cardstack/boxel-catalog/blob/main/submission-workflow-card/submission-workflow-card.gts) in cardstack/boxel-catalog
 - File collection: [`commands/collect-submission-files.ts`](https://github.com/cardstack/boxel-catalog/blob/main/commands/collect-submission-files.ts) in cardstack/boxel-catalog
 - Bot workflow: `packages/bot-runner/lib/pr-listing/pr-listing-workflow-handler.ts`
