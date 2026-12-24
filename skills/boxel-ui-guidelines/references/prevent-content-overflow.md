@@ -4,9 +4,9 @@ Content must never overflow its container. Design for narrow containers, even on
 
 ### Keep short addresses intact
 
-Use `overflow-wrap: break-word` on reusable email and website fields. Give a short address its own line before breaking it mid-word.
+Use `overflow-wrap: anywhere` on email, URL and website fields. With `break-word`, a long address overflows when it is nested in flex items that keep their automatic minimum width, as in `EntityDisplayWithIcon`. Because a sibling can squeeze `anywhere` text, give a short address its own line before breaking it mid-word.
 
-- In a **flex row**, set `flex-wrap: wrap` on the row and `max-width: 100%` on both the row and the address item. Set `min-width: 0` on the row and its enclosing flex or grid items. Keep the address item's default minimum width.
+- In a **flex row**, set `flex-wrap: wrap` on the row and `max-width: 100%` on both the row and the address item. Set `min-width: 0` on the row and its enclosing flex or grid items. Leave the address item's `flex-basis` at `auto` (`flex: 1 1 auto`, not `flex: 1`), so it moves to its own line before it shrinks.
 - In a **grid**, give the address track `minmax(0, 1fr)` so a long address can wrap. For a label beside an address, use `auto minmax(0, 1fr)`. Stack the label above the address with a container query before a short address breaks.
 
 ### Keep columns readable
@@ -15,7 +15,7 @@ Use `overflow-wrap: break-word` on reusable email and website fields. Give a sho
 
 - For equal **grid columns** whose contents can wrap, use `repeat(2, minmax(0, 1fr))`, replacing `2` with the column count. To protect one column, set its minimum on the track with `minmax(min(6rem, 100%), 1fr)` or `minmax(min(6rem, 100%), auto)`. A percentage-based `min-width` on the item can shrink with its track.
 - On a squeezed **flex item**, replace `min-width: 0` with `min-width: min(6rem, 100%)`.
-- In **table cells** that can contain long URLs, use `anywhere` even for prose. Try `min-width: 6rem` if the cell gets too narrow.
+- In **table cells** that can contain long URLs or email addresses, use `anywhere` even for prose. Set it on any field in the cell that declares its own `overflow-wrap`, since that value overrides the cell's. If the cell gets too narrow, try `min-width: 6rem`, or a value that fits a short address and its icon on one line.
 
 If the minimum widths and gaps no longer fit, wrap the flex row or stack the content with a container query.
 
