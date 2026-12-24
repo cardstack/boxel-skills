@@ -1,6 +1,6 @@
 # Questions about using Boxel
 
-Some questions are about Boxel itself, not about a card: can I work from Claude Code, how do I put this online, how many credits do I have. Answer them in plain words from this page. Only a credits question needs a tool call to answer, and none needs a workspace open. The answer is a few sentences with the next step, not a tour of Boxel's internals. When a question asks for something this page says Boxel doesn't have, say so; never describe a flow that doesn't exist.
+Some questions are about Boxel itself, not about a card: can I work from Claude Code, how do I put this online, how many credits do I have. Answer them in plain words from this page. Only a credits question needs a tool call to answer, and none needs a workspace open. The exception is a request to mount the workspace at a host URL, which acts on the open workspace with a `run-realm-code` script (*Mounting a workspace at a host URL* below). The answer is a few sentences with the next step, not a tour of Boxel's internals. When a question asks for something this page says Boxel doesn't have, say so; never describe a flow that doesn't exist.
 
 ## Working from Claude Code
 
@@ -17,7 +17,7 @@ Two warnings belong in the answer:
 
 ## Publishing a workspace
 
-The workspace's owner publishes; the assistant can't. Publishing is in Host mode, which the user opens from the mode menu (a `run-realm-code` script switches only between interact and code mode). Host mode shows the workspace as visitors will see it, so it is also where to check the site before publishing. There, **Publish Site** opens a dialog, "Where to?", with a checkbox for each place the workspace can go, and **Publish to selected domains** publishes to the ones checked:
+The workspace's owner publishes; the assistant can't. (Where host URLs are on, the assistant can mount the workspace at a host URL instead: see *Mounting a workspace at a host URL* below.) Publishing is in Host mode, which the user opens from the mode menu (a `run-realm-code` script switches only between interact and code mode). Host mode shows the workspace as visitors will see it, so it is also where to check the site before publishing. There, **Publish Site** opens a dialog, "Where to?", with a checkbox for each place the workspace can go, and **Publish to selected domains** publishes to the ones checked:
 
 - **Your Boxel Space:** `<username>.boxel.space/<workspace>`. Dots in the username become hyphens (`first.last` → `first-last.boxel.space`), and `<workspace>` is the last part of the workspace's URL, in lower case, not its display name.
 - **Unlisted Link:** an address with a random path, for sharing with people who have the link. Until it is published, **New link** picks a different path.
@@ -29,7 +29,7 @@ Each place has its own **Unpublish**.
 
 **A published site is a copy.** It doesn't change when the workspace does. After editing, publish again: the button reads **Republish Site** once the workspace has been published.
 
-**A domain of the user's own isn't supported.** Say so, and offer a `boxel.site` name instead. Don't describe DNS steps.
+**A domain of the user's own isn't supported for publishing.** Say so, and offer a `boxel.site` name instead. Don't describe DNS steps. Where host URLs are on, a custom domain works only when the deployment has set it up for the workspace (*Mounting a workspace at a host URL* below).
 
 **What stops or spoils a publish.** The dialog warns about the first three before publishing:
 
@@ -39,6 +39,10 @@ Each place has its own **Unpublish**.
 - **Host isn't in the mode menu.** The workspace can't be published: it is itself a published copy (publish from the workspace it was copied from), or a shared system workspace.
 
 From a terminal, `npx boxel realm publish <source> <published>` and `realm unpublish` do the same.
+
+## Mounting a workspace at a host URL
+
+Some deployments have host URLs in place of publishing. There, Host mode has a **Host URLs** dialog, and the workspace itself is served at each address it is mounted at, so a change shows to visitors at once, with no copy to publish again. Not every deployment has them, so before you offer a mount, ask the user which button Host mode shows: **Host URLs** or **Publish Site**. With **Publish Site**, answer from *Publishing a workspace* above, and run no script. With **Host URLs**, when the user asks to put the workspace online at a site name or their Boxel Space, the assistant can mount it with `realm.hostURLs.mount` in a `run-realm-code` script, and take it off an address with `realm.hostURLs.unmount` ([`../../source-code-editing/SKILL.md`](../../source-code-editing/SKILL.md) has the calls). A domain of the user's own can be mounted only when the deployment has set it up for that workspace; the realm server refuses any other, and the assistant gives the user its reason. Don't describe DNS steps. The user approves each run that makes one of these calls. Unmounting a site name frees the name, so anyone can claim it: say so before the unmount. A mount refuses a workspace whose home page visitors who aren't signed in can't view: the user chooses what visitors can see in the Host URLs dialog. When a call says host URLs are off in this deployment, or `realm.hostURLs` is undefined, answer from *Publishing a workspace* above.
 
 ## Credits
 
