@@ -113,8 +113,10 @@ It queries GitHub event cards for pull request, check run, check suite, and revi
 `lintWarnings` holds the definition warnings from the `lint` step: places where a card or field definition uses a form that the Node indexer can't read. They appear on the **Create PR** step, whether lint passed or failed. Each entry has `file`, `line`, `message` and `referenceUrl`, a link to the rule's entry in the card definition syntax reference.
 
 - **Warnings never stop a submission.** Only `lintErrors` make lint fail. Most cards that use a definition with a warning still work, but take longer to index. A few forms fail in the browser too: read the rule's entry at `referenceUrl` before you say that a card works.
-- The saved list can be shorter than the full set of warnings. `lintWarningCount` is how many there were.
-- A card with no warnings isn't proof that there are none: the submission bot may not have recorded them, and lint reports these forms only from stage 2 of the indexing rollout. The `card-definition-syntax` skill lists the forms and what lint can miss.
+- The card saves at most the first 50 warnings. `lintWarningCount` is how many there were.
+- `line` is the line in the file as lint fixed and formatted it, which is the version in the pull request. The same code can be on another line in the source realm.
+- Each lint run replaces the warnings, so a retry never shows an earlier run's.
+- A card with no warnings isn't proof that there are none: lint reports these forms only from stage 2 of the indexing rollout. The `card-definition-syntax` skill lists the forms and what lint can miss.
 
 ## Failure Handling
 
