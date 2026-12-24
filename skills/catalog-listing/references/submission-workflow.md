@@ -115,7 +115,7 @@ It queries GitHub event cards for pull request, check run, check suite, and revi
 - **Warnings never stop a submission.** Only `lintErrors` make lint fail. Most cards that use a definition with a warning still work, but take longer to index. A few forms fail in the browser too: read the rule's entry at `referenceUrl` before you say that a card works.
 - The card saves at most the first 50 warnings. `lintWarningCount` is how many there were.
 - `line` is the line in the file as lint fixed and formatted it, which is the version in the pull request. The same code can be on another line in the source realm.
-- Each lint run replaces the warnings, so a retry never shows an earlier run's.
+- **Retry** clears `lintErrors` and the warnings and sets `lintStatus` to `pending` before it collects the files, and the lint step then records its own. If `failedStep` is `collect-files`, lint didn't run, so there is nothing to report from it.
 - A card with no warnings isn't proof that there are none: lint reports these forms only from stage 2 of the indexing rollout. The `card-definition-syntax` skill lists the forms and what lint can miss.
 
 ## Failure Handling
