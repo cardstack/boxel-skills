@@ -64,7 +64,7 @@ Either the template follows the realm's theme, or it is pinned to a fixed theme.
 
 - Fixed widths and heights the layout is built around (rails, search boxes, column templates, max-widths) are hoisted onto the root as private rem variables (`--_x-rail-w`) when their value is off the ladder; one that lands on a `--boxel-*` step reads the token in place (step 4). Small dots and boxes are rem in place.
 - Use `overflow-wrap: break-word` for prose, short links and email addresses. Set `min-width: 0` on each flex or grid item that contains prose, directly or through a child. [Keep short addresses intact](prevent-content-overflow.md#keep-short-addresses-intact) when space permits.
-- Use `overflow-wrap: anywhere` for long URLs, hashes, IDs, file paths and stack traces. Check that every column stays readable. Replace `word-break: break-all` and `word-break: break-word` with the appropriate `overflow-wrap` value.
+- Use `overflow-wrap: anywhere` for long URLs, hashes, IDs, file paths and stack traces. [Check that every column stays readable](prevent-content-overflow.md#keep-columns-readable). Replace `word-break: break-all` and `word-break: break-word` with the appropriate `overflow-wrap` value.
 - `white-space: pre` and `nowrap` disable wrapping even with `overflow-wrap`. Use `pre-wrap` for preformatted text that should wrap. Confine intentional horizontal scrolling to the code block or table. See [Prevent Content Overflow](prevent-content-overflow.md) for layout fixes.
 - Icons get `width` and `height` attributes on the component, always. CSS may resize an icon on top of them, such as a percentage of a sized parent, but never in place of them. Color usually inherits.
 - No `vh`/`vw`; the isolated root is `height: 100%; overflow-y: auto`.
