@@ -18,7 +18,7 @@ var(--[a-z]+-[a-z-]+, var(--   (a private name read with a theme variable as its
 color: var(--*-ink)  /  color: var(--*-foreground)   (on a descendant, not the surface root)
 :deep(.boxel-card-container)   :deep(.field-component-card)   :deep(
 :global(                       (never works in card code: one invalid selector drops its whole selector list; use a class or :deep())
-font:                          [0-9.]+px (outside borders, outlines, underline offsets and CQ breakpoints; a var() fallback counts)
+font:                          [0-9.]+px (outside borders, outlines, underline offsets, shadows and CQ breakpoints; a var() fallback counts)
 var(--[a-z-]+, #               #[0-9a-f]{3,8}                 rgba?(
 <button                        <input                         <select
 style='                        [0-9]v[hw]                     @media (other than prefers-reduced-motion)
@@ -56,7 +56,7 @@ Either the template follows the realm's theme, or it is pinned to a fixed theme.
 - Radii take `--boxel-border-radius-*`; the base radius on a child card is already the theme's, so do not restate it.
 - Shadows take `--shadow-*`.
 - A private variable whose value is just a contract token or a `--boxel-*` primitive (`--wp-radius: var(--boxel-border-radius-lg)`) is an alias layer: it buys nothing and hides which token a rule reads. Delete it and read the token at each use site. A variable the component keeps for itself is private and takes the `--_` prefix under the component's name (`--_x-bleed`): a bare `--x-*` name on a component's root is a knob a caller may set, so it exists only when the component documents it. What earns a private variable is a value the system has no name for — a metric off the ladder, a fluid `clamp()`, a tint, a duration — or a metric several declarations must change together to stay correct: a negative margin and the padding that cancels it both read one `--_x-bleed: var(--boxel-sp-sm)` (`x` stands for the component's name). That name records the coupling, so a later edit to one use can't silently break the other; reading the token at each site loses it. Being read in several places is not enough: keep the alias only when its uses must change together, and delete it when they merely share a value today. This is a metric rule: in a themed component colors never take it, because rules that must match a color read the same role token (step 2). A whole private scale is that case only when its steps do not land on the ladder; check the values before assuming either way.
-- Stays in px: borders and rules at any width, outlines and their offsets, text-decoration thickness and underline offsets, sub-pixel transforms. Container-query breakpoints may stay in px.
+- Stays in px: borders and rules at any width, outlines and their offsets, text-decoration thickness and underline offsets, shadow offsets, blurs and spreads, sub-pixel transforms. Container-query breakpoints may stay in px.
 - Nothing else is in px: no font size, padding, gap, radius, width or height, and no px inside a `var()` fallback. `var(--text-ui-md, 12.5px)`, `var(--space-4, 11px)` and `border-radius: 6px` are all hardcoded px: replace each with the ladder or role token it stands for (`var(--boxel-font-size-sm)`, `var(--boxel-sp-sm)`, `var(--boxel-border-radius-sm)`), the nearest step when none matches exactly. Count every px hit from step 0 that falls outside the exceptions above, including ones the change did not introduce, and report each one.
 
 ### 5. Geometry and icons
