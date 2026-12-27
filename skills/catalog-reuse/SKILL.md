@@ -517,6 +517,9 @@ replacing with its catalog equivalent. Only then is it done.
 
 ## Related
 
+- `boxel-ontology` — the model table that feeds step 1 (*Enumerate*): each thing the
+  app is made of, with its kind, so every card, field and command need is searched
+  for by name.
 - `boxel-ui-component-discovery` — the specialized front-end for UI primitives;
   use it whenever the task is writing template UI. This skill is the general form.
 - `catalog-listing` — install / remix / update mechanics for Listings.
