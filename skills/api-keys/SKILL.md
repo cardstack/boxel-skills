@@ -40,6 +40,7 @@ sealed on the realm server, and closes when the user is done.
 | `operation`               | The same modes: the name of the operation that needs the key. Needs `cardId`, or `module` + `name` + `realm`. Required for `replace-key`, `approve` and `review-changes`                                                                                                                                                                                                            |
 | `realm`, `share`          | `share-key`: the workspace the key is shared into (`realm`). Required. `swap-key`: the workspace and its suspended share (`share`, the share's id). `connect`, on its own: offers the clients shared into that workspace                                                                                                                                                                                                                                                   |
 | `automations`             | `approve`, on its own: the ids of a workspace's automations that wait for the user's key approval, every one that [list-waiting-automation-approvals](#approving-a-workspaces-waiting-automations) listed. One confirmation approves them all |
+| `automation`              | `approve`, on its own: the id of one automation to approve alone. List it with the same `automation` first, because its code differs from the whole workspace's while others also wait |
 | `reason`                  | One short line the window shows, labelled as written by whoever opened it ("Weather Station needs your forecast service key")                                                                                                                                                                                                                                                       |
 
 Every field **names** something; none carries a value. Never pass a key, a
@@ -390,6 +391,8 @@ change in the chat first:
    `K7-4QF`) and `remaining` (calls past what one confirmation takes, asked
    for once these are approved). `visible` false means the user
    isn't a direct writer of the workspace and sees nothing to approve.
+   To approve one automation alone, pass its id as `automation` here and to
+   `open-secure-window`: a code covers exactly the automations listed.
 2. **Explain** in a few plain lines what changed and what the automations
    do with the keys, from `changes`. Don't paste every call; the popup shows
    them on request.
