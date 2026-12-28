@@ -1,0 +1,72 @@
+# Remix check — can a person take it and change it
+
+Part of [`review-listing`](../SKILL.md). Links are relative to this file.
+
+_Take the listing the way a stranger would, with each button, and prove the copy works._
+
+A listing has three actions, and each can fail on its own. The sources are `commands/listing-use.ts`, `listing-install.ts` and `listing-remix.ts` in `cardstack/boxel-catalog`; read them if anything here looks out of date.
+
+| Action | What it writes into the taker's workspace | Whose code runs afterwards |
+|---|---|---|
+| **Use** | One blank card for each card or app spec, plus copies of the examples, supporting cards and skills. No code. | The catalog's |
+| **Install** | The module of each linked spec, and each example, supporting card and card they link to, re-pointed at the copied modules. | The taker's copy |
+| **Remix** | Everything Install writes, then opens code mode on the first example's module and starts an AI Assistant room. | The taker's copy |
+
+You report. You fix nothing in the listing unless asked. Every check ends **pass**, **fail** or **not run**, with evidence.
+
+## 1. Set up
+
+- **Listing:** it must be deployed in a catalog realm you can reach. A listing that exists only on an unmerged branch has nowhere to be taken from: every check from step 3 on is "not run", and the report says what would make them runnable.
+- **Taker:** run as an account that is not the listing's author and can only read the catalog. The author's account can read private data an example links to, so it hides that failure. The CLI's active profile is shared by every session on the machine: ask before switching it.
+- **Scratch workspaces:** create two, named so they are plainly disposable (`npx boxel realm create remix-check-use "Remix check: Use"`, and one for Remix). Use and Remix go into separate ones, so the files of one cannot mask a failure of the other.
+
+## 2. Predict
+
+Keep the output of `scripts/check.py` from [`review-listing`](../SKILL.md) step 2. Each BLOCK is a failure you should now see happen. A BLOCK that does not show up below is a bug in the script, and a failure the script did not predict is a gap in it. Report both.
+
+## 3. Use
+
+Run it the way a person does: open the listing in the app, press **Use**, and pick the scratch workspace. In the Boxel AI assistant, run the use tool that [`catalog-listing`](../../catalog-listing/SKILL.md) declares. From a terminal with no browser:
+
+```sh
+npx boxel run-command @cardstack/catalog/commands/listing-use/default --realm <scratch> \
+  --input '{"realm":"<scratch>","listing":"<listing-url>"}'
+```
+
+Then check:
+
+- **Something landed.** Use writes nothing at all for a listing with a component spec, and no blank card for one with only field specs. If the button is offered and nothing lands, that is a fail.
+- **The blank card opens** in isolated and in edit, with no data at all. This is the first thing the taker sees, and a template that assumes a field is set shows an error card here and nowhere else.
+- **It takes data.** Fill one field in edit, save and reload. The value is still there.
+- **The copied examples open**, and every link in them resolves inside the scratch workspace or to a public card.
+
+## 4. Remix
+
+Press **Remix** in the app, into the second scratch workspace. This one needs the app: the command switches to code mode and opens a chat room, and the prerenderer that `run-command` uses can do neither. From a terminal with no browser, run `listing-install` with the same input as above. That covers what Remix writes, and the second check below is "not run".
+
+- **No error** from the action: no error message, no failed request, nothing in the console.
+- **It lands in the right place:** code mode open on the first example's module, the example in the preview, and an AI Assistant room named "Remixing" and the listing's name.
+- **What landed matches step 2:** list the files (`npx boxel file list --realm <scratch>`) and compare them with the modules and instances the script said would copy. A file missing or extra is a finding.
+
+## 5. Does the copy work, and is it theirs
+
+In each scratch workspace, after `npx boxel realm wait-for-ready --realm <scratch>`:
+
+- **Indexing:** `npx boxel realm indexing-errors --realm <scratch>` lists nothing. It covers modules and instances that failed, and links that point nowhere.
+- **Rendering:** every copied instance in isolated, embedded, fitted and edit. No error card, no blank region. [`capture.md`](../../design-review/references/capture.md) says which tool captures which format.
+- **Nothing reaches back** (Remix only): search the installed files for the catalog realm's URL and for `@cardstack/catalog/`. A hit in `adoptsFrom` or in an import means that part still runs the catalog's code. It works, but the taker cannot change it. Report it as "tied to the catalog" and name the file; it is not a fail.
+- **An edit takes effect** (Remix only). This is the proof. Change one visible string in the installed module of the first example, wait for indexing, and open the example again. The change shows and nothing errors. If the example looks the same, it is not running the taker's copy.
+- **Twice:** run Remix again into the same workspace. It lands beside the first, and the first still works.
+
+## 6. Report
+
+Lead with the answer to the question asked: can a person take this and use it without errors. Then one row for each check, grouped by action.
+
+| Action | Check | Result | Evidence |
+|---|---|---|---|
+
+- **No:** any fail. Say what the person would see, in the order they would hit it, and which file causes it.
+- **Not proven:** no fail, but a check in steps 3 to 5 not run. Name each one and what it needs.
+- **Yes:** every check in steps 3 to 5 passed.
+
+End with what is left behind: both scratch workspaces, with their URLs. Ask before removing them; the user may want to look.

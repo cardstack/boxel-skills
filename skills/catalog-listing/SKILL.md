@@ -32,6 +32,7 @@ boxel:
 
 ## Don't use for
 
+- Judging whether a listing is complete or can be taken without errors — use `review-listing`.
 - Local-only card creation that doesn't touch a catalog listing — use `boxel` + `source-code-editing` directly.
 - Plain realm-to-realm card copying — use `command-atomic-install` pattern, not the catalog use flow.
 
@@ -40,6 +41,7 @@ boxel:
 ## References
 
 - `references/submission-workflow.md` — catalog "Make a PR" submission flow. Load when the user asks to submit a listing, make a catalog PR, retry a failed submission, or inspect a SubmissionWorkflowCard.
+- `references/listing-summary.md` — the rules for a listing's name, summary and hero image. Load when the user asks to write or rewrite them, and before a submission.
 
 ---
 
