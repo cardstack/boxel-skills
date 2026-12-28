@@ -28,6 +28,8 @@ One row for each object:
 
 The **lifecycle** is the steps an object moves through, in order. Write "none" when it has none. Each arrow is an action. When a button only edits fields from the screen, write "screen only": it is neither an operation nor a command.
 
+The map also shows where motion can help: a lifecycle step, or a link someone opens, is a change on screen. Which motion, and which existing demo to start from, is [`card-motion`](../card-motion/SKILL.md).
+
 **When creating,** start from the list `catalog-reuse` step 1 makes, and fill the map before writing `.gts`. Links and actions are expensive to change once cards hold data.
 
 **When reviewing,** read the map from the built cards, then report the faults below.
