@@ -294,9 +294,6 @@ and does every arg I passed appear in its contract?
 
 ## Related
 
-- `boxel-ontology` — the model step before any search. It lists the app's
-  things and sends the controls and displays here, and the cards, fields
-  and commands to `catalog-reuse`.
 - `catalog-reuse` — the general form of this discipline: search the
   catalog for an existing card, field, command, app, or asset before
   building one. This skill is the specialized front-end for UI
