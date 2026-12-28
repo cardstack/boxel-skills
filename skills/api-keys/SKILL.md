@@ -391,8 +391,9 @@ change in the chat first:
    `K7-4QF`) and `remaining` (calls past what one confirmation takes, asked
    for once these are approved). `visible` false means the user
    isn't a direct writer of the workspace and sees nothing to approve.
-   To approve one automation alone, pass its id as `automation` here and to
-   `open-secure-window`: a code covers exactly the automations listed.
+   To approve one automation alone, pass its id as `automation` here, and as
+   `automation` instead of `automations` to `open-secure-window`: a code covers
+   exactly the automations listed.
 2. **Explain** in a few plain lines what changed and what the automations
    do with the keys, from `changes`. Don't paste every call; the popup shows
    them on request.
