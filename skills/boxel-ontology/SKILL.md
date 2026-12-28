@@ -1,6 +1,6 @@
 ---
 name: boxel-ontology
-description: 'Use to map what a Boxel card or app is made of: its objects (cards), the links between them, and the operations that change them. Read it at two moments: when creating a card or an app, before writing `.gts`; and when reviewing one that is built, including the cards in a listing. Activates on "ontology", "map this app", "what are the card types", "how do the cards link", "how should I model this", "review the model". Finding parts that already exist is `catalog-reuse`; how it looks is `design-review`.'
+description: 'Use to map what a Boxel card or app is made of: its objects (cards), the links between them, and the actions on them (operations and commands). Read it at two moments: when creating a card or an app, before writing `.gts`; and when reviewing one that is built, including the cards in a listing. Activates on "ontology", "map this app", "what are the card types", "how do the cards link", "how should I model this", "review the model". Finding parts that already exist is `catalog-reuse`; how it looks is `design-review`.'
 boxel:
   kind: skill
 ---
@@ -11,7 +11,9 @@ An app's ontology is three things:
 
 - **Objects:** the things it is about. In Boxel, cards.
 - **Links:** how the objects connect. `linksTo`, `linksToMany`, or a query.
-- **Operations:** what changes an object, and who may do it. `@operation`, and a grant in the realm's policy.
+- **Actions:** what can be done, and by whom. Two kinds:
+  - An **operation** is a named change to a card that the realm carries out. A grant in the realm's policy says who may.
+  - A **command** (also called a tool) is code: work that needs an AI model, the app's own services, or logic around a fetch.
 
 [`catalog-reuse`](../catalog-reuse/SKILL.md) answers a different question: whether an object already exists. [`boxel`](../boxel/SKILL.md) → *Decision Trees* says whether a value is an object or only a field.
 
@@ -19,12 +21,12 @@ An app's ontology is three things:
 
 One row for each object:
 
-| Object | Links to | Operations (who may) |
+| Object | Links to | Actions (who may) |
 |---|---|---|
-| Quote | Customer (one), Line Item (many) | approve (manager), send (owner) |
+| Quote | Customer (one), Line Item (many) | operation: approve (manager) · command: draft with AI (owner) |
 | Customer | | |
 
-**When creating,** start from the list `catalog-reuse` step 1 makes, and fill the map before writing `.gts`. Links and operations are expensive to change once cards hold data.
+**When creating,** start from the list `catalog-reuse` step 1 makes, and fill the map before writing `.gts`. Links and actions are expensive to change once cards hold data.
 
 **When reviewing,** read the map from the built cards, then report the faults below.
 
@@ -33,12 +35,12 @@ One row for each object:
 | Part | Ask | Fault to report |
 |---|---|---|
 | Objects | Is a person, date, amount, status, picture or list sitting in a plain text or number field? | **Kept as text** |
-| Objects | Does the base realm or the catalog already have it? Show the search result. | **Reinvented** |
+| Objects, actions | Does the base realm or the catalog already have this card, field or command? Show the search result. | **Reinvented** |
 | Objects | Do three or more cards repeat the same fields, or two cards model one thing? | **Repeated shape** |
 | Links | Is an id or a name typed where a link belongs? | **Kept as text** |
 | Links | Does a link accept any card but always hold one type? | **Untyped link** |
 | Links | Is one fact saved in two places, or a list kept by hand where a query would do? | **Copy** |
-| Operations | Is a step that approves, pays, publishes or messages a plain field edit? | **Loose step** ([`card-operations-authoring`](../card-operations-authoring/SKILL.md)) |
-| Operations | Is the screen the only thing stopping someone? | **Rule in a template** ([`realm-policy-authoring`](../realm-policy-authoring/SKILL.md)) |
+| Actions | Is a step that approves, pays, publishes or messages a plain field edit? | **Loose step** ([`card-operations-authoring`](../card-operations-authoring/SKILL.md)) |
+| Actions | Is the screen the only thing stopping someone? | **Rule in a template** ([`realm-policy-authoring`](../realm-policy-authoring/SKILL.md)) |
 
 When creating, fix the fault in the map. When reviewing, name it with the card and field it is on, and change nothing unless asked.
