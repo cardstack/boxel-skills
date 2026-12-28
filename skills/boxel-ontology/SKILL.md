@@ -15,15 +15,15 @@ An app's ontology is three things:
   - An **operation** is a named change to a card that the realm carries out. A grant in the realm's policy says who may.
   - A **command** (also called a tool) is code: work that needs an AI model, the app's own services, or logic around a fetch.
 
-[`catalog-reuse`](../catalog-reuse/SKILL.md) answers a different question: whether an object already exists. [`boxel`](../boxel/SKILL.md) → *Decision Trees* says whether a value is an object or only a field.
+[`catalog-reuse`](../catalog-reuse/SKILL.md) answers a different question: whether an object or a command already exists. [`boxel`](../boxel/SKILL.md) → *Decision Trees* says whether a value is an object or only a field.
 
 ## The map
 
 One row for each object:
 
-| Object | Links to | Actions (who may) |
+| Object | Links to | Actions |
 |---|---|---|
-| Quote | Customer (one), Line Item (many) | operation: approve (manager) · command: draft with AI (owner) |
+| Quote | Customer (one), Line Item (many) | operation: approve (only a manager) · command: draft with AI |
 | Customer | | |
 
 **When creating,** start from the list `catalog-reuse` step 1 makes, and fill the map before writing `.gts`. Links and actions are expensive to change once cards hold data.
