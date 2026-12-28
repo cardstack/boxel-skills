@@ -1,38 +1,44 @@
 ---
 name: boxel-ontology
-description: 'Use to check the model of a Boxel card or app: which things are cards, how they link, what changes them, and who may. Read it at two moments: when creating a card or an app, after listing its parts and before writing `.gts`; and when reviewing one that is built, including the cards in a listing. Activates on "review the model", "is this modelled right", "how should I model this", "what are the card types", "ontology". Finding existing parts is `catalog-reuse`; how it looks is `design-review`.'
+description: 'Use to map what a Boxel card or app is made of: its objects (cards), the links between them, and the operations that change them. Read it at two moments: when creating a card or an app, before writing `.gts`; and when reviewing one that is built, including the cards in a listing. Activates on "ontology", "map this app", "what are the card types", "how do the cards link", "how should I model this", "review the model". Finding parts that already exist is `catalog-reuse`; how it looks is `design-review`.'
 boxel:
   kind: skill
 ---
 
 # Boxel ontology
 
-Whether an app is made of the right things. Other skills own the steps around it:
+An app's ontology is three things:
 
-- [`catalog-reuse`](../catalog-reuse/SKILL.md) step 1 lists the things and searches for each.
-- [`boxel`](../boxel/SKILL.md) → *Decision Trees* says which kind each one is.
+- **Objects:** the things it is about. In Boxel, cards.
+- **Links:** how the objects connect. `linksTo`, `linksToMany`, or a query.
+- **Operations:** what changes an object, and who may do it. `@operation`, and a grant in the realm's policy.
 
-## When creating
+[`catalog-reuse`](../catalog-reuse/SKILL.md) answers a different question: whether an object already exists. [`boxel`](../boxel/SKILL.md) → *Decision Trees* says whether a value is an object or only a field.
 
-Take the list from `catalog-reuse` step 1 and ask four things of each card on it. Settle the answers before writing `.gts`: each one is expensive to change once cards hold data.
+## The map
 
-1. **Does it move through steps?** A step that approves, pays, publishes or messages someone is an operation, not a field edit ([`card-operations-authoring`](../card-operations-authoring/SKILL.md)).
-2. **Who may change it?** Anything narrower than "everyone who can write here" is a grant. Hiding a button is not a rule ([`realm-policy-authoring`](../realm-policy-authoring/SKILL.md)).
-3. **Do three or more cards share the same fields?** They extend one base card.
-4. **Is any fact kept twice?** One card owns it. The others link to it or compute it.
+One row for each object:
 
-## When reviewing
+| Object | Links to | Operations (who may) |
+|---|---|---|
+| Quote | Customer (one), Line Item (many) | approve (manager), send (owner) |
+| Customer | | |
 
-List the built cards, their fields and their links. Search the catalog for each thing as `catalog-reuse` does. Report each fault by name, with the card and field it is on:
+**When creating,** start from the list `catalog-reuse` step 1 makes, and fill the map before writing `.gts`. Links and operations are expensive to change once cards hold data.
 
-| Fault | Means |
-|---|---|
-| **Kept as text** | a person, link, date, amount, status, picture or list sits in a plain text or number field |
-| **Reinvented** | the base realm or the catalog already has it; show the search result, or it is a guess |
-| **Repeated shape** | several cards repeat the same fields, or two cards model one thing |
-| **Copy** | one fact is saved in two places, or a hand-kept list stands in for a query |
-| **Untyped link** | a link accepts any card but always holds one type |
-| **Loose step** | a step that approves, pays, publishes or messages is a plain field edit |
-| **Rule in a template** | only the screen stops the action |
+**When reviewing,** read the map from the built cards, then report the faults below.
 
-Report only. Change nothing unless asked.
+## Check the map
+
+| Part | Ask | Fault to report |
+|---|---|---|
+| Objects | Is a person, date, amount, status, picture or list sitting in a plain text or number field? | **Kept as text** |
+| Objects | Does the base realm or the catalog already have it? Show the search result. | **Reinvented** |
+| Objects | Do three or more cards repeat the same fields, or two cards model one thing? | **Repeated shape** |
+| Links | Is an id or a name typed where a link belongs? | **Kept as text** |
+| Links | Does a link accept any card but always hold one type? | **Untyped link** |
+| Links | Is one fact saved in two places, or a list kept by hand where a query would do? | **Copy** |
+| Operations | Is a step that approves, pays, publishes or messages a plain field edit? | **Loose step** ([`card-operations-authoring`](../card-operations-authoring/SKILL.md)) |
+| Operations | Is the screen the only thing stopping someone? | **Rule in a template** ([`realm-policy-authoring`](../realm-policy-authoring/SKILL.md)) |
+
+When creating, fix the fault in the map. When reviewing, name it with the card and field it is on, and change nothing unless asked.
