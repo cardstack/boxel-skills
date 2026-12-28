@@ -121,7 +121,7 @@ export class Ticket extends withTimestamps(CardDef) {
 
 ### `class-factory`
 
-A definition is a class declaration or an `enumField(…)` call. A class that any other function returns can't be read, and neither can a class expression assigned to a name.
+A definition is a class declaration or an `enumField(…)` call. A class that any other function returns can't be read, and neither can a class expression assigned to a name. A parent or a field's type follows the same rule, so it can't be a function, a constant that holds a class, or a class that extends no card or field class.
 
 **Allowed**
 
@@ -139,7 +139,19 @@ import { statusField } from './status-field';
 export const Status = markDefinition(statusField(['open', 'closed']));
 ```
 
-**Fix:** if the function calls `enumField`, call `enumField` directly instead. Otherwise write the class out as `export class Status extends FieldDef { … }`.
+**Rejected**
+
+```ts
+class Dimensions {
+  width = 0;
+}
+
+export class Parcel extends CardDef {
+  @field size = contains(Dimensions);
+}
+```
+
+**Fix:** if the function calls `enumField`, call `enumField` directly instead. Otherwise write the class out as `export class Status extends FieldDef { … }`. If a parent or field type is a class that extends no card or field class, make it extend `FieldDef` or `CardDef` and declare its properties with `@field`. If it is a constant or a function, name the class itself.
 
 ### `non-realm-definition`
 
@@ -305,7 +317,7 @@ A field takes these options and no others:
 
 | Option          | Value                                                                    |
 | --------------- | ------------------------------------------------------------------------ |
-| `computeVia`    | A [BXL formula](formulas.md#computed-fields)                                        |
+| `computeVia`    | A [BXL formula](formulas.md#computed-fields)                             |
 | `searchable`    | `true`, a string literal or an array of string literals                  |
 | `query`         | An object literal of plain values, whose strings may hold `$this.<path>` |
 | `description`   | A string literal                                                         |

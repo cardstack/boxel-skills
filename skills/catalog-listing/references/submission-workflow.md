@@ -116,7 +116,7 @@ It queries GitHub event cards for pull request, check run, check suite, and revi
 - The card saves at most the first 50 warnings. `lintWarningCount` is how many there were.
 - `line` is the line in the file as lint fixed and formatted it, so the same code can be on another line in the source realm. The pull request gets that version only when lint passes. When lint failed, nothing shows it, so find the form that the message describes.
 - **Retry** clears `lintErrors` and the warnings and sets `lintStatus` to `pending` before it collects the files, and the lint step then records its own. If `failedStep` is `collect-files`, lint didn't run, so there is nothing to report from it. If `prCreationError` starts with `PR retry failed:`, the retry stopped before it cleared anything, and the rest of the card is from the earlier run.
-- A card with no warnings isn't proof that there are none: lint reports these forms only from stage 2 of the indexing rollout. The `card-definition-syntax` skill lists the forms and what lint can miss. The card never reports `with-key-mismatch` for a helper imported from another module: run `_lint` on the module for that.
+- A card with no warnings isn't proof that there are none: lint reports these forms only from stage 2 of the indexing rollout. The `card-definition-syntax` skill lists the forms and what lint can miss. The card never reports what takes another realm module to see, such as `with-key-mismatch` for a helper imported from one or `non-realm-definition` for a class that builds on a package's: run `_lint` on the module for that.
 
 ## Failure Handling
 
