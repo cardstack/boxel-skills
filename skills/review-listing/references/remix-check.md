@@ -50,9 +50,9 @@ Press **Remix** in the app, into the second scratch workspace. This one needs th
 
 ## 5. Does the copy work, and is it theirs
 
-In each scratch workspace, after `npx boxel realm wait-for-ready --realm <scratch>`:
+In each scratch workspace:
 
-- **Indexing:** `npx boxel realm indexing-errors --realm <scratch>` lists nothing. It covers modules and instances that failed, and links that point nowhere.
+- **Indexing:** climb the queue-drained and indexing-errors rungs of [`indexing-operations.md`](../../boxel-environment/references/indexing-operations.md) → *Verifying a change landed*. No finding is a pass; a finding names the module, instance or link that failed.
 - **Rendering:** every copied instance in isolated, embedded, fitted and edit. No error card, no blank region. [`capture.md`](../../design-review/references/capture.md) says which tool captures which format.
 - **Nothing reaches back** (Remix only): search the installed files for the catalog realm's URL and for `@cardstack/catalog/`. A hit in `adoptsFrom` or in an import means that part still runs the catalog's code. It works, but the taker cannot change it. Report it as "tied to the catalog" and name the file; it is not a fail.
 - **An edit takes effect** (Remix only). This is the proof. Change one visible string in the installed module of the first example, wait for indexing, and open the example again. The change shows and nothing errors. If the example looks the same, it is not running the taker's copy.

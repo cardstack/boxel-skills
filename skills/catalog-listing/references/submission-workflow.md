@@ -38,6 +38,8 @@ Before starting the workflow:
 - The host can find both catalog realms: one ending in `/catalog/` and one ending in `/submissions/`.
 - The submission bot is configured and can be invited to the workflow Matrix room.
 
+[`review-listing`](../../review-listing/SKILL.md) checks the listing's side of these, with evidence for each.
+
 ## What The Command Creates
 
 `CreateSubmissionWorkflowCommand` does this:

@@ -25,19 +25,12 @@ Record a listing with **no examples** separately. That is a finding about the li
 
 ## 3. Capture
 
-From a terminal, for each example:
+[`capture.md`](../../design-review/references/capture.md) has the tools and their limits, in the app and from a terminal. What is particular to a listing:
 
-```sh
-npx boxel capture <card-url> --format fitted --envelope 396x176 --dsf 2 --out <scratch-dir> --json
-```
-
-- The card URL has no `.json` suffix. `--format fitted` needs `--envelope`.
-- `396x176` is an example tile on the listing page at 1280 wide. For a full check of one listing, add one small tile, one wide strip and one tall card from the size table in [`fitted-formats.md`](../../boxel/references/fitted-formats.md). For every listing, one envelope for each example keeps the run affordable.
-- For more than a handful, write a `--spec` batch for each listing and run it once. Check `status: "ok"` in the manifest. A capture that failed is reported, never skipped silently.
-- A capture uses the CLI's active profile, and a card captured with a profile for another environment fails with `No realm token available` or `HTTP 401`. The active profile is shared by every session on the machine: ask before switching it.
-- Captures go in a scratch folder, never in the realm or a repository.
-
-In the Boxel app, `realm.capture` cannot capture `fitted` on its own ([`capture.md`](../../design-review/references/capture.md)): capture the listing's Examples tab, which renders the tiles.
+- The envelope is `396x176`, an example tile on the listing page at 1280 wide: `npx boxel capture <card-url> --format fitted --envelope 396x176 --dsf 2 --out <scratch-dir> --json`.
+- For a full check of one listing, add one small tile, one wide strip and one tall card from the size table in [`fitted-formats.md`](../../boxel/references/fitted-formats.md). For every listing, one envelope for each example keeps the run affordable.
+- For more than a handful, write one `--spec` batch for each listing. Check `status: "ok"` in the manifest: a capture that failed is reported, never skipped silently.
+- In the app, capture the listing's Examples tab, which renders the tiles.
 
 ## 4. Judge each image
 
@@ -52,7 +45,7 @@ Look at every image yourself. A tile is incomplete if any of these is visible:
 | Only the type label and a title, on a card that clearly has more | no fitted template was written, and the default is showing |
 | Spinner, skeleton, error text | not settled, or the card errors in fitted |
 
-A piece missing at one envelope and not at another is still a finding; say which size.
+A piece missing at one envelope and not at another is still a finding; say which size. A labelled placeholder that the build check allows in a media slot ([`build-check.md`](../../design-review/references/build-check.md), check 3) is still a finding here: a catalog example shows the real thing.
 
 ## 5. Find the cause before suggesting a fix
 

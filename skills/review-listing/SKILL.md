@@ -69,7 +69,7 @@ Every BLOCK is a fail. Read each WARN and decide; do not paste them through. Wha
 
 For each linked spec the taker would import (not internal helpers):
 
-- The description says what it is for, in one sentence a search would match.
+- The description says what it is for, in one sentence a search would match. An agent picks a spec from its `cardDescription` and `readMe` ([`catalog-reuse`](../catalog-reuse/SKILL.md)), so an empty one is never found.
 - The readme has the import line, the smallest working usage, and the arguments or fields. Check each named argument against the signature in the source.
 - For a card or app whose use is not obvious from opening it, a linked Skill or a readme section says how to start.
 
