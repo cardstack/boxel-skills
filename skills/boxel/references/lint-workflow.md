@@ -74,6 +74,8 @@ Do not treat transport success or `ok: true` as clean by itself. The lint endpoi
 
 A result isn't clean when it comes with a note that the file's card definitions "couldn't be checked as written" (on stderr, or `definitionsNotChecked` in the JSON), even beside `No lint issues found` or `messages: []`. Usually the file lacks a platform import, which lint added only to its own copy. Fix the reason the note gives, then lint again.
 
+Nor is it clean when a note says the definitions "were checked without the modules they import" (`importsNotChecked` in the JSON). Nothing in the file is wrong: lint it again in a moment.
+
 ## What Does Not Count
 
 - The current monorepo CLI has no `npx boxel check`. It was a legacy standalone sync-state command; use `npx boxel file lint` / `npx boxel lint`.
@@ -86,6 +88,7 @@ A result isn't clean when it comes with a note that the file's card definitions 
 
 - **Silent autofixes (as of 2026-10).** The realm lint fixes an in-memory copy and reports nothing about it, apart from the note above, which from rollout stage 2 on names missing card-api and field imports (not `Component` or `enumConfig`): missing card-api and helper imports (`get`, `fn`, `concat`…) are added, unused and duplicate imports removed, URL-form base imports rewritten to `@cardstack/base/…`, Prettier applied. `npx boxel file lint` writes that copy back only with `--fix` (to `--file`, or into the realm when `--file` is absent); realm-wide `npx boxel lint` cannot fix. So `(get @fields.X i)` with no import lints clean, and the pushed source crashes the realm's strict-mode compiler with `Attempted to resolve a helper… but that value was not in scope`. Run `--fix --file <local>` before pushing. Reported line and column refer to the fixed, formatted `output` (`--json`), not your source, except for `@cardstack/boxel/definition-syntax` messages, which give your source's own lines unless that note is there. An older CLI or realm server gives the formatted lines for these too, with no note: its `--json` output has neither `stage` nor `definitionsNotChecked` (see [`card-definition-syntax`](../../card-definition-syntax/SKILL.md)). See `common-imports.md`.
 - **Schema/value type mismatches** — `contains(DateField)` with an ISO-datetime value, or `contains(DateTimeField)` with a date-only value. Lint passes; the file writes; the indexer accepts it; only at render time does `date-fns format()` throw `RangeError: Invalid time value`. See `base-field-catalog.md` "DateField vs DateTimeField — the schema-vs-value contract".
+- **Imports lint couldn't follow.** Lint judges a card definition's imported parents, field types and helpers by the realm's saved copies, and says nothing of one it can't read, such as a module you haven't pushed yet. [`card-definition-syntax`](../../card-definition-syntax/SKILL.md) lists these cases and what to check by hand.
 - **Cross-module shape contracts** that aren't visible in a single file (a `linksTo(SomeCard)` whose target file is broken; a query referencing a `codeRef` to a module that doesn't export the named class).
 
 **Pair lint with a runtime instantiation** when a kit is "done":
