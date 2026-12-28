@@ -74,7 +74,7 @@ Do not treat transport success or `ok: true` as clean by itself. The lint endpoi
 
 A result isn't clean when it comes with a note that the file's card definitions "couldn't be checked as written" (on stderr, or `definitionsNotChecked` in the JSON), even beside `No lint issues found` or `messages: []`. Usually the file lacks a platform import, which lint added only to its own copy. Fix the reason the note gives, then lint again.
 
-Nor is it clean when a note says the definitions "were checked without the modules they import" (`importsNotChecked` in the JSON). Nothing in the file is wrong: lint it again in a moment.
+Nor is it clean when a note says the definitions "were checked without the modules they import" (`importsNotChecked` in the JSON). The note doesn't mean the file is wrong, only that lint didn't check what it imports: lint it again in a moment.
 
 ## What Does Not Count
 
