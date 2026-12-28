@@ -23,7 +23,8 @@ var(--[a-z-]+, #               #[0-9a-f]{3,8}                 rgba?(
 <button                        <input                         <select
 style='                        [0-9]v[hw]                     @media (other than prefers-reduced-motion)
 <[A-Z][A-Za-z]*Icon (without width= and height=)
-overflow-wrap: anywhere  /  overflow-wrap: break-word   (check the text and layout in step 5)
+overflow-wrap: break-word  /  word-wrap: break-word   (where it reaches a URL, email address, hash, ID, file path or stack trace rendered on its own, or a table cell that can hold a URL or email address, or where a flex or grid item around it keeps its automatic minimum width, or a box around it shrinks to fit its content without max-width: 100%: step 5)
+overflow-wrap: anywhere       (where it lowers the minimum width of a table cell, flex item or grid item that a sibling can squeeze, unless the layout follows a recipe in prevent-content-overflow.md: step 5)
 word-break: break-all          word-break: break-word
 @variant=                       (and any other argument a component's contract marks deprecated)
 @field title = contains(        (fine as domain data, or as the field a cardTitle override reads; not as a copy of cardInfo.name)
@@ -63,7 +64,7 @@ Either the template follows the realm's theme, or it is pinned to a fixed theme.
 ### 5. Geometry and icons
 
 - Fixed widths and heights the layout is built around (rails, search boxes, column templates, max-widths) are hoisted onto the root as private rem variables (`--_x-rail-w`) when their value is off the ladder; one that lands on a `--boxel-*` step reads the token in place (step 4). Small dots and boxes are rem in place.
-- Use `overflow-wrap: break-word` for prose, except in table cells that can contain URLs or email addresses, which take `anywhere`, as does any field in the cell that sets its own `overflow-wrap` ([Keep columns readable](prevent-content-overflow.md#keep-columns-readable)). Set `min-width: 0` on each flex or grid item that contains prose, directly or through a child.
+- Use `overflow-wrap: break-word` for prose, except in table cells that can contain URLs or email addresses, which take `anywhere`, as does any field in the cell that sets its own `overflow-wrap` ([Keep columns readable](prevent-content-overflow.md#keep-columns-readable)). Set `min-width: 0` on each flex or grid item that contains prose, directly or through a child. In a box that shrinks to fit its content (such as `width: fit-content`, `inline-block`, or an item not stretched across a column flex container or grid track), also set `max-width: 100%`.
 - Use `overflow-wrap: anywhere` for URLs, email addresses, hashes, IDs, file paths and stack traces. [Keep short addresses intact](prevent-content-overflow.md#keep-short-addresses-intact) when space permits. [Check that every column stays readable](prevent-content-overflow.md#keep-columns-readable). Replace `word-break: break-all` and `word-break: break-word` with the appropriate `overflow-wrap` value.
 - `white-space: pre` and `nowrap` disable wrapping even with `overflow-wrap`. Use `pre-wrap` for preformatted text that should wrap. Confine intentional horizontal scrolling to the code block or table. See [Prevent Content Overflow](prevent-content-overflow.md) for layout fixes.
 - Icons get `width` and `height` attributes on the component, always. CSS may resize an icon on top of them, such as a percentage of a sized parent, but never in place of them. Color usually inherits.
@@ -112,9 +113,10 @@ A card that handles Escape itself (dismissing a dropdown, clearing a search) mus
 - Re-run the dead-selector and repeated-declaration checks from step 7b.
 - Lint: `npx boxel file lint` for a realm card (see `boxel/references/lint-workflow.md`), `pnpm lint` in the package for host or base-realm code, then Prettier. None of them parses the CSS inside `<style scoped>`, so after any scripted deletion of a rule or `@keyframes` block, check that every style block's braces balance; a stray `}` surfaces only at runtime as `<css input>:N: Unexpected }` when the card loads.
 - View the card under the default theme and under a dark or branded theme. If you cannot, say the change is unverified.
-- Check wrapping on a disposable instance, never the user's card. If you can't create or render one, report wrapping as unverified.
+- Check wrapping when the template renders text its author doesn't control, such as string, URL, email or website fields, IDs and file paths. Skip it, and say so, when every string is fixed copy.
+  Render a realm card, or a realm field or component through a card that uses it, on a disposable instance, never the user's card. Render a host, Pret UI or boxel-ui component in its package's tests or demos, passing the test values as arguments or block content, at the narrowest width its callers give it, or 390px when that is unknown. If you can't render it, report wrapping as unverified.
   1. Use [long and ordinary test values](prevent-content-overflow.md#test-values) valid for each field. Confirm each value renders. If you see “Invalid URL” or the editor rejects the change, correct the input and retry.
-  2. Test each format at its narrowest width and on both sides of each layout breakpoint.
+  2. For a card, test each format the template defines: isolated at 390px, embedded at its narrowest placement or 390px when that is unknown, fitted at the 16 sizes in `boxel/references/fitted-formats.md`, atom in its narrowest line, and edit at 390px. For a realm field, test each format it defines through cards that render that format, at the same widths. Test a component at the width above. Also test both sides of each layout breakpoint.
   3. Flag overflow, unintended clipping, squeezed columns and short addresses that break despite having room. Allow deliberate ellipses, line clamps and scrolling within code blocks or tables.
-  4. Retest fixes, then delete the instance.
+  4. Retest fixes, then delete any instance you created and revert any test or demo edits.
 - The report lists what changed per step, the visible differences to expect, and every remaining item by name with the reason it was left.
