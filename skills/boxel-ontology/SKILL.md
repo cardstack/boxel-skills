@@ -21,10 +21,12 @@ An app's ontology is three things:
 
 One row for each object:
 
-| Object | Links to | Actions |
-|---|---|---|
-| Quote | Customer (one), Line Item (many) | operation: approve (only a manager) · command: draft with AI |
-| Customer | | |
+| Object | Links to | Lifecycle | Actions |
+|---|---|---|---|
+| Quote | Customer (one), Line Item (many) | draft → sent → approved or declined | operations: send, approve and decline (only a manager) · command: draft with AI |
+| Customer | | none | |
+
+The **lifecycle** is the steps an object moves through, in order. Write "none" when it has none. Each arrow is an action.
 
 **When creating,** start from the list `catalog-reuse` step 1 makes, and fill the map before writing `.gts`. Links and actions are expensive to change once cards hold data.
 
@@ -41,6 +43,7 @@ One row for each object:
 | Links | Does a link accept any card but always hold one type? | **Untyped link** |
 | Links | Is one fact saved in two places, or a list kept by hand where a query would do? | **Copy** |
 | Actions | Is a step that approves, pays, publishes or messages a plain field edit? | **Loose step** ([`card-operations-authoring`](../card-operations-authoring/SKILL.md)) |
+| Lifecycle | Can a card skip a step, or go back when it should not? The operation's `assert` refuses it. | **Open lifecycle** ([`card-operations-authoring`](../card-operations-authoring/SKILL.md)) |
 | Actions | Is the screen the only thing stopping someone? | **Rule in a template** ([`realm-policy-authoring`](../realm-policy-authoring/SKILL.md)) |
 
 When creating, fix the fault in the map. When reviewing, name it with the card and field it is on, and change nothing unless asked.
