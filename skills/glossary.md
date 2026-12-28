@@ -199,7 +199,7 @@ The 4-stage recommended process for any user-facing card:
 - **`npx boxel file lint <path> --realm <url> --file <local-file>`** — Local lint before push. Use during development.
 - **`npx boxel lint <path> --realm <url>`** — Remote lint after push. Authoritative check.
 - **`npx boxel check`** — Removed from the current monorepo CLI. It was a legacy standalone sync-state command; use `npx boxel file lint` / `npx boxel lint` for lint.
-- **Clean lint output** — `No lint issues found` (text) or `{ "messages": [] }` (JSON).
+- **Clean lint output** — `No lint issues found` (text) or `{ "messages": [] }` (JSON), with no note that the definitions couldn't be checked as written (`definitionsNotChecked` in the JSON).
 - Lint is **mandatory** before declaring `.gts` work done. → `boxel/references/lint-workflow.md`
 
 ## 9. File-backed fields (FileDef family)
