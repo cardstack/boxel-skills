@@ -46,6 +46,32 @@ The host hands cards its own copies of both libraries through its module shims:
 
 **motion-dom is reached only through glimmer-motion.** `motion-dom`, `motion` and `framer-motion` do not resolve in a realm. glimmer-motion re-exports the imperative subset a card needs — `motionValue` (and the `MotionValue` type), `animate`, `transformValue`, `styleEffect`, `frame` — and those are the engine's own functions, sharing the frame loop `{{motion}}` runs on. Do not pull a second copy of Motion from an ESM CDN: it would run its own frame loop and know nothing about the host's layout animations.
 
+## Start from a demo that already does it
+
+The Choreo gallery (`https://app.boxel.ai/choreo-gallery/`) has a working demo for most of these jobs. Look there before writing a scene of your own.
+
+Find what changes on screen. A map of the app's objects, links and lifecycles shows most of these: a step a card moves through, a link someone opens.
+
+| What changes on screen | Demo |
+| --- | --- |
+| A card moves to its next step, from one list or column to another | `lists` |
+| A link or tile opens into its detail | `lightbox` |
+| A card switches between reading and editing in place | `inline-edit` |
+| An item is added or removed | `presence` |
+| Items arrive one after another | `stagger` |
+| Someone drags a list into a new order | `reorder` |
+| The selected tab or marker changes | `tabs` |
+| Something is sent to a place, such as a bin | `inbox` |
+| One change must finish before the next starts | `sequence` |
+| Someone changes their mind halfway | `interrupt` |
+
+1. **Read the demo**, `demos/<name>.json` in the gallery realm. `sample` is the code, `lesson.why` says when it fits, and `lesson.pitfall` is the mistake to avoid. The sample is an excerpt; the whole working version is `stages/<name>.gts`.
+2. **Adapt the sample** to your card's own fields. Copy the motion only, never the demo's pictures, media or wording, and don't import from the gallery: its modules are its own site, not shared parts.
+3. **No row fits?** Search the gallery's `GalleryDemo` cards (`https://app.boxel.ai/choreo-gallery/demo`) with one plain word, such as "drag", and choose by `title` and `lede`. A broad search matches most demos.
+4. **Still nothing?** Write it from the table below, and say in your reply which demos you looked at.
+
+This says how to build a motion, not whether to add one. How much motion a build gets is decided in [`design-playbook.md`](../boxel/references/design-playbook.md) → *After stage 4 — baseline motion*.
+
 ## Pick the smallest pattern that states the intent
 
 Escalation order: element → presence → layout → Choreo.
