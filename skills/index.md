@@ -168,8 +168,7 @@ Each skill is a folder next to this index. Read only the ones the task needs, no
 
 - **[`boxel-environment/`](boxel-environment/SKILL.md)** — Driving the live Boxel app: run-realm-code, host commands, searching for cards, indexing. Also answers a user's questions about Boxel itself: working from Claude Code, publishing a workspace, and credits.
 - **[`automation-authoring/`](automation-authoring/SKILL.md)** — Work done later, once or on a schedule: the Automation card (cron, one-time and webhook triggers, the limits each run keeps to, params, outside calls) and its Realm Runner script on the automation surface (`realm.current.automation`, `console`, `realm.progress` milestones), keyed APIs through `callApi`, the workspace as a run's state, rules before `realm.resolve`, paging and retrying, and the Preview-first and confirm-in-chat rules before anything runs.
-- **[`catalog-listing/`](catalog-listing/SKILL.md)** — Catalog use / install / remix / update operations, the rules for a listing's name and summary, plus submission through `SubmissionWorkflowCard`.
-- **[`review-listing/`](review-listing/SKILL.md)** — Whether a catalog listing is complete: what install copies and what it leaves behind, the shop window, the specs' readmes, the example tiles, and a Use and Remix into scratch workspaces that proves the copy works and can be changed. Also finds what depends on a card, command or skill before it is removed, moved or renamed. Reports pass, fail or not run for each check and changes nothing.
+- **[`catalog-listing/`](catalog-listing/SKILL.md)** — Catalog use / install / remix / update operations, plus submission through `SubmissionWorkflowCard`.
 - **[`boxel-create-edit-cards/`](boxel-create-edit-cards/SKILL.md)** — Thin pointer to `boxel-environment/references/card-tool-selection.md` (the `realm.*` calls for card create/edit).
 
 ### Patterns

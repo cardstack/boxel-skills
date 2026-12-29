@@ -49,9 +49,9 @@ Read the files; nothing has to run. Install copies four things and nothing else:
 
 First write the list of modules that copy. Then check each of these. The first group are fails:
 
-- **Links land.** Every spec, example, supporting card, skill, image, category and tag the listing links to exists, and so does every card the examples link to in turn.
+- **Links land.** Every spec, example, supporting card, skill, image, category and tag the listing links to exists, and so does every card the examples link to in turn. A link into another realm (`@cardstack/openrouter/…`) is not a missing catalog file; check it there, or mark it not run.
 - **Specs point at something real.** Open the module in `ref.module` and find the export in `ref.name`. `export * from` does not settle it: open the file it names, and remember that it never passes on a default export.
-- **Imports survive.** For each module on the list, read its imports, including `import('…')` calls. A **relative** import of a module that is not on the list breaks after install: link a spec for it. An import of a file that does not exist is already broken in the catalog: say so, because linking a spec cannot fix it. A relative path in a string counts the same way, as in `codeRef(here, './team', 'Team')` or `new URL('./team', import.meta.url)`. Look for these on purpose: a search for a type that did not install comes back empty instead of failing, so nothing later shows it. Ignore `import type` and commented-out lines.
+- **Imports survive.** For each module on the list, read its imports, including `import('…')` calls. A **relative** import of a module that is not on the list breaks after install: link a spec for it. An import of a file that does not exist is already broken in the catalog: say so, because linking a spec cannot fix it. A relative path in a string counts the same way, as in `codeRef(here, './team', 'Team')` or `new URL('./team', import.meta.url)`. Look for these on purpose: a search for a type that did not install comes back empty instead of failing, so nothing later shows it. Ignore `import type`, `import { type T }` and commented-out lines.
 - **A skill's tools come with it.** Install copies the skill's card but not the commands it names, so a command from this listing needs its own linked spec.
 - **There is something to show and to install.** The name and summary are filled in, and the listing links what its kind must link (step 1).
 
@@ -95,7 +95,7 @@ The only proof of "standalone". Run [`references/remix-check.md`](references/rem
 ## 8. If it is a pull request
 
 - It adds or edits only what the listing needs. If it removes, moves or renames anything, run [`references/removal-check.md`](references/removal-check.md): a path is the address other listings, skills and workspaces use.
-- A file that boxel's tests load from the catalog (`packages/catalog/test-subset.json` in the boxel monorepo) changes only with a paired boxel pull request.
+- A file named in `packages/catalog/test-subset.json` in the boxel monorepo stays compatible with boxel `main`, and a boxel pull request that moves the pin follows (boxel's `catalog-test-subset` skill). When boxel's tests depend on the change, the two pull requests declare the pair (`catalog-pairing`).
 - boxel-catalog is public: no ticket ids, private realm URLs or account names in the files, the title or the body.
 
 ## 9. Report
