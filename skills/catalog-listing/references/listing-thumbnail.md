@@ -2,17 +2,26 @@
 
 Part of [`catalog-listing`](../SKILL.md). Links are relative to this file.
 
-Use this when a user asks to make or redo a listing's thumbnail for an app, card, component or field. The result is a zoomed-in redraw of the listing's own screenshot in the catalog's house style, so its tile matches the others. It is not a capture.
+Use this when a user asks to make or redo a listing's thumbnail for an app, card, component or field. The result is a zoomed-in redraw of the listing's own example in the catalog's house style, so its tile matches the others.
 
-Do not use it for a theme or skill listing: a theme has no screenshot, and neither has a prompt here.
+It takes two tools, both declared by this skill: `capture` takes the screenshot, and `generate-thumbnail` redraws it, saves it and links it to the listing. Run it in the Boxel app, on a listing in a workspace the user can write to.
 
-## 1. Find the starting image
+Do not use it for a theme or skill listing: there is no prompt for either here.
 
-Read the listing JSON. The starting image is the file `images.0` links: a PNG, JPEG or WebP in the listing's own workspace. The link is relative to the listing file.
+## 1. Take the screenshot
 
-If there is none, stop and ask the user to add a screenshot of the filled-in example. `realm.capture` cannot supply it: a capture is only for you to look at, and is not saved as a file.
+Call `capture` on the listing's first example (`examples.0`), the one that shows it best:
 
-Look at the screenshot first. If it is empty, broken or shows the wrong example, the redraw will be too, so get a better one.
+- `card`: the example.
+- `format`: `isolated`.
+- `viewportWidth` 1280 and `viewportHeight` 960, which is the 4:3 shape of the tile.
+- `deviceScaleFactor`: 2, so small text stays readable for the redraw.
+
+It returns the picture's address in `captures[0].url`. Nothing is written to the workspace.
+
+Look at the example itself with `realm.capture` at the same size ([`source-code-editing`](../../source-code-editing/SKILL.md)). If it is empty, broken or still loading, the redraw will be too: fix or change the example first. If the best part sits lower on the page, crop to it with `clipX`, `clipY`, `clipWidth` and `clipHeight`, all four together and close to 4:3.
+
+If the listing has no example, stop and ask for one.
 
 ## 2. Write the prompt
 
@@ -62,27 +71,30 @@ For this one: keep exactly the content of the screenshot: the same title, headin
 
 Without the steer, the model draws things the summary mentions but the screenshot does not show. When a result misses, keep the steer and add one sentence about the miss.
 
-## 3. Make the image
+## 3. Redraw it
 
-In the app, call `realm.images.generate` in a `run-realm-code` run ([`source-code-editing`](../../source-code-editing/SKILL.md) has its limits):
+Note the listing's current `cardInfo.cardThumbnail` link, so it can be put back. Then call `generate-thumbnail`:
 
 - `prompt`: the text from step 2.
-- `sourceImageUrl`: the screenshot's path from the workspace root.
-- `path`: a new file name beside the current thumbnail. The call refuses a name that is already taken.
+- `sourceImageUrl`: the `captures[0].url` from step 1.
+- `targetRealmIdentifier`: the listing's workspace.
+- `targetPath`: the folder that holds the current thumbnail, or `ListingThumbnails`.
+- `targetCardId`: the listing. The tool links the new image as its `cardInfo.cardThumbnail`.
+- `cardName`: the listing's name, for the file name.
 - `llmModel`: `openai/gpt-image-2.6-sunburst`. The existing tiles come from this model, and the default model draws a different style.
 
-The run spends the user's credit and waits for their approval, so say how many images you will make. The call has no size setting; the prompt is what asks for 4:3.
+Each call spends the user's credit and waits for their approval. The tool has no size setting; the prompt is what asks for 4:3.
 
 If the model is refused, tell the user, and ask before trying another.
 
-## 4. Check it, then link it
+## 4. Check it
 
-Look at the new file with `realm.capture` before linking it, beside the screenshot:
+Look at the new image with `realm.capture`, beside the example:
 
-- Every title, label, number and currency symbol matches the screenshot, and nothing was invented.
+- Every title, label, number and currency symbol matches the example, and nothing was invented.
 - It is 4:3, and one panel fills most of the picture.
 - It still reads at 350 px wide.
 
-If it fails, add to the steer and make it again under another new name. After two misses, show the user the best one and ask.
+If it misses, add to the steer and call `generate-thumbnail` again; the new image replaces the link. After two misses, show the user the best one and ask. If none is good enough, put the old link back.
 
-Then set the listing's `cardInfo.cardThumbnail` link to the `path` the call returned, written relative to the listing file. The extension can differ from the one you asked for. Leave the old thumbnail and any rejected tries in place, name them to the user, and delete them only if they agree and nothing else links to them.
+The tool never overwrites a file, so the old thumbnail and any rejected tries stay in the folder. Name them to the user, and delete one only if they agree and nothing else links to it.
