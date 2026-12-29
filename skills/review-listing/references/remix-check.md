@@ -22,7 +22,7 @@ You report. You fix nothing in the listing unless asked. Every check ends **pass
 
 ## 2. Predict
 
-Keep the output of `scripts/check.py` from [`review-listing`](../SKILL.md) step 2. Each BLOCK is a failure you should now see happen. A BLOCK that does not show up below is a bug in the script, and a failure the script did not predict is a gap in it. Report both.
+Do step 2 of [`review-listing`](../SKILL.md) first and keep its list of what copies. Each fail there is a failure you should now see happen. One that does not happen, or a failure it did not predict, means that step is wrong or out of date: report it.
 
 ## 3. Use
 
@@ -46,7 +46,7 @@ Press **Remix** in the app, into the second scratch workspace. This one needs th
 
 - **No error** from the action: no error message, no failed request, nothing in the console.
 - **It lands in the right place:** code mode open on the first example's module, the example in the preview, and an AI Assistant room named "Remixing" and the listing's name.
-- **What landed matches step 2:** list the files (`npx boxel file list --realm <scratch>`) and compare them with the modules and instances the script said would copy. A file missing or extra is a finding.
+- **What landed matches step 2:** list the files (`npx boxel file list --realm <scratch>`) and compare them with the modules and cards step 2 said would copy. A file missing or extra is a finding.
 
 ## 5. Does the copy work, and is it theirs
 

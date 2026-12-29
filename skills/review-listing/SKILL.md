@@ -1,6 +1,6 @@
 ---
 name: review-listing
-description: 'Use when asked whether a catalog listing is complete or ready to list: "review the listing", "review this listing PR", "is it ready to list", "what is this listing missing", "is it standalone", "can someone remix this", "does Use work", "does it install cleanly", "check the example tiles". Checks that the listing shows well in the catalog, that it arrives whole and working when someone takes it with Use, Install or Remix, and that a person or an agent can tell how to use it. Returns a verdict with evidence for each check and changes nothing.'
+description: 'Use when asked whether a catalog listing is complete or ready to list: "review the listing", "review this listing PR", "is it ready to list", "what is this listing missing", "is it standalone", "can someone remix this", "does Use work", "does it install cleanly", "check the example tiles", or whether something in the catalog can go: "is it safe to remove this", "what depends on this command", "can I move this file". Checks that the listing shows well in the catalog, that it arrives whole and working when someone takes it with Use, Install or Remix, and that a person or an agent can tell how to use it. Returns a verdict with evidence for each check and changes nothing.'
 boxel:
   kind: skill
 ---
@@ -26,36 +26,38 @@ You review. You change nothing and post nothing unless asked. Every check ends a
 
 - [`references/remix-check.md`](references/remix-check.md): take the listing with Use and Remix into scratch workspaces and prove the copy works and can be changed. Load it for step 7, or alone when the question is only "can someone remix this".
 - [`references/example-tiles.md`](references/example-tiles.md): capture each example as a fitted tile and find the incomplete ones. Load it for step 6, or alone when the question is only about the example tiles.
-- `scripts/check.py`: the static check of step 2.
+- [`references/removal-check.md`](references/removal-check.md): find every card, skill, listing, spec and import that depends on something before it is removed, moved or renamed. Load it for step 8, or alone when the question is only "is it safe to remove this".
 
 ## 1. Resolve what to review
 
 - **Listing path or folder:** read it from a checkout of `cardstack/boxel-catalog`, without changing that checkout.
 - **Pull request or branch:** `gh pr diff <n> --repo cardstack/boxel-catalog --name-only`, keep the `*Listing/*.json` files, and check the branch out in a throwaway worktree (`git worktree add --detach`). Never switch the user's checkout.
-- **A listing still in a workspace:** it has no catalog checkout yet, so step 2 is "not run" until its submission opens a pull request. The other steps run against the workspace.
+- **A listing still in a workspace:** run every step against the workspace's own files. Step 8 waits for the submission's pull request.
 - **Every listing:** say the count first, and run only step 2 unless asked for more.
 
-## 2. Run the static check
+## 2. Work out what installs
 
-From a terminal, in this skill's folder:
+Read the files; nothing has to run. Install copies four things and nothing else: **the module of each linked spec**, **each example and supporting card with every card they link to**, **the modules those cards are made from**, and **each linked skill's card**. It follows no imports and rewrites none. The source is `commands/listing-install.ts` in the catalog and `packages/runtime-common/catalog.ts` in the boxel monorepo; read them if anything here looks out of date.
 
-```sh
-python3 -I scripts/check.py <catalog-root> <listing.json>...
-```
+First write the list of modules that copy. Then check each of these. The first group are fails:
 
-It reads files only and needs a boxel-catalog checkout. Where no terminal is available, this step is "not run"; the list below says what it would have caught, so check those by reading the files.
+- **Links land.** Every spec, example, supporting card, skill, image, category and tag the listing links to exists, and so does every card the examples link to in turn.
+- **Specs point at something real.** Open the module in `ref.module` and find the export in `ref.name`. `export * from` does not settle it: open the file it names, and remember that it never passes on a default export.
+- **Imports survive.** For each module on the list, read its imports, including `import('…')` calls. A **relative** import of a module that is not on the list breaks after install. Ignore `import type` and commented-out lines.
+- **A skill's tools come with it.** Install copies the skill's card but not the commands it names, so a command from this listing needs its own linked spec.
+- **There is something to show and to install.** The name and summary are filled in. Except on a skill or theme listing, there is at least one spec and one example.
 
-Every BLOCK is a fail. Read each WARN and decide; do not paste them through. What the script knows, from `packages/runtime-common/catalog.ts` in the boxel monorepo and `commands/listing-install.ts` in the catalog: install copies **the module of each linked spec** and **the module of each example, supporting card and card they link to**, byte for byte, keeping their paths. It follows no imports and rewrites none. So:
+These need a decision, not an automatic fail:
 
-- A copied module that imports an uncopied one **by relative path** breaks after install. Fail.
-- A copied module that imports **through `@cardstack/catalog/…`** keeps running the catalog's code. It works, but the taker cannot change that part, and a spec linked for it installs a copy nothing uses. Report it as "tied to the catalog", name the file, and say whether the importing file is this listing's own or shared with other listings. A shared file is a decision for the user, not a fix to make quietly.
-- `info` lines list outside packages and hard-coded hosts. A package the app does not provide, or a host the code calls (an API, a proxy, AI credits), is a dependency the listing must declare in its summary or readme.
+- An import **through `@cardstack/catalog/…`** keeps running the catalog's code. It works, but the taker cannot change that part, and a spec linked for it installs a copy nothing uses. Report it as "tied to the catalog", name the file, and say whether the importing file is this listing's own or shared with other listings. A shared file is a decision for the user, not a fix to make quietly.
+- A package the app does not provide, or a host the code calls (an API, a proxy, AI credits), is a dependency the listing must declare in its summary or readme.
+- A linked spec whose module no example uses is either extra, or a sign that the examples do not show it.
 
 ## 3. Is it worth listing
 
 - **One job.** Say the job in one sentence without "and". If you cannot, it is two listings or an app.
-- **Not already there.** Compare with every other listing of the same kind, and with the Pret UI specs (`Spec/*.json` adopting `pretui-component`), by name and description. Built on a Pret UI component: fine. Same name, different job: rename. Same job: fail, unless the summary says what this one does that the other does not.
-- **Right kind.** The listing class matches what the taker gets (the script checks that a spec of that type is linked).
+- **Not already there.** Compare with every other listing of the same kind, and with the Pret UI specs (`Spec/*.json` adopting `pretui-component`), by name and description. Built on a Pret UI component: fine. Same name, different job: rename. Same job: fail, unless the summary says what this one does that the other does not. For a command, look at the host's own tools as well: the app may already do it.
+- **Right kind.** The listing class matches what the taker gets, and a spec of that type is linked.
 
 ## 4. The shop window
 
@@ -84,7 +86,7 @@ The only proof of "standalone". Run [`references/remix-check.md`](references/rem
 
 ## 8. If it is a pull request
 
-- It adds or edits only what the listing needs. No file is moved or renamed: paths are other listings' import addresses.
+- It adds or edits only what the listing needs. If it removes, moves or renames anything, run [`references/removal-check.md`](references/removal-check.md): a path is the address other listings, skills and workspaces use.
 - A file that boxel's tests load from the catalog (`packages/catalog/test-subset.json` in the boxel monorepo) changes only with a paired boxel pull request.
 - boxel-catalog is public: no ticket ids, private realm URLs or account names in the files, the title or the body.
 
@@ -100,7 +102,3 @@ Lead with the verdict, then the table.
 |---|---|---|
 
 Mark each finding as **this listing's** (its own files) or **inherited** (a shared file other listings also use). For several listings, give one row per listing first, then the detail for the ones that fail. End with anything left behind: worktrees and scratch workspaces.
-
-## When the script is wrong
-
-When `scripts/check.py` raises a false alarm, fix the script, not the report. Run it over every listing on catalog `main` before and after the change, and keep the change only if no real finding disappears.
