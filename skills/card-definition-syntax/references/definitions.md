@@ -1,6 +1,6 @@
 # Definitions: names, classes, fields, primitives and operations
 
-The entries for everything in a card or field definition except its formulas. [`formulas.md`](formulas.md) has the entries for `computeVia` formulas, and [`SKILL.md`](../SKILL.md) says which rollout stage these entries describe (stage 1).
+The entries for everything in a card or field definition except its formulas. [`formulas.md`](formulas.md) has the entries for `computeVia` formulas, and [`SKILL.md`](../SKILL.md) says what a rejected form does in each indexing stage.
 
 Each rejected form has one reason code, and the code is its entry's heading. An entry has the rule, an allowed example, a rejected example and the fix. Every example starts with these imports, which it leaves out. Imports from anywhere else are written in the example, and an example that needs a second module names each one in a comment on its first line.
 
@@ -232,6 +232,48 @@ export class Ticket extends CardDef {
 ```
 
 **Fix:** assign the `<template>` to a constant, with `...attributes` on its `<svg>`, and set `static icon` to the constant's name. The `satisfies` in the example is for TypeScript, which otherwise refuses `...attributes`.
+
+### `non-literal-captures`
+
+`static captures` is an object literal with one named object literal for each capture, and no spread or computed key in either. A capture's `useAsThumbnail` is `true` or `false`, because the index stores the URL of the capture that feeds the card's thumbnail. Its other settings, such as `width` or `render`, may be any JavaScript.
+
+**Allowed**
+
+```ts
+import type { CaptureSpec } from '@cardstack/base/card-api';
+
+const WIDTH = 600;
+
+export class Invoice extends CardDef {
+  static captures: Record<string, CaptureSpec> = {
+    preview: {
+      format: 'isolated',
+      width: WIDTH,
+      height: 400,
+      useAsThumbnail: true,
+    },
+  };
+}
+```
+
+**Rejected**
+
+```ts
+const CAPTURES = {
+  preview: {
+    format: 'isolated',
+    width: 600,
+    height: 400,
+    useAsThumbnail: true,
+  },
+};
+
+export class Invoice extends CardDef {
+  static captures = CAPTURES;
+}
+```
+
+**Fix:** write the captures out in the class. To share them between cards, declare them on a parent class: a card inherits its parent's captures.
 
 ## Fields
 
