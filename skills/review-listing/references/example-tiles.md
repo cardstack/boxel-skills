@@ -8,8 +8,8 @@ A listing shows its examples as fitted tiles, on the Examples tab and on the Sum
 
 ## 1. Resolve the listings
 
-- **One listing:** the URL given. A folder name means the listing JSON under that folder's `CardListing/`, `AppListing/`, `FieldListing/`, `SkillListing/` or `ThemeListing/`.
-- **Every listing:** list them from a boxel-catalog checkout without touching its working tree: `git ls-tree -r --name-only origin/main | grep -E '/(Card|App|Field|Skill|Theme)Listing/.*\.json$'`. Say the count before capturing, and ask before going past about twenty listings in one run.
+- **One listing:** the URL given. A folder name means the listing JSON under that folder's `CardListing/`, `AppListing/`, `ComponentListing/`, `FieldListing/`, `SkillListing/` or `ThemeListing/`.
+- **Every listing:** list them from a boxel-catalog checkout without touching its working tree: `git ls-tree -r --name-only origin/main | grep -E '(^|/)(Card|App|Component|Field|Skill|Theme)Listing/[^/]+\.json$'`. Say the count before capturing, and ask before going past about twenty listings in one run.
 
 The default realm is the production catalog, `https://app.boxel.ai/catalog/`. Use another only when asked.
 
@@ -21,7 +21,7 @@ curl -s -H 'Accept: application/vnd.card+json' <listing-url>
 
 The examples are the `relationships` keys `examples.0`, `examples.1` and so on. Each `links.self` is relative to the listing URL. Keep the order: the first two are the ones the Summary panel shows.
 
-Record a listing with **no examples** separately. That is a finding about the listing, not about a tile.
+Record a listing with **no examples** separately, unless it is a skill listing, which needs none. That is a finding about the listing, not about a tile.
 
 ## 3. Capture
 

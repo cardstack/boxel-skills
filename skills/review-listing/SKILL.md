@@ -35,17 +35,25 @@ You review. You change nothing and post nothing unless asked. Every check ends a
 - **A listing still in a workspace:** run every step against the workspace's own files. Step 8 waits for the submission's pull request.
 - **Every listing:** say the count first, and run only step 2 unless asked for more.
 
+What a listing has to carry depends on its kind. Use this row wherever a step below asks for specs or examples, and mark a step that has nothing to look at "does not apply", which is not a fail:
+
+| Kind | Must link | Examples |
+|---|---|---|
+| **Skill** | At least one skill | None needed |
+| **Theme** | The theme card itself, as an example | One is enough |
+| **App, card, component, field** | At least one spec of that type | At least two |
+
 ## 2. Work out what installs
 
-Read the files; nothing has to run. Install copies four things and nothing else: **the module of each linked spec**, **each example and supporting card with every card and file they link to**, **the modules those cards are made from**, and **each linked skill's card**. It points the copied cards at the copied modules, so a card whose `adoptsFrom` names the catalog is fine. It does not follow a module's imports or change them. The source is `commands/listing-install.ts` in the catalog and `packages/runtime-common/catalog.ts` in the boxel monorepo; read them if anything here looks out of date.
+Read the files; nothing has to run. Install copies four things and nothing else: **the module of each linked spec**, **each example and supporting card with every card and file they link to**, **the modules those cards are made from**, and **each linked skill's card**. Modules from the base realm (`https://cardstack.com/base/…`, `@cardstack/base/…`) are never copied, because every workspace already has them: leave them off the list and out of the import check. A theme listing often copies no module at all, only its theme card. It points the copied cards at the copied modules, so a card whose `adoptsFrom` names the catalog is fine. It does not follow a module's imports or change them. The source is `commands/listing-install.ts` in the catalog and `packages/runtime-common/catalog.ts` in the boxel monorepo; read them if anything here looks out of date.
 
 First write the list of modules that copy. Then check each of these. The first group are fails:
 
 - **Links land.** Every spec, example, supporting card, skill, image, category and tag the listing links to exists, and so does every card the examples link to in turn.
 - **Specs point at something real.** Open the module in `ref.module` and find the export in `ref.name`. `export * from` does not settle it: open the file it names, and remember that it never passes on a default export.
-- **Imports survive.** For each module on the list, read its imports, including `import('…')` calls. A **relative** import of a module that is not on the list breaks after install: link a spec for it. An import of a file that does not exist is already broken in the catalog: say so, because linking a spec cannot fix it. A relative path in `new URL(…)` counts the same way. Ignore `import type` and commented-out lines.
+- **Imports survive.** For each module on the list, read its imports, including `import('…')` calls. A **relative** import of a module that is not on the list breaks after install: link a spec for it. An import of a file that does not exist is already broken in the catalog: say so, because linking a spec cannot fix it. A relative path in a string counts the same way, as in `codeRef(here, './team', 'Team')` or `new URL('./team', import.meta.url)`. Look for these on purpose: a search for a type that did not install comes back empty instead of failing, so nothing later shows it. Ignore `import type` and commented-out lines.
 - **A skill's tools come with it.** Install copies the skill's card but not the commands it names, so a command from this listing needs its own linked spec.
-- **There is something to show and to install.** The name and summary are filled in. Except on a skill or theme listing, there is at least one spec and one example.
+- **There is something to show and to install.** The name and summary are filled in, and the listing links what its kind must link (step 1).
 
 These need a decision, not an automatic fail:
 
@@ -57,7 +65,7 @@ These need a decision, not an automatic fail:
 
 - **One job.** Say the job in one sentence without "and". If you cannot, it is two listings or an app.
 - **Not already there.** Compare with every other listing of the same kind, and with the Pret UI specs (`Spec/*.json` adopting `pretui-component`), by name and description. Built on a Pret UI component: fine. Same name, different job: rename. Same job: fail, unless the summary says what this one does that the other does not. For a command, look at the host's own tools as well: the app may already do it.
-- **Right kind.** The listing class matches what the taker gets, and a spec of that type is linked.
+- **Right kind.** The listing class matches what the taker gets, and links what that kind must link (step 1).
 
 ## 4. The shop window
 
@@ -65,7 +73,7 @@ These need a decision, not an automatic fail:
 - **True:** every claim in the summary and readme (a variant, an argument, a format, a behaviour) is in the source. Search for each; a claim you cannot find is a fail.
 - **Thumbnail and images:** look at them. They show this listing's own example, are legible at tile size, and carry no account name, email or private workspace.
 - **Categories and tags:** the same ones its nearest siblings use, so it turns up beside them in a filter.
-- **Examples:** at least two, different enough to show range (a variant, a state, a size), with believable data. **The first example is the one install opens and remix starts from**, so it must be the best one, not the first one made.
+- **Examples:** as many as the kind needs (step 1). Where that is two or more, different enough to show range (a variant, a state, a size), with believable data. **The first example is the one install opens and remix starts from**, so it must be the best one, not the first one made.
 
 ## 5. Can they use it
 
@@ -96,7 +104,7 @@ Lead with the verdict, then the table.
 
 - **Not complete:** any fail. List what to fix, worst first.
 - **Complete on paper:** no fail, but step 6 or 7 not run. Say which, and what it would take to run it.
-- **Complete:** steps 2 to 7 pass with evidence.
+- **Complete:** steps 2 to 7 pass with evidence, or do not apply to this kind.
 
 | Check | Result | Evidence |
 |---|---|---|

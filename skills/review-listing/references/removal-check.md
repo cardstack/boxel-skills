@@ -14,7 +14,7 @@ Name every file, and take a command, card or field together with its Spec: a lis
 
 ## 2. Find what points at it
 
-Search the text of every `.json`, `.gts`, `.ts` and `.md` file for the **file's name without its extension**, not for its full path: most references are relative (`../commands/apply-plan`), so a search for the full path misses them. For a whole folder, search for the folder's name. Then:
+Search every text file for the **file's name without its extension**, not for its full path: most references are relative (`../commands/apply-plan`), so a search for the full path misses them. Cover more than cards and modules: automation scripts (`.js`), workflows (`.yml`) and readmes name paths too. In a checkout, `git grep -nF <name>` covers them all. For a whole folder, search for the folder's name. When the name is too common to read every hit (`boxel`, `index`), search for it with its folder (`GitHubRepository/boxel`), then for `./boxel` inside that folder. Then:
 
 1. Read each hit and work out the path it points at. Drop the ones that land on another file with the same name. Do not drop a hit because of its own file name: a Spec or a listing is often named after the thing it describes (`Spec/image-utils.json` for `commands/image-utils.ts`).
 2. Search again for the class or export name, and for the name a person would use ("the seating command"). Instructions and readmes name things in plain words.
@@ -47,7 +47,13 @@ Each dependent is handled in the same change, or the check fails.
   export { default } from '../new/path'; // only when it has a default export
   ```
 
-  Imports and `adoptsFrom` keep working. A search that filters by the old type does not: cards are indexed under the new module. If there is no replacement, say plainly in the report that existing users lose it.
+  `export *` passes names on as they are now. If the export was renamed too, give the old name back, or everything that asks for it breaks:
+
+  ```ts
+  export { NewName as OldName } from '../new/path';
+  ```
+
+  Imports and `adoptsFrom` that use the old path and name then keep working. A search that filters by the old type does not: cards are indexed under the new module. If there is no replacement, say plainly in the report that existing users lose it.
 - **Host tools** (`@cardstack/boxel-host/tools/…`). Skills and cards use them by name, so removing or renaming one needs the same search over the catalog and the skills.
 
 ## 5. Report
