@@ -123,6 +123,7 @@ Each rejected form has one code. Its entry has the rule, an allowed example, a r
 | [`non-realm-definition`](references/definitions.md#non-realm-definition)         | A parent or field type from npm, a CDN or an app module                                                |
 | [`non-literal-display-name`](references/definitions.md#non-literal-display-name) | A `displayName` that isn't a string literal, on the class or one it extends                            |
 | [`non-literal-icon`](references/definitions.md#non-literal-icon)                 | An `icon` that isn't the name of a component                                                           |
+| [`non-literal-captures`](references/definitions.md#non-literal-captures)         | A `static captures` that isn't written out as object literals, or a computed `useAsThumbnail`          |
 | [`field-initializer`](references/definitions.md#field-initializer)               | A `@field` whose value isn't a direct `contains` or `linksTo` style call                               |
 | [`non-reference-type`](references/definitions.md#non-reference-type)             | A field type that isn't a class's name, such as `contains(() => Name)`                                 |
 | [`options-not-literal`](references/definitions.md#options-not-literal)           | Field options in a variable or with a spread                                                           |
