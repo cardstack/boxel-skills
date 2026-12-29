@@ -148,7 +148,7 @@ Sibling skills:
 - `boxel-file-def` — file-typed fields (FileDef, ImageDef, MarkdownDef).
 - `boxel-flavored-markdown` — BFM content authoring.
 - `boxel-markdown-format` — static `markdown` template format.
-- `source-code-editing` — `run-realm-code` tool call format (always consult before editing).
+- `source-code-editing` — `run-realm-code` tool call format (in the app, always consult before editing; elsewhere, read your surface skill).
 - `boxel-environment` — running, navigating, and orchestrating the live Boxel app.
 
 ---

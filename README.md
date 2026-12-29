@@ -26,10 +26,11 @@ To test content changes against a real workspace, install the [Boxel CLI](https:
 
 Commit, push your branch, and raise a PR. Merged changes go to the staging realm; tagged releases go to production and become eligible for the plugin's version pin.
 
-Two invariants to keep by hand (nothing rewrites your files):
+Three invariants to keep by hand (nothing rewrites your files):
 
 - Self-references are realm-root-relative — `<name>/…`, since the realm root is `skills/` — never absolute `https://…/skills/` URLs, so the realm stays cloneable to other hosts.
 - Every shipped `SKILL.md` carries `boxel.kind: skill` frontmatter; the `boxel-skill-authoring` skill documents the full contract.
+- A skill that only the app's AI assistant can follow (it is about the app's `run-realm-code` runner or UI) also carries `boxel.surface: app`, so the MCP connector's `boxel_docs` leaves it out. A rule in a shared skill that holds only in the app says so: "In the app, …; elsewhere, see your surface skill."
 
 ## Releasing
 
