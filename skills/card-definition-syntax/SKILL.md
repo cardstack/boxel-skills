@@ -1,6 +1,6 @@
 ---
 name: card-definition-syntax
-description: 'Use when writing, editing or reviewing a CardDef or FieldDef in a .gts module: its extends, @field declarations and their options, computeVia formulas, enumField, static displayName and icon, primitive fields and @operation declarations. Says which forms the platform can read without running the module, which it rejects, and the fix for each. Activates on a reason code such as js-compute, bxl-string-form, class-factory, non-literal-extends, non-reference-type, unknown-option or derive-call-banned, on a `@cardstack/boxel/definition-syntax` lint message, on "computed field", "computeVia function", "mixin", "field factory", and on "why is this definition rejected".'
+description: 'Use when writing, editing or reviewing a CardDef or FieldDef in a .gts module: its extends, @field declarations and their options, computeVia formulas, enumField, static displayName and icon, primitive fields and @operation declarations. Says which forms the platform can read without running the module, which it rejects, and the fix for each. Activates on a reason code such as js-compute, bxl-string-form, class-factory, non-literal-extends, non-reference-type, unknown-option or derive-call-banned, on a `@cardstack/boxel/definition-syntax` lint message, on a `@boxel-codemod` comment or the "Computed fields" report in workspace settings, on "computed field", "computeVia function", "mixin", "field factory", and on "why is this definition rejected".'
 boxel:
   kind: skill
 ---
@@ -26,6 +26,28 @@ A form whose entry says it fails in the browser too fails in every stage.
 The realm server never refuses to save a module because of its syntax, in any stage. When you edit a module that already uses a rejected form, change the definitions the request touches and mention the rest.
 
 Whoever runs the environment sets its stage, so don't change it to silence a message.
+
+## When Boxel rewrites a workspace's computed fields
+
+Boxel is rewriting JavaScript `computeVia` functions as formulas, one workspace at a time, in one commit for each. Fields it can't rewrite keep their JavaScript, with a comment that starts with `@boxel-codemod` and says what to write instead.
+
+**Where the report is.** A realm administrator (anyone with write access) finds it under **Computed fields** in the workspace's settings: open the workspace's menu and choose **Realm Settings**. No one else sees the section, and it isn't there until Boxel has a report to show. When a user asks what is happening to their computed fields, or whether they have to do anything, send them there: only a signed-in administrator can read it.
+
+**Before the workspace's turn,** it gives the earliest date while that date is still ahead, says so when Boxel hasn't set one, and lists:
+
+- **What you need to change.** Each note says what to write instead, and most link to their entry as "Read about" and the reason code. Fix these as you would a lint message: find the code under [Reason codes](#reason-codes) and follow the entry's **Fix**. A code with no entry of its own, such as `reads-clock`, is about the body of a JavaScript function: it falls under `js-compute`, and the note's message says what to write. A file Boxel can't read is listed here too, with no code: correct the file, for example its syntax error.
+- **Cards Boxel will stop indexing.** Once every workspace is rewritten, search shows no new changes to cards of these types until the files named beside each are changed. Fix these files first.
+- **Fields that change for empty values.** Boxel rewrites these as they are written now. For a card that leaves a value empty, the formula gives a different value than the JavaScript, and a template, a search or another field that uses the value can stop working. To keep today's value, change the JavaScript as the note says before the rewrite, and Boxel's formula will give that value too.
+- **Fields Boxel will rewrite.** These need nothing from you, apart from a fallback for any that is also in the list above.
+- **Places waiting on code elsewhere.** The cause is in another workspace or in Boxel itself. Leave these, or write each field as a formula yourself.
+
+**After it,** the section lists what Boxel rewrote and what is still left. To find the comments, search the workspace's `.gts`, `.ts`, `.gjs` and `.js` files for `@boxel-codemod`: a comment about a shared helper is in the helper's own file. Write the formula, then delete the comment.
+
+**Formulas that differ from the JavaScript** when a card leaves a value empty have a list of their own. Check what uses each value: a template, a search or another field can have stopped working. If the difference matters, guard the formula, not the JavaScript it replaced: give the value a fallback, as in `(.note // "")`, or test for it first, as in `if .due == null then null else … end`. The list is from the day of the rewrite, so a formula stays in it after you guard it.
+
+**To undo the rewrite,** use the command the section shows, `boxel realm revert <revision> --realm <workspace URL>`. It puts the whole workspace back to the revision before Boxel's first rewrite, so it also undoes every later edit. Preview it with `--dry-run`, and ask the user before you run it. To put back one file, add its path after the revision. Boxel leaves a file alone once someone has put it back, and the section lists it under **Files Boxel leaves alone**. Once every file is back, the section says the rewrite was undone and shows no command.
+
+The report is as of its last check, which it gives at the end. A field you fix stays listed until the next one.
 
 ## Reading a lint message
 
