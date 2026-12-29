@@ -1,6 +1,6 @@
 # Definitions: names, classes, fields, primitives and operations
 
-The entries for everything in a card or field definition except its formulas. [`formulas.md`](formulas.md) has the entries for `computeVia` formulas, and [`SKILL.md`](../SKILL.md) says which rollout stage these entries describe (stage 1).
+The entries for everything in a card or field definition except its formulas. [`formulas.md`](formulas.md) has the entries for `computeVia` formulas, and [`SKILL.md`](../SKILL.md) says what a rejected form does in each indexing stage.
 
 Each rejected form has one reason code, and the code is its entry's heading. An entry has the rule, an allowed example, a rejected example and the fix. Every example starts with these imports, which it leaves out. Imports from anywhere else are written in the example, and an example that needs a second module names each one in a comment on its first line.
 
