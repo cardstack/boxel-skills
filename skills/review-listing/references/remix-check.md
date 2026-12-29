@@ -2,15 +2,15 @@
 
 Part of [`review-listing`](../SKILL.md). Links are relative to this file.
 
-_Take the listing the way a stranger would, with each button, and prove the copy works._
+_Take the listing the way a stranger would, with each action, and prove the copy works._
 
 A listing has three actions, and each can fail on its own. The sources are `commands/listing-use.ts`, `listing-install.ts` and `listing-remix.ts` in `cardstack/boxel-catalog`; read them if anything here looks out of date.
 
-| Action | What it writes into the taker's workspace | Whose code runs afterwards |
-|---|---|---|
-| **Use** | One blank card for each card or app spec, plus copies of the examples, supporting cards and skills. No code. | The catalog's |
-| **Install** | The module of each linked spec, and each example, supporting card and card they link to, re-pointed at the copied modules. | The taker's copy |
-| **Remix** | Everything Install writes, then opens code mode on the first example's module and starts an AI Assistant room. | The taker's copy |
+| Action | How someone runs it | What it writes into the taker's workspace | Whose code runs afterwards |
+|---|---|---|---|
+| **Use** | The AI assistant or `run-command`. The listing page has no button for it. | One blank card for each card or app spec, plus copies of the examples, supporting cards and skills. No code. | The catalog's |
+| **Install** | The AI assistant or `run-command`. No button either. | The module of each linked spec, each linked skill, and each example, supporting card and card they link to, re-pointed at the copied modules. | The taker's copy |
+| **Remix** | The **Remix** button on the listing page, or the AI assistant. | Everything Install writes, then opens code mode on the first example's module and starts an AI Assistant room. | The taker's copy |
 
 You report. You fix nothing in the listing unless asked. Every check ends **pass**, **fail** or **not run**, with evidence.
 
@@ -26,7 +26,7 @@ Keep the output of `scripts/check.py` from [`review-listing`](../SKILL.md) step 
 
 ## 3. Use
 
-Run it the way a person does: open the listing in the app, press **Use**, and pick the scratch workspace. In the Boxel AI assistant, run the use tool that [`catalog-listing`](../../catalog-listing/SKILL.md) declares. From a terminal with no browser:
+In the Boxel AI assistant, ask to use the listing in the scratch workspace; [`catalog-listing`](../../catalog-listing/SKILL.md) declares the tool. From a terminal:
 
 ```sh
 npx boxel run-command @cardstack/catalog/commands/listing-use/default --realm <scratch> \
@@ -35,7 +35,7 @@ npx boxel run-command @cardstack/catalog/commands/listing-use/default --realm <s
 
 Then check:
 
-- **Something landed.** Use writes nothing at all for a listing with a component spec, and no blank card for one with only field specs. If the button is offered and nothing lands, that is a fail.
+- **Something landed.** Use writes nothing at all for a listing with a component spec, so for that listing this step does not apply: go to step 4. With only field or skill parts it writes no blank card, just the copies. Anywhere else, nothing landing is a fail.
 - **The blank card opens** in isolated and in edit, with no data at all. This is the first thing the taker sees, and a template that assumes a field is set shows an error card here and nowhere else.
 - **It takes data.** Fill one field in edit, save and reload. The value is still there.
 - **The copied examples open**, and every link in them resolves inside the scratch workspace or to a public card.
@@ -69,4 +69,4 @@ Lead with the answer to the question asked: can a person take this and use it wi
 - **Not proven:** no fail, but a check in steps 3 to 5 not run. Name each one and what it needs.
 - **Yes:** every check in steps 3 to 5 passed.
 
-End with what is left behind: both scratch workspaces, with their URLs. Ask before removing them; the user may want to look.
+End with what is left behind: both scratch workspaces, with their URLs, and the AI Assistant rooms. Each Remix opens a room and sends it a prompt, which uses the account's AI credits, so the two runs leave two rooms. Ask before removing anything; the user may want to look. `npx boxel realm remove <realm-url>` removes a workspace.

@@ -85,7 +85,7 @@ The only proof of "standalone". Run [`references/remix-check.md`](references/rem
 ## 8. If it is a pull request
 
 - It adds or edits only what the listing needs. No file is moved or renamed: paths are other listings' import addresses.
-- A file that boxel's tests load from the catalog (`packages/catalog/test-subset.json` in the boxel monorepo) changes only with a paired boxel pull request.
+- A file named in `packages/catalog/test-subset.json` in the boxel monorepo stays compatible with boxel `main`, and a boxel pull request that moves the pin follows (boxel's `catalog-test-subset` skill). When boxel's tests depend on the change, the two pull requests declare the pair (`catalog-pairing`).
 - boxel-catalog is public: no ticket ids, private realm URLs or account names in the files, the title or the body.
 
 ## 9. Report
