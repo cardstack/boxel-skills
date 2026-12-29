@@ -240,10 +240,12 @@ export class Ticket extends CardDef {
 **Allowed**
 
 ```ts
+import type { CaptureSpec } from '@cardstack/base/card-api';
+
 const WIDTH = 600;
 
 export class Invoice extends CardDef {
-  static captures = {
+  static captures: Record<string, CaptureSpec> = {
     preview: {
       format: 'isolated',
       width: WIDTH,
