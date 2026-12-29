@@ -1,6 +1,6 @@
 ---
 name: card-definition-syntax
-description: 'Use when writing, editing or reviewing a CardDef or FieldDef in a .gts module: its extends, @field declarations and their options, computeVia formulas, enumField, static displayName and icon, primitive fields and @operation declarations. Says which forms the platform can read without running the module, which it rejects, and the fix for each. Activates on a reason code such as js-compute, bxl-string-form, class-factory, non-literal-extends, non-reference-type, unknown-option or derive-call-banned, on a `@cardstack/boxel/definition-syntax` lint message, on "computed field", "computeVia function", "mixin", "field factory", and on "why is this definition rejected".'
+description: 'Use when writing, editing or reviewing a CardDef or FieldDef in a .gts module: its extends, @field declarations and their options, computeVia formulas, enumField, static displayName and icon, primitive fields and @operation declarations. Says which forms the platform can read without running the module, which it rejects, and the fix for each. Activates on a reason code such as js-compute, bxl-string-form, class-factory, non-literal-extends, non-reference-type, unknown-option or derive-call-banned, on a `@cardstack/boxel/definition-syntax` lint message, on a `@boxel-codemod` comment or the "Computed fields" report in a workspace's settings, on "computed field", "computeVia function", "mixin", "field factory", and on "why is this definition rejected".'
 boxel:
   kind: skill
 ---
@@ -24,6 +24,24 @@ This skill describes **stage 1**. The browser still indexes every card, lint rep
 The realm server never refuses to save a module because of its syntax, in any stage. When you edit a module that already uses a rejected form, change the definitions the request touches and mention the rest.
 
 One setting, `INDEXING_STAGE`, holds the stage for an environment: `shadow` (stage 1, and the default when it isn't set), `browser-fallback` (stage 2) or `node-only` (stage 3). Lint takes its severity from it. Whoever runs the environment sets it, so don't change it to silence a message.
+
+## When Boxel rewrites a workspace's computed fields
+
+Boxel is rewriting JavaScript `computeVia` functions as formulas, one workspace at a time, in one commit for each. Fields it can't rewrite keep their JavaScript, with a comment that starts with `@boxel-codemod` and says what to write instead.
+
+**Where the report is.** A realm administrator (anyone with write access) finds it under **Computed fields** in the workspace's settings: open the workspace's menu and choose **Realm Settings**. No one else sees the section, and it isn't there until Boxel has a report to show. When a user asks what is happening to their computed fields, or whether they have to do anything, send them there: only a signed-in administrator can read it.
+
+**Before the workspace's turn,** it gives the earliest date and lists:
+
+- **What you need to change.** Each note is the reason code's message, with a link to its entry and a button that opens the file. Fix these as you would a lint message: find the code under [Reason codes](#reason-codes) and follow the entry's **Fix**. For a JavaScript function that is usually to write the formula yourself.
+- **Fields that can show a different value.** The formula and the JavaScript differ when a card leaves a value empty. Give the value a fallback in the JavaScript, as the note says, and Boxel's formula will have it too.
+- **Fields Boxel will rewrite.** Leave these alone.
+
+**After it,** the section lists what Boxel rewrote and what is still left. To find the comments, search the workspace's `.gts` files for `@boxel-codemod`. Write the formula, then delete the comment.
+
+**To undo the rewrite,** use the command the section shows, `boxel realm revert <revision> --realm <workspace URL>`. It puts the whole workspace back to that revision, so it also undoes every later edit. Preview it with `--dry-run`, and ask the user before you run it. To put back one file, add its path after the revision. Boxel doesn't rewrite a file again once someone has put it back.
+
+The report is as of its last check, which it gives at the end. A field you fix stays listed until the next one.
 
 ## Reading a lint message
 
