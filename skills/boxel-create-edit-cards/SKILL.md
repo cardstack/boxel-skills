@@ -3,6 +3,7 @@ name: boxel-create-edit-cards
 description: Use when choosing the realm.* calls in a run-realm-code script that create new cards or edit existing instances from the AI assistant.
 boxel:
   kind: skill
+  surface: app
 ---
 
 # Creating and Editing Cards

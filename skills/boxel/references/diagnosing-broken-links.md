@@ -1,6 +1,6 @@
 # Diagnosing Broken Links
 
-When a `linksTo` or `linksToMany` target is broken (deleted or errored), Boxel renders a **broken-link placeholder** in place of the linked card. JavaScript access reads as `undefined` for a singular `linksTo`, and per-element for a `linksToMany` each broken (or not-yet-loaded) slot reads as `undefined` in place — the slot is preserved, not removed, so `arr.length` is unchanged. (Card authors must guard these reads — see [`defensive-link-traversal.md`](../../boxel/references/defensive-link-traversal.md).) The placeholder in the DOM is the **canonical signal** that something is wrong — not a transient loading state, not a missing field, not a bug to ignore.
+When a `linksTo` or `linksToMany` target is broken (deleted or errored), Boxel renders a **broken-link placeholder** in place of the linked card. JavaScript access reads as `undefined` for a singular `linksTo`, and per-element for a `linksToMany` each broken (or not-yet-loaded) slot reads as `undefined` in place — the slot is preserved, not removed, so `arr.length` is unchanged. (Card authors must guard these reads — see [`defensive-link-traversal.md`](defensive-link-traversal.md).) The placeholder in the DOM is the **canonical signal** that something is wrong — not a transient loading state, not a missing field, not a bug to ignore.
 
 The parent card carrying the broken link indexes cleanly. The error lives on the **linked instance**, not the parent. To diagnose, you follow the URL back to the linked instance.
 
@@ -35,7 +35,7 @@ The URL is also visible to human readers as the placeholder's primary text.
 
 ## Workflow
 
-When the user asks to fix a broken link, or when you encounter a placeholder while reading a card:
+When the user asks to fix a broken link, or when you encounter a placeholder while reading a card, follow these steps. They show the app's `run-realm-code` calls; elsewhere, see your surface skill for reading a card, reading a file and editing one.
 
 1. **Extract the URL** from `data-test-broken-link-url` on the placeholder element.
 2. **Fetch the linked instance** with `await realm.cards.get(url)` in a `run-realm-code` script that runs in the realm the linked card is in (url: the broken URL). The call fails with the error message for both `error` and `not-found` states; catch the error and return its message from the script. A script also runs in a realm the user can only read, so a link into a realm the user cannot write is fetched the same way. If `run-realm-code` refuses that realm (`The current user cannot read or write <realm>`), the linked card's error doc cannot be fetched. Tell the user which realm the link points into, and propose to re-target or remove the link (step 5).

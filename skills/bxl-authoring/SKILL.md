@@ -565,7 +565,7 @@ place to check a detail or add a case:
   Silent-failure traps outside BXL —
   [`boxel-workspace-cardinal-rules`](../boxel-workspace-cardinal-rules/SKILL.md).
 - Why a card failed to index or holds broken links —
-  [`boxel-environment`](../boxel-environment/references/diagnosing-broken-links.md).
+  [`diagnosing-broken-links.md`](../boxel/references/diagnosing-broken-links.md).
 
 - A `where` predicate in a realm policy, which validates against the `policy`
   profile rather than `derive` — membership spelling, the refused partial-match

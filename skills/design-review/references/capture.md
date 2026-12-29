@@ -14,7 +14,8 @@ You cannot judge a design from CSS. Capture before scoring, and stop if you cann
 
 **Missing host tools is never a reason to skip the review.** From a terminal, the boxel CLI is the
 capture tool: run it for every view the review needs, then read the image files it writes. In the
-Boxel app, `realm.capture` in a `run-realm-code` script is the capture tool. Where a view cannot be captured (fitted on its own,
+Boxel app, `realm.capture` in a `run-realm-code` script is the capture tool. Anywhere else, see your
+surface skill for the capture tool it has. Where a view cannot be captured (fitted on its own,
 atom and edit in the app; a browser that is unavailable from a terminal), do not block: review what
 was captured and list the uncaptured views by name. From a terminal, write captures to the session
 scratch folder and delete them after scoring; none belong in the realm or the repo.

@@ -2,12 +2,13 @@
 
 Linting is part of the core Boxel code workflow. Every `.gts` change needs a real lint result before it is reported as done.
 
-**Which context are you in?** Two execution contexts run this workflow, and they use different lint transports:
+**Which context are you in?** Three execution contexts run this workflow, and they use different lint transports:
 
 - **Shell contexts** (Claude Code, a terminal, CI, any agent with Bash): use the `npx boxel` CLI commands below. This is what CLAUDE.md and `boxel/SKILL.md` Cardinal Rule 9 refer to.
 - **The in-app Boxel AI assistant** (no shell): use `checkCorrectness` (next section). The CLI commands are unavailable there — do not attempt them.
+- **A surface whose write lints** (the MCP connector): the save is the lint. A module is linted with autofix before it is saved, and an error autofix can't fix saves nothing. A save that reported no lint errors and named no file as not linted, or linted without its imports, is the clean result; your surface skill says which fields carry those. Do not report lint as unavailable because there is no command to run.
 
-Both transports hit the same server-side lint gate; only the invocation differs.
+All three hit the same server-side lint gate; only the invocation differs.
 
 ## In the in-app Boxel AI assistant (no shell) — use `checkCorrectness`
 

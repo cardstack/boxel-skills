@@ -54,12 +54,13 @@ of truth for what's available and what each component is called.
 
 A card that only shows its data still has UI elements: a list, a tag,
 a number with a label, an empty-list message. The procedure's
-component search runs for these as for controls. Search once: one
+component search runs for these as for controls. In the app, search once: one
 `run-realm-code` script with a `specType: 'component'` query per
 element in the catalog realm `@cardstack/catalog/`, never the Pret UI
 realm (step 2), with the script of step 2, which returns each hit's
 `writeUp` path. Then read the write-up of each Pret UI component you
-chose, all in one run in the Pret UI realm (step 3). Then write. This
+chose, all in one run in the Pret UI realm (step 3); elsewhere, see your
+surface skill for how to search and read. Then write. This
 holds for a new card and for an edit that adds an element to a
 template. Before you send the write, check the template, the card's
 and each field's: every element the search returned a Pret UI Spec for
@@ -181,6 +182,8 @@ hand-build is named in your reply as a gap.
      };
      ```
 
+     Outside the app, see your surface skill for how to do this.
+
      Check `total`, `truncated` and `incomplete` for each item before
      you choose. `total` is how many specs match. `truncated` is `true`
      when more specs match than the answer holds; a search returns at
@@ -193,6 +196,8 @@ hand-build is named in your reply as a gap.
      A boxel-ui spec's `readMe` is its API. A Pret UI spec's `readMe` is
      only its import line: a spec with a `writeUp` is used from that
      file, which step 3 reads.
+   - **Anywhere else**, see your surface skill for the search it has; the
+     query is the same.
 
    Narrow with `contains` on the title or `matches` (full-text over the
    readMe) if a query is noisy. See `boxel/references/query-systems.md`
@@ -243,6 +248,8 @@ hand-build is named in your reply as a gap.
      }
      return writeUps;
      ```
+
+     Outside the app, see your surface skill for how to do this.
 
      When a path answers `File not found` and the error names your
      workspace's URL, the run was in your workspace: run it again with

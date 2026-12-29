@@ -112,6 +112,7 @@ Core syntax and patterns (load when topic comes up):
 - `references/card-references.md` — `links.self` shapes: relative (`./Foo/bar` / `../Foo/bar`) vs absolute vs registered-prefix; FileDef-typed relationships need the file extension; `$REALM` and `@cardstack/...` rules; common silent-failure modes.
 - `references/defensive-programming.md` — Optional chaining, default values, try/catch, array validation.
 - `references/defensive-link-traversal.md` — Reading `linksTo`/`linksToMany` is not like `contains`: a linked slot reads `undefined` while loading and forever if broken. The per-slot contract, `linksToMany` `undefined` holes (`arr.length` unchanged), `.filter(Boolean)` before count/render, and `getRelationshipMembershipState`/`RelationshipState` for distinguishing loading vs broken.
+- `references/diagnosing-broken-links.md` — Fixing a broken link: the broken-link placeholder and its `data-test-broken-link-*` attributes, `error` vs `not-found`, and following the URL to the linked instance's error doc to re-target, remove or fix.
 - `references/relationship-loading-state.md` — `getRelationshipMembershipState(this, 'field').isLoading`: a live, tracked per-field boolean for driving a spinner (flagship: query-backed `linksToMany`). Observe-only — always render the field alongside its status; gating the read on the status means nothing ever resolves it.
 
 Subsystems (load when used):
@@ -148,7 +149,7 @@ Sibling skills:
 - `boxel-file-def` — file-typed fields (FileDef, ImageDef, MarkdownDef).
 - `boxel-flavored-markdown` — BFM content authoring.
 - `boxel-markdown-format` — static `markdown` template format.
-- `source-code-editing` — `run-realm-code` tool call format (always consult before editing).
+- `source-code-editing` — `run-realm-code` tool call format (in the app, always consult before editing; elsewhere, read your surface skill).
 - `boxel-environment` — running, navigating, and orchestrating the live Boxel app.
 
 ---
@@ -169,7 +170,7 @@ Sibling skills:
 
 ## ✅ Always
 
-- For code-generation/editing, use the **`run-realm-code`** tool (see `source-code-editing`).
+- For code-generation/editing in the app, use the **`run-realm-code`** tool (see `source-code-editing`); elsewhere, see your surface skill.
 - Run the import preflight from `references/common-imports.md` AND the lint gate from `references/lint-workflow.md` before reporting a `.gts` file as done.
 - Assign `static icon` (a `@cardstack/boxel-icons` component) to every CardDef and FieldDef. See `references/icons.md`.
 - Provide an `embedded` template for every FieldDef.
