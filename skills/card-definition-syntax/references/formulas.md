@@ -1,6 +1,6 @@
 # Formulas: `computeVia`, helpers and what a formula may do
 
-The entries for `computeVia` and the BXL formulas in it. [`definitions.md`](definitions.md) has the entries for the rest of a definition, and [`SKILL.md`](../SKILL.md) says which rollout stage these entries describe (stage 1).
+The entries for `computeVia` and the BXL formulas in it. [`definitions.md`](definitions.md) has the entries for the rest of a definition, and [`SKILL.md`](../SKILL.md) says what a rejected form does in each indexing stage.
 
 Each rejected form has one reason code, and the code is its entry's heading. An entry has the rule, an allowed example, a rejected example and the fix. Every example starts with these imports, which it leaves out. Imports from anywhere else are written in the example, and an example that needs a second module names each one in a comment on its first line.
 
@@ -62,6 +62,8 @@ export class Order extends CardDef {
 
 `computeVia` is a BXL formula. A JavaScript function is rejected, and so is the name of a function or of a formula kept in a constant.
 
+Where lint checks definition syntax, it reports every JavaScript function, even one the realm server can translate to BXL. Don't rely on the translation: many functions don't translate, and a small edit can turn one that does into one that doesn't.
+
 **Allowed**
 
 ```ts
@@ -92,7 +94,7 @@ export class Person extends CardDef {
 
 ### `bxl-string-form`
 
-A formula is a template literal with a tag. A plain string is rejected, and so are the older names `expression` and `expr`, and a literal kept in a constant, as in `bxl(formula)`.
+A formula is a template literal with a tag. A plain string is rejected, and so are `expression` and `expr`, and a literal kept in a constant, as in `bxl(formula)`.
 
 **Allowed**
 
@@ -118,7 +120,7 @@ export class Line extends CardDef {
 }
 ```
 
-**Fix:** from stage 2 on, `run-realm-code` and `boxel file lint --fix` fix most of these when they save, and so does **Format with Boxel** in code mode. By hand, change `bxl('…')` and `expression('…')` to `` bxl`…` ``, and ``expression(jq`…`)`` to ``bxl(jq`…`)``. If the call has `{ as }`, write ``bxl(fx`…`, { as: SomeField })``. If the literal is in a constant, move it into the call. In a string BXL's interpolation is written `\\(…)`. In a template literal it has one backslash, `\(…)`.
+**Fix:** where lint checks definition syntax, `run-realm-code` and `boxel file lint --fix` fix most of these when they save, and so does **Format with Boxel** in code mode. By hand, change `bxl('…')` and `expression('…')` to `` bxl`…` ``, and ``expression(jq`…`)`` to ``bxl(jq`…`)``. If the call has `{ as }`, write ``bxl(fx`…`, { as: SomeField })``. If the literal is in a constant, move it into the call. In a string BXL's interpolation is written `\\(…)`. In a template literal it has one backslash, `\(…)`.
 
 ### `bxl-interpolation`
 
