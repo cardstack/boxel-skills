@@ -17,7 +17,7 @@ Use this for the theme artifact itself. Use `boxel-design` when the task is prim
 4. `references/design-md-adapter.md` when the input or output is a Google `DESIGN.md` file, a brand brief, or a generic design-system document.
 5. `boxel-design/SKILL.md` when inventing visual direction, voice, typography, or brand mood.
 6. `boxel-ui-guidelines/references/use-boxel-design-tokens-for-theming.md` when checking how templates will consume the theme.
-7. `source-code-editing/SKILL.md` before editing any `.gts`; `boxel/references/lint-workflow.md` before declaring `.gts` work done.
+7. In the app, `source-code-editing/SKILL.md` before editing any `.gts` (elsewhere, your surface skill); `boxel/references/lint-workflow.md` before declaring `.gts` work done.
 
 ## Workflow
 

@@ -112,6 +112,7 @@ Core syntax and patterns (load when topic comes up):
 - `references/card-references.md` — `links.self` shapes: relative (`./Foo/bar` / `../Foo/bar`) vs absolute vs registered-prefix; FileDef-typed relationships need the file extension; `$REALM` and `@cardstack/...` rules; common silent-failure modes.
 - `references/defensive-programming.md` — Optional chaining, default values, try/catch, array validation.
 - `references/defensive-link-traversal.md` — Reading `linksTo`/`linksToMany` is not like `contains`: a linked slot reads `undefined` while loading and forever if broken. The per-slot contract, `linksToMany` `undefined` holes (`arr.length` unchanged), `.filter(Boolean)` before count/render, and `getRelationshipMembershipState`/`RelationshipState` for distinguishing loading vs broken.
+- `references/diagnosing-broken-links.md` — Fixing a broken link: the broken-link placeholder and its `data-test-broken-link-*` attributes, `error` vs `not-found`, and following the URL to the linked instance's error doc to re-target, remove or fix.
 - `references/relationship-loading-state.md` — `getRelationshipMembershipState(this, 'field').isLoading`: a live, tracked per-field boolean for driving a spinner (flagship: query-backed `linksToMany`). Observe-only — always render the field alongside its status; gating the read on the status means nothing ever resolves it.
 
 Subsystems (load when used):
