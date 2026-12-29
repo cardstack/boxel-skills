@@ -35,7 +35,7 @@ The URL is also visible to human readers as the placeholder's primary text.
 
 ## Workflow
 
-When the user asks to fix a broken link, or when you encounter a placeholder while reading a card. The steps show the app's `run-realm-code` calls; elsewhere, see your surface skill for reading a card, reading a file and editing one.
+When the user asks to fix a broken link, or when you encounter a placeholder while reading a card, follow these steps. They show the app's `run-realm-code` calls; elsewhere, see your surface skill for reading a card, reading a file and editing one.
 
 1. **Extract the URL** from `data-test-broken-link-url` on the placeholder element.
 2. **Fetch the linked instance** with `await realm.cards.get(url)` in a `run-realm-code` script that runs in the realm the linked card is in (url: the broken URL). The call fails with the error message for both `error` and `not-found` states; catch the error and return its message from the script. A script also runs in a realm the user can only read, so a link into a realm the user cannot write is fetched the same way. If `run-realm-code` refuses that realm (`The current user cannot read or write <realm>`), the linked card's error doc cannot be fetched. Tell the user which realm the link points into, and propose to re-target or remove the link (step 5).
