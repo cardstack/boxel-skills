@@ -22,7 +22,7 @@ You report. You fix nothing in the listing unless asked. Every check ends **pass
 
 ## 2. Predict
 
-Keep the output of `scripts/check.py` from [`review-listing`](../SKILL.md) step 2. Each BLOCK is a failure you should now see happen. A BLOCK that does not show up below is a bug in the script, and a failure the script did not predict is a gap in it. Report both.
+Do step 2 of [`review-listing`](../SKILL.md) first and keep its list of what copies. Each fail there is a failure you should now see happen. One that does not happen, or a failure it did not predict, means that step is wrong or out of date: report it.
 
 ## 3. Use
 
@@ -45,8 +45,8 @@ Then check:
 Press **Remix** in the app, into the second scratch workspace. This one needs the app: the command switches to code mode and opens a chat room, and the prerenderer that `run-command` uses can do neither. From a terminal with no browser, run `listing-install` with the same input as above. That covers what Remix writes, and the second check below is "not run".
 
 - **No error** from the action: no error message, no failed request, nothing in the console.
-- **It lands in the right place:** code mode open on the first example's module, the example in the preview, and an AI Assistant room named "Remixing" and the listing's name.
-- **What landed matches step 2:** list the files (`npx boxel file list --realm <scratch>`) and compare them with the modules and instances the script said would copy. A file missing or extra is a finding.
+- **It lands in the right place:** code mode open on the first example's module with the example in the preview; on the theme card's JSON for a theme listing; or on the first skill's card for a listing with only skills. In every case, an AI Assistant room opens, named "Remixing" and the listing's name.
+- **What landed matches step 2:** list the files (`npx boxel file list --realm <scratch>`) and compare them with the modules, cards and linked files step 2 said would copy. Everything lands in one new folder, and a `.ts` module arrives as `.gts`. A file missing or extra is a finding.
 
 ## 5. Does the copy work, and is it theirs
 
@@ -55,7 +55,7 @@ In each scratch workspace:
 - **Indexing:** climb the queue-drained and indexing-errors rungs of [`indexing-operations.md`](../../boxel-environment/references/indexing-operations.md) → *Verifying a change landed*. No finding is a pass; a finding names the module, instance or link that failed.
 - **Rendering:** every copied instance in isolated, embedded, fitted and edit. No error card, no blank region. [`capture.md`](../../design-review/references/capture.md) says which tool captures which format.
 - **Nothing reaches back** (Remix only): search the installed files for the catalog realm's URL and for `@cardstack/catalog/`. A hit in `adoptsFrom` or in an import means that part still runs the catalog's code. It works, but the taker cannot change it. Report it as "tied to the catalog" and name the file; it is not a fail.
-- **An edit takes effect** (Remix only). This is the proof. Change one visible string in the installed module of the first example, wait for indexing, and open the example again. The change shows and nothing errors. If the example looks the same, it is not running the taker's copy.
+- **An edit takes effect** (Remix only). This is the proof. Change one visible string in the installed module of the first example, wait for indexing, and open the example again. The change shows and nothing errors. If the example looks the same, it is not running the taker's copy. A theme or skill listing copies no module to edit, so change the copied card instead: one colour in the theme, or one line of the skill's instructions.
 - **Twice:** run Remix again into the same workspace. It lands beside the first, and the first still works.
 
 ## 6. Report
