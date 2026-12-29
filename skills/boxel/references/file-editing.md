@@ -6,6 +6,6 @@ The `run-realm-code` tool call format is defined in the canonical [`source-code-
 
 Key reminders:
 
-- ALWAYS use the `run-realm-code` tool to create and edit files — `.gts` and `.json` alike; never `write-text-file`.
+- In the app, ALWAYS use the `run-realm-code` tool to create and edit files — `.gts` and `.json` alike; never `write-text-file`. Elsewhere, see your surface skill.
 - For new files, call `realm.fs.writeText`.
 - For existing files, read the source first and pass the exact current text to `realm.fs.replace`.

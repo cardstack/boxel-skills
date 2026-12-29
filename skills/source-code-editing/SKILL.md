@@ -3,6 +3,7 @@ name: source-code-editing
 description: Use the run-realm-code tool to create and edit source files in a Boxel realm.
 boxel:
   kind: skill
+  surface: app
   tools:
     - codeRef:
         module: '@cardstack/boxel-host/tools/run-realm-code'

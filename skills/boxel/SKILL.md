@@ -169,7 +169,7 @@ Sibling skills:
 
 ## ✅ Always
 
-- For code-generation/editing, use the **`run-realm-code`** tool (see `source-code-editing`).
+- For code-generation/editing in the app, use the **`run-realm-code`** tool (see `source-code-editing`); elsewhere, see your surface skill.
 - Run the import preflight from `references/common-imports.md` AND the lint gate from `references/lint-workflow.md` before reporting a `.gts` file as done.
 - Assign `static icon` (a `@cardstack/boxel-icons` component) to every CardDef and FieldDef. See `references/icons.md`.
 - Provide an `embedded` template for every FieldDef.

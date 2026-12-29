@@ -127,9 +127,10 @@ placeholder. A run makes at most 4 images, and the user approves each run. So wh
 than 4, say so in the question: "Generate 6 images for the dishes? This uses OpenRouter credit, and
 you approve them in 2 batches."
 
-Generate them with `realm.images.generate({ prompt, path })` in a `run-realm-code` script
+In the app, generate them with `realm.images.generate({ prompt, path })` in a `run-realm-code` script
 ([`source-code-editing`](../../source-code-editing/SKILL.md)), at most 4 images in each run. For more
-images, write the next run after the user approves the first one. `path` is
+images, write the next run after the user approves the first one. Elsewhere, see your surface skill
+for how to make an image. `path` is
 `Images/<instance-slug>-<field>.png`. The saved file can take another extension if the model returns
 another image type, so use the `path` the call returns. Compose the prompt from the instance's own
 data, the design's palette and imagery, the slot's composition, and what to leave out (no text, logos
@@ -178,6 +179,8 @@ for (const job of jobs) {
 }
 return { done, failed };
 ```
+
+Outside the app, see your surface skill for how to do this.
 
 If a run fails partway anyway, the error names the images it saved. An image that was saved but not
 linked is still in `Images/`: link it in the next run, and do not make it again. To see which images

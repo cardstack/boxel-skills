@@ -115,6 +115,8 @@ hand-build is named in your reply as a gap.
      --query '<filter-json>' --json` returns the full inventory (well
      over 100 specs across both libraries) in one call. Match each item in your enumeration to a result
      by reading `attributes.cardTitle` and `attributes.cardDescription`.
+   - **Anywhere else** but a CLI session or an assistant room, see your
+     surface skill for the search it has; the query is the same.
    - **In an assistant room, search in one `run-realm-code` script**
      with `realm.entries.search(query, { realms, scope: 'cards', limit })`.
      This skill declares the `run-realm-code` tool. The sandbox rules
@@ -181,6 +183,8 @@ hand-build is named in your reply as a gap.
      };
      ```
 
+     Outside the app, see your surface skill for how to do this.
+
      Check `total`, `truncated` and `incomplete` for each item before
      you choose. `total` is how many specs match. `truncated` is `true`
      when more specs match than the answer holds; a search returns at
@@ -243,6 +247,8 @@ hand-build is named in your reply as a gap.
      }
      return writeUps;
      ```
+
+     Outside the app, see your surface skill for how to do this.
 
      When a path answers `File not found` and the error names your
      workspace's URL, the run was in your workspace: run it again with
