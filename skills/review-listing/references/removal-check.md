@@ -18,7 +18,7 @@ Search the text of every `.json`, `.gts`, `.ts` and `.md` file for the **file's 
 
 1. Read each hit and work out the path it points at. Drop the ones that land on another file with the same name. Do not drop a hit because of its own file name: a Spec or a listing is often named after the thing it describes (`Spec/image-utils.json` for `commands/image-utils.ts`).
 2. Search again for the class or export name, and for the name a person would use ("the seating command"). Instructions and readmes name things in plain words.
-3. When a hit is itself going away, such as the command's Spec, search for that file too. Stop when nothing new turns up.
+3. Repeat the search for every hit that is going away, such as the command's Spec, and for every hit that **stops working**: a module whose import breaks, or a skill that loses its tool. What imports that module, or opens that skill, breaks with it, and that is often the worst damage. Stop when nothing new turns up.
 
 If the file is already deleted on the branch, the search is the same, and each hit is a reference that is broken now. A search that finds nothing at all, not even the file's own Spec, is more likely a mistyped name than a clean result: search for something you know is linked first.
 
@@ -34,7 +34,8 @@ Each dependent is handled in the same change, or the check fails.
 | **Listing**: specs, examples, supporting cards, skills, images, license, tags | That part is missing from the page or from what installs | Relink it, then run step 2 of [`review-listing`](../SKILL.md) on that listing |
 | **Spec**: `ref.module` | Install cannot copy the module | Repoint or remove it, then check the listings that link that Spec |
 | **Import** in another module | That module, and everything that imports it, fails to load | Repoint it |
-| **Readme or other text** | Wrong instructions | Edit it |
+| **Code that names it** without importing it: a prompt that tells the assistant to use it, or a path in `new URL(…)` | The code loads, then the button or feature does nothing or errors | Change the code, or keep the thing |
+| **Readme, summary or other text** | A promise or an instruction that is no longer true | Edit it |
 
 ## 4. What a search of one repository cannot show
 
@@ -51,11 +52,11 @@ Each dependent is handled in the same change, or the check fails.
 
 ## 5. Report
 
-Lead with the answer: safe to remove, safe once these are handled, or not safe. Then one row for each dependent.
+Lead with the answer: safe, not safe, or not proven. Then one row for each dependent.
 
 | Dependent | Kind | What breaks | Handled in this change |
 |---|---|---|---|
 
 - **Safe:** nothing points at it, and every check in step 4 was run.
-- **Not safe:** a dependent is not handled. List the worst first: what a person would hit before what only an author would.
+- **Not safe:** a dependent is not handled. When nothing has been changed yet, that is every dependent, and the list is what to do first. Put the worst at the top: what a person would hit before what only an author would.
 - **Not proven:** nothing found, but a check in step 4 not run. Name it.

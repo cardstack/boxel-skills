@@ -37,21 +37,21 @@ You review. You change nothing and post nothing unless asked. Every check ends a
 
 ## 2. Work out what installs
 
-Read the files; nothing has to run. Install copies four things and nothing else: **the module of each linked spec**, **each example and supporting card with every card they link to**, **the modules those cards are made from**, and **each linked skill's card**. It follows no imports and rewrites none. The source is `commands/listing-install.ts` in the catalog and `packages/runtime-common/catalog.ts` in the boxel monorepo; read them if anything here looks out of date.
+Read the files; nothing has to run. Install copies four things and nothing else: **the module of each linked spec**, **each example and supporting card with every card and file they link to**, **the modules those cards are made from**, and **each linked skill's card**. It points the copied cards at the copied modules, so a card whose `adoptsFrom` names the catalog is fine. It does not follow a module's imports or change them. The source is `commands/listing-install.ts` in the catalog and `packages/runtime-common/catalog.ts` in the boxel monorepo; read them if anything here looks out of date.
 
 First write the list of modules that copy. Then check each of these. The first group are fails:
 
 - **Links land.** Every spec, example, supporting card, skill, image, category and tag the listing links to exists, and so does every card the examples link to in turn.
 - **Specs point at something real.** Open the module in `ref.module` and find the export in `ref.name`. `export * from` does not settle it: open the file it names, and remember that it never passes on a default export.
-- **Imports survive.** For each module on the list, read its imports, including `import('…')` calls. A **relative** import of a module that is not on the list breaks after install. Ignore `import type` and commented-out lines.
+- **Imports survive.** For each module on the list, read its imports, including `import('…')` calls. A **relative** import of a module that is not on the list breaks after install: link a spec for it. An import of a file that does not exist is already broken in the catalog: say so, because linking a spec cannot fix it. A relative path in `new URL(…)` counts the same way. Ignore `import type` and commented-out lines.
 - **A skill's tools come with it.** Install copies the skill's card but not the commands it names, so a command from this listing needs its own linked spec.
 - **There is something to show and to install.** The name and summary are filled in. Except on a skill or theme listing, there is at least one spec and one example.
 
 These need a decision, not an automatic fail:
 
 - An import **through `@cardstack/catalog/…`** keeps running the catalog's code. It works, but the taker cannot change that part, and a spec linked for it installs a copy nothing uses. Report it as "tied to the catalog", name the file, and say whether the importing file is this listing's own or shared with other listings. A shared file is a decision for the user, not a fix to make quietly.
-- A package the app does not provide, or a host the code calls (an API, a proxy, AI credits), is a dependency the listing must declare in its summary or readme.
-- A linked spec whose module no example uses is either extra, or a sign that the examples do not show it.
+- A service the code calls (an API, a proxy, AI credits), or a package no other listing imports, is something the taker needs to know about. If neither the summary nor a linked spec's readme mentions it, report it.
+- A linked spec whose module no example uses, directly or through imports, is either extra, or a sign that the examples do not show it.
 
 ## 3. Is it worth listing
 
