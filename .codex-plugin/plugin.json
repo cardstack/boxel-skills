@@ -1,6 +1,6 @@
 {
   "name": "boxel-skills",
-  "version": "0.1.33",
+  "version": "0.1.34",
   "description": "Official Boxel card-building skills, for the Boxel app's AI assistant, the Boxel MCP connector and the Boxel CLI. Install from the cardstack/boxel marketplace, alongside boxel-mcp for the connector or boxel-cli for a terminal.",
   "skills": "./skills/",
   "author": {
