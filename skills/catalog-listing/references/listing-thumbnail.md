@@ -82,10 +82,11 @@ Note the listing's current `cardInfo.cardThumbnail` link, so it can be put back.
 - `targetCardId`: the listing. The tool links the new image as its `cardInfo.cardThumbnail`.
 - `cardName`: the listing's name, for the file name.
 - `llmModel`: `openai/gpt-image-2.6-sunburst`. The existing tiles come from this model, and the default model draws a different style.
+- `aspectRatio`: `4:3`, the shape of the tile.
 
-Each call spends the user's credit and waits for their approval. The tool has no size setting; the prompt is what asks for 4:3.
+Each call spends the user's credit and waits for their approval.
 
-If the model is refused, tell the user, and ask before trying another.
+If the call fails, tell the user the reason it gives, and ask before trying another model. "Not whitelisted" means this Boxel server doesn't allow the address the model answers on: calling again won't help, and someone who runs the server has to allow it.
 
 ## 4. Check it
 
