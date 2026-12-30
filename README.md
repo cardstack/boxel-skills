@@ -26,10 +26,11 @@ To test content changes against a real workspace, install the [Boxel CLI](https:
 
 Commit, push your branch, and raise a PR. Merged changes go to the staging realm; tagged releases go to production and become eligible for the plugin's version pin.
 
-Two invariants to keep by hand (nothing rewrites your files):
+Three invariants to keep by hand (nothing rewrites your files):
 
 - Self-references are realm-root-relative — `<name>/…`, since the realm root is `skills/` — never absolute `https://…/skills/` URLs, so the realm stays cloneable to other hosts.
 - Every shipped `SKILL.md` carries `boxel.kind: skill` frontmatter; the `boxel-skill-authoring` skill documents the full contract.
+- A skill that only the app's AI assistant can follow (it is about the app's `run-realm-code` runner or UI) also carries `boxel.surface: app`, so the MCP connector's `boxel_docs` leaves it out. A rule in a shared skill that holds only in the app says so: "In the app, …; elsewhere, see your surface skill."
 
 ## Releasing
 
@@ -41,6 +42,6 @@ A Claude Code or Codex session started in this repository can walk all four step
 
 ## Layout
 
-- `skills/` — the skills realm's root, synced to `https://app.boxel.ai/skills/`, so `skills/boxel/SKILL.md` is served at `https://app.boxel.ai/skills/boxel/SKILL.md`. It holds the skill trees (`<name>/SKILL.md` + `references/`), read by Claude Code, Codex, boxel-cli and the in-app AI assistant, beside the realm's own files: `index.md` (the entry document), `realm.json` and `index.json`.
+- `skills/` — the skills realm's root, synced to `https://app.boxel.ai/skills/`, so `skills/boxel/SKILL.md` is served at `https://app.boxel.ai/skills/boxel/SKILL.md`. It holds the skill trees (`<name>/SKILL.md` + `references/`), read by Claude Code, Codex, boxel-cli, the MCP connector's `boxel_docs` and the in-app AI assistant, beside the realm's own files: `index.md` (the entry document), `realm.json` and `index.json`.
 - `CLAUDE.md` and `AGENTS.md` — point agents working in this repository at `skills/index.md`.
 - `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json` — make this repository installable as the `boxel-skills` plugin, and a checkout loadable via `claude --plugin-dir` for authoring. Outside `skills/`, so not pushed to the realm.

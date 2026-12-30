@@ -201,4 +201,4 @@ For a list that comes from a search and not from a link field, give `hrefTo` the
 
 - [`link-host-mode-paths`](../link-host-mode-paths/README.md) — fixed routes, the `realm.json` basics, publishing, public asset paths.
 - [`app-card-home-with-search`](../app-card-home-with-search/README.md) — the index page that lists the cards, and the anchor overlay that makes its tiles navigate in Host mode.
-- `boxel-environment/references/questions-about-boxel.md` — how the user publishes, and what a published site is.
+- `link-host-mode-paths/README.md` (*Publishing the workspace*) — how the user publishes, and what a published site is.

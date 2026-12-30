@@ -157,7 +157,7 @@ if (s.kind === 'error' || s.kind === 'not-found') return 'Manager link is broken
 return s.value?.name ?? 'Unassigned';
 ```
 
-For **fixing** a broken link (recognising the DOM placeholder, following the URL to the linked instance, remediating), see [`diagnosing-broken-links.md`](../../boxel-environment/references/diagnosing-broken-links.md) — that is the consumer/operator side; this is the card-author side.
+For **fixing** a broken link (recognising the DOM placeholder, following the URL to the linked instance, remediating), see [`diagnosing-broken-links.md`](diagnosing-broken-links.md) — that is the consumer/operator side; this is the card-author side.
 
 ## Key principles
 

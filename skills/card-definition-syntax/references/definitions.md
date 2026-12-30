@@ -1,6 +1,6 @@
 # Definitions: names, classes, fields, primitives and operations
 
-The entries for everything in a card or field definition except its formulas. [`formulas.md`](formulas.md) has the entries for `computeVia` formulas, and [`SKILL.md`](../SKILL.md) says which rollout stage these entries describe (stage 1).
+The entries for everything in a card or field definition except its formulas. [`formulas.md`](formulas.md) has the entries for `computeVia` formulas, and [`SKILL.md`](../SKILL.md) says what a rejected form does in each indexing stage.
 
 Each rejected form has one reason code, and the code is its entry's heading. An entry has the rule, an allowed example, a rejected example and the fix. Every example starts with these imports, which it leaves out. Imports from anywhere else are written in the example, and an example that needs a second module names each one in a comment on its first line.
 
@@ -121,7 +121,7 @@ export class Ticket extends withTimestamps(CardDef) {
 
 ### `class-factory`
 
-A definition is a class declaration or an `enumField(…)` call. A class that any other function returns can't be read, and neither can a class expression assigned to a name.
+A definition is a class declaration or an `enumField(…)` call. A class that any other function returns can't be read, and neither can a class expression assigned to a name. A parent or a field's type follows the same rule, so it can't be a function, a constant that holds a class, or a class that extends no card or field class.
 
 **Allowed**
 
@@ -139,7 +139,19 @@ import { statusField } from './status-field';
 export const Status = markDefinition(statusField(['open', 'closed']));
 ```
 
-**Fix:** if the function calls `enumField`, call `enumField` directly instead. Otherwise write the class out as `export class Status extends FieldDef { … }`.
+**Rejected**
+
+```ts
+class Dimensions {
+  width = 0;
+}
+
+export class Parcel extends CardDef {
+  @field size = contains(Dimensions);
+}
+```
+
+**Fix:** if the function calls `enumField`, call `enumField` directly instead. Otherwise write the class out as `export class Status extends FieldDef { … }`. If a parent or field type is a class that extends no card or field class, make it extend `FieldDef` or `CardDef` and declare its properties with `@field`. If it is a constant or a function, name the class itself.
 
 ### `non-realm-definition`
 
@@ -220,6 +232,48 @@ export class Ticket extends CardDef {
 ```
 
 **Fix:** assign the `<template>` to a constant, with `...attributes` on its `<svg>`, and set `static icon` to the constant's name. The `satisfies` in the example is for TypeScript, which otherwise refuses `...attributes`.
+
+### `non-literal-captures`
+
+`static captures` is an object literal with one named object literal for each capture, and no spread or computed key in either. A capture's `useAsThumbnail` is `true` or `false`, because the index stores the URL of the capture that feeds the card's thumbnail. Its other settings, such as `width` or `render`, may be any JavaScript.
+
+**Allowed**
+
+```ts
+import type { CaptureSpec } from '@cardstack/base/card-api';
+
+const WIDTH = 600;
+
+export class Invoice extends CardDef {
+  static captures: Record<string, CaptureSpec> = {
+    preview: {
+      format: 'isolated',
+      width: WIDTH,
+      height: 400,
+      useAsThumbnail: true,
+    },
+  };
+}
+```
+
+**Rejected**
+
+```ts
+const CAPTURES = {
+  preview: {
+    format: 'isolated',
+    width: 600,
+    height: 400,
+    useAsThumbnail: true,
+  },
+};
+
+export class Invoice extends CardDef {
+  static captures = CAPTURES;
+}
+```
+
+**Fix:** write the captures out in the class. To share them between cards, declare them on a parent class: a card inherits its parent's captures.
 
 ## Fields
 
@@ -305,7 +359,7 @@ A field takes these options and no others:
 
 | Option          | Value                                                                    |
 | --------------- | ------------------------------------------------------------------------ |
-| `computeVia`    | A [BXL formula](formulas.md#computed-fields)                                        |
+| `computeVia`    | A [BXL formula](formulas.md#computed-fields)                             |
 | `searchable`    | `true`, a string literal or an array of string literals                  |
 | `query`         | An object literal of plain values, whose strings may hold `$this.<path>` |
 | `description`   | A string literal                                                         |

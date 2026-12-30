@@ -1,6 +1,6 @@
 {
   "name": "boxel-skills",
-  "description": "Official Boxel card-building skills. Installed alongside the boxel-cli plugin from the cardstack/boxel marketplace, or loaded from a checkout for skill authoring (claude --plugin-dir /path/to/boxel-skills).",
+  "description": "Official Boxel card-building skills, for the Boxel app's AI assistant, the Boxel MCP connector and the Boxel CLI. Installed from the cardstack/boxel marketplace, or loaded from a checkout for skill authoring (claude --plugin-dir /path/to/boxel-skills).",
   "author": {
     "name": "Cardstack",
     "url": "https://boxel.ai"

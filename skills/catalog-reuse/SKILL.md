@@ -213,6 +213,8 @@ identical either way.
   where you have a shell instead. Here `--realm` is required and repeatable, so
   the catalog realm has to be passed explicitly; your environment guidance names
   its URL.
+- **Anywhere else**, see your surface skill for the search it has; the queries
+  below are the same.
 
 Card-search tools are a different thing again: they fetch live instances to
 attach, open, or patch.
@@ -293,7 +295,8 @@ its `cardTitle` and `cardDescription`, and any other hit from those and its
 Ask for `limit: 10` per term; a need that ten best-first hits do not answer
 needs a better term, not a longer list.
 
-**Read catalog source in a run in the catalog.** A `run-realm-code` script
+**In the app, read catalog source in a run in the catalog;** elsewhere, see
+your surface skill for reading a file in another realm. A `run-realm-code` script
 reads and writes only the realm the tool's `realm` argument names
 (`boxel-environment/references/workflows-and-orchestration.md` → *Multi-Realm
 Operations*). That is the tool's argument, not the script's `realm` global,
@@ -340,9 +343,10 @@ return {
 ```
 
 **Reading budget.** Everything a read returns stays in the conversation, so a
-catalog module you read is paid for again on every later turn. Read catalog
-source in a `run-realm-code` script, never with `readRealmFile`, which returns
-the whole file and cannot slice it. Most reuse needs no source at all. What
+catalog module you read is paid for again on every later turn. In the app, read
+catalog source in a `run-realm-code` script, never with `readRealmFile`, which
+returns the whole file and cannot slice it; elsewhere, see your surface skill.
+Most reuse needs no source at all. What
 each operation needs, in the order of the Parts table:
 
 | Operation | Read |
@@ -367,6 +371,8 @@ for (let at = src.indexOf('minValue'); at >= 0; at = src.indexOf('minValue', at 
 }
 return { windows: windows.slice(0, 6) };
 ```
+
+Outside the app, see your surface skill for how to do this.
 
 Never cut from the top (`src.slice(0, 6000)`): the member sits past the cut
 and you read the file again. Take every window you need from a file in one

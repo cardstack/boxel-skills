@@ -17,28 +17,7 @@ Two warnings belong in the answer:
 
 ## Publishing a workspace
 
-The workspace's owner publishes; the assistant can't. (Where host URLs are on, the assistant can mount the workspace at a host URL instead: see *Mounting a workspace at a host URL* below.) Publishing is in Host mode, which the user opens from the mode menu (a `run-realm-code` script switches only between interact and code mode). Host mode shows the workspace as visitors will see it, so it is also where to check the site before publishing. There, **Publish Site** opens a dialog, "Where to?", with a checkbox for each place the workspace can go, and **Publish to selected domains** publishes to the ones checked:
-
-- **Your Boxel Space:** `<username>.boxel.space/<workspace>`. Dots in the username become hyphens (`first.last` → `first-last.boxel.space`), and `<workspace>` is the last part of the workspace's URL, in lower case, not its display name.
-- **Unlisted Link:** an address with a random path, for sharing with people who have the link. Until it is published, **New link** picks a different path.
-- **Custom Site Name:** a name the user claims, at `<name>.boxel.site`. The dialog says whether the name is free.
-
-Each place has its own **Unpublish**.
-
-**What a visitor sees.** At the root of the site, the workspace's index card. To put a different card at `/`, or cards at paths like `/about`, the workspace's `hostRoutingRules` map paths to cards: [`../../boxel-patterns/patterns/link-host-mode-paths/README.md`](../../boxel-patterns/patterns/link-host-mode-paths/README.md).
-
-**A published site is a copy.** It doesn't change when the workspace does. After editing, publish again: the button reads **Republish Site** once the workspace has been published.
-
-**A domain of the user's own isn't supported for publishing.** Say so, and offer a `boxel.site` name instead. Don't describe DNS steps. Where host URLs are on, a custom domain works only when the deployment has set it up for the workspace (*Mounting a workspace at a host URL* below).
-
-**What stops or spoils a publish.** The dialog warns about the first three before publishing:
-
-- **Cards that failed to index.** The dialog warns that the workspace can't be safely published. You can help: find and fix them ([`indexing-operations.md`](indexing-operations.md), "Verifying a change landed").
-- **Routing rules that point at a card that no longer exists.** Visitors to those paths get "page not found". Fix or remove the rule in the workspace's `hostRoutingRules`.
-- **Private dependencies.** A card that uses a definition or a card from a workspace visitors can't read renders with errors on the published site.
-- **Host isn't in the mode menu.** The workspace can't be published: it is itself a published copy (publish from the workspace it was copied from), or a shared system workspace.
-
-From a terminal, `npx boxel realm publish <source> <published>` and `realm unpublish` do the same.
+Answer from [`../../boxel-patterns/patterns/link-host-mode-paths/README.md`](../../boxel-patterns/patterns/link-host-mode-paths/README.md), *Publishing the workspace*: where a workspace can go, republishing, what blocks a publish, and why a domain of the user's own isn't supported. Where host URLs are on, the assistant can mount the workspace at a host URL instead: see *Mounting a workspace at a host URL* below.
 
 ## Mounting a workspace at a host URL
 

@@ -219,6 +219,31 @@ Host mode normally only applies on `*.boxel.host` (or whatever the deployment's 
 
 For end-to-end test coverage, see `packages/matrix/tests/host-mode.spec.ts` — the spec exercises the published-realm path with realm-json routes.
 
+## Publishing the workspace
+
+Answer a user's question about putting a workspace online from here, in plain words with the next step. The workspace's owner publishes; the assistant can't. (Where host URLs are on, the Boxel app's assistant can mount the workspace at a host URL instead: `boxel-environment`'s *Questions about using Boxel*.) Publishing is in Host mode, which the user opens from the mode menu. Host mode shows the workspace as visitors will see it, so it is also where to check the site before publishing. There, **Publish Site** opens a dialog, "Where to?", with a checkbox for each place the workspace can go, and **Publish to selected domains** publishes to the ones checked:
+
+- **Your Boxel Space:** `<username>.boxel.space/<workspace>`. Dots in the username become hyphens (`first.last` → `first-last.boxel.space`), and `<workspace>` is the last part of the workspace's URL, in lower case, not its display name.
+- **Unlisted Link:** an address with a random path, for sharing with people who have the link. Until it is published, **New link** picks a different path.
+- **Custom Site Name:** a name the user claims, at `<name>.boxel.site`. The dialog says whether the name is free.
+
+Each place has its own **Unpublish**.
+
+**What a visitor sees.** At the root of the site, the workspace's index card. To put a different card at `/`, or cards at paths like `/about`, the workspace's `hostRoutingRules` map paths to cards, as this pattern describes above.
+
+**A published site is a copy.** It doesn't change when the workspace does. After editing, publish again: the button reads **Republish Site** once the workspace has been published.
+
+**A domain of the user's own isn't supported for publishing.** Say so, and offer a `boxel.site` name instead. Don't describe DNS steps. Where host URLs are on, a custom domain works only when the deployment has set it up for the workspace.
+
+**What stops or spoils a publish.** The dialog warns about the first three before publishing:
+
+- **Cards that failed to index.** The dialog warns that the workspace can't be safely published. You can help: find and fix them.
+- **Routing rules that point at a card that no longer exists.** Visitors to those paths get "page not found". Fix or remove the rule in the workspace's `hostRoutingRules`.
+- **Private dependencies.** A card that uses a definition or a card from a workspace visitors can't read renders with errors on the published site.
+- **Host isn't in the mode menu.** The workspace can't be published: it is itself a published copy (publish from the workspace it was copied from), or a shared system workspace.
+
+From a terminal, `npx boxel realm publish <source> <published>` and `realm unpublish` do the same.
+
 ## See also
 
 - [`link-host-mode-dynamic-routes`](../link-host-mode-dynamic-routes/README.md) — one route for many cards: `:name` segments, card id templates, field matches, nested routes, redirects that copy values.

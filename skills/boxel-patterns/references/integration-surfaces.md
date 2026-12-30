@@ -363,7 +363,9 @@ npx boxel lint [path] --realm <url>                              Lint one remote
 npx boxel parse [path]                                           Local Glint + JSON validation
 
 # The current monorepo CLI has no `npx boxel check`; use `npx boxel file lint` / `npx boxel lint`.
-# Clean lint means `No lint issues found` or JSON messages: [].
+# Clean lint means `No lint issues found` or JSON messages: [],
+# with no "couldn't be checked as written" note (JSON definitionsNotChecked)
+# and no "checked without the modules they import" note (JSON importsNotChecked).
 
 npx boxel search --realm <url> --query '<json>' [--json]        Federated search across realms
                                                             (hits /_federated-search)
