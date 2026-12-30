@@ -22,6 +22,8 @@ Then call `capture` once:
 - `deviceScaleFactor`: 2, so small text stays readable for the redraw.
 - `clipX`, `clipY`, `clipWidth` and `clipHeight`, only for a crop: all four together, close to 4:3.
 
+`capture` refuses a crop that ends below the viewport. So for a crop, raise `viewportHeight` to at least `clipY` + `clipHeight`, up to 8192 at this scale. To find the numbers, take `realm.capture` with `fullPage` at width 1280 and read where the part sits: `realm.capture` itself takes no crop.
+
 It returns the picture's address in `captures[0].url`. Nothing is written to the workspace.
 
 ## 2. Write the prompt
@@ -76,7 +78,7 @@ When a result misses, keep the steer and add a sentence about the miss. When it 
 
 ## 3. Redraw it
 
-Ask the user before every call, retries included, and wait for a yes: each one spends their credit, and in Act mode the app runs the tool without asking. Then call `generate-thumbnail`:
+Ask the user before every call, retries included, and wait for a yes: each one spends their credit, and in Act mode the app runs the tool without asking. Say so in the question itself: "Redraw the thumbnail for <name>? This uses OpenRouter credit." Then call `generate-thumbnail`:
 
 - `prompt`: the text from step 2.
 - `sourceImageUrl`: the `captures[0].url` from step 1.
@@ -89,6 +91,11 @@ Ask the user before every call, retries included, and wait for a yes: each one s
 Leave `targetCardId` out: it links the image to the listing before anyone has looked at it. The tool returns the saved image as `imageDefIdentifier`.
 
 If the call fails, tell the user the reason it gives, and ask before trying another model. "Not whitelisted" means this Boxel server doesn't allow the address the model answers on: calling again won't help, and someone who runs the server has to allow it.
+
+Two failures need more than that:
+
+- **It took too long** ("timed out" or "did not complete within"). The model may still have made the image and charged for it. List `targetPath` first: if a new file is there, go on to step 4 with it. If not, tell the user the first call may have been charged when you ask to try again.
+- **Too little credit** ("You need a minimum of … credits to continue"). Another model is refused the same way. Stop, and tell the user to top up or change plan.
 
 ## 4. Check it, then link it
 
