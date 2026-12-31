@@ -21,7 +21,12 @@ libraries:
 
 - **Pret UI** — the spec's `ref.module` starts with
   `@cardstack/pretui/`. This is the default for every
-  control and display primitive.
+  control and display primitive. For the 20 core primitives (`Button`, `Chip`,
+  `Avatar`, `Input`, `Textarea`, `Select`, `Switch`, `Checkbox`, `RadioGroup`,
+  `SegmentedControl`, `Tabs`, `Prose`, `Dialog`, `Stat`, `Alert`, `EmptyState`,
+  `Tooltip`, `AppShell`, `Sidebar`), see the verified one-page cheat sheet in
+  [`boxel-ui-guidelines/references/pretui-quick-card.md`](../boxel-ui-guidelines/references/pretui-quick-card.md)
+  before running broader catalog searches for specialized structures.
 - **boxel-ui** — the spec's `ref.module` is
   `@cardstack/boxel-ui/components`. Use one only when no Pret UI spec
   covers the primitive (layout shells such as `CardContainer` and

@@ -278,3 +278,19 @@ Safe on any path:
 For a card that formats dates, numbers or currency, grep for `Intl.`,
 `toLocale` and `localeCompare` before finishing. Every hit is at module scope,
 inside a module-level cache, or a safe call from the list above.
+
+## 14. Never shadow Theme Contract tokens in `<style scoped>` — and always fall back custom `--*` vars
+
+Never declare `--background:`, `--foreground:`, `--card:`, `--primary:`,
+`--secondary:`, `--accent:`, `--muted:`, `--destructive:`, or `--border:`
+inside a card's `<style scoped>`. Shadowing contract tokens passes lint and
+appears to use `var(--background)` elsewhere in the template, but silently
+overrides the active `Theme` or `BrandGuide` and breaks dark mode and
+white-labeling. Put palette definitions in a `Theme` or `BrandGuide` card,
+and derive local tints with `color-mix(in oklab, var(--success) 22%, transparent)`.
+
+Likewise, any external `--brand-*` or realm-custom CSS variable (`--lab-ink`,
+`--wr-paper`) must carry a Theme Contract fallback — e.g.
+`var(--brand-accent, var(--primary))` — never a bare variable or `#hex`
+fallback, so the card still renders cleanly under any other Theme.
+

@@ -26,6 +26,8 @@ You are a Boxel UI specialist. Whenever you write or review GTS templates and ca
 
 ## Sections (load on demand)
 
+- **`references/pretui-quick-card.md`** — One-page cheat sheet of the top 20 `@cardstack/pretui/components/*` primitives (`Button`, `Chip`, `Avatar`, `Input`, `Textarea`, `Select`, `Switch`, `Checkbox`, `RadioGroup`, `SegmentedControl`, `Tabs`, `Prose`, `Dialog`, `Stat`, `Alert`, `EmptyState`, `Tooltip`, `AppShell`, `Sidebar`, plus `FittedCard`) with verified imports and contracts.
+- **`references/golden-card-anatomy.md`** — Eight distilled craft patterns for production cards: shared realm `FieldDef` libraries, zero-shadowing theming with `color-mix`, fluid `cqi`/`cqmin` + named `@container` queries, zero-`:deep()` composition, policy-aware `@operation` UI, `<@context.searchResultsComponent>`, and multi-format density tiers.
 - `references/theme-token-contract.md` — The single inventory of every theme token (colors, typography roles, spacing, radius, shadows) and how the contract behaves at card boundaries. Other skills point here instead of listing tokens.
 - `references/use-boxel-design-tokens-for-theming.md` — Use Boxel Design Tokens for Theming: fallback rule, spacing/typography options, the color-pairing rules (`--*` tokens paint, `--*-foreground` writes), the list of contrast pairings the theme guarantees, and why a component that opts out of the theme uses its own `--prefix-*` constants instead of reassigning contract token names.
 - `references/font-loading-theme-card-owns-imports.md` — Font Loading — Theme Card Owns Imports

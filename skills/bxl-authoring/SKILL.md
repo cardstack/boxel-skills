@@ -38,7 +38,10 @@ runs. Plain jq and `{ as: … }` use the call form, ``bxl(jq`…`)`` or
 and a definition can't use them (`bxl-string-form`). When you edit a card that
 does, change ``expression(fx`…`)`` and `expression('…')` to `` bxl`…` ``.
 
-The rest of this skill is the decision layer and the trap list. For the full
+The rest of this skill is the decision layer and the trap list. For the 6
+formulas that cover 90% of cards (`cardTitle` with `CardInfo.Name`, `TEXTJOIN`,
+sums/counts, `IFS`, safe division, word counts), read
+[`references/quick-cookbook.md`](references/quick-cookbook.md). For the full
 syntax surface — labels, row selectors, predicates, the Excel function matrix —
 read [bxl.boxel.site](https://bxl.boxel.site).
 
