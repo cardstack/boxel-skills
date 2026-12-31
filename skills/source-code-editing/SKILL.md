@@ -25,6 +25,19 @@ Use the `run-realm-code` tool for every source-file creation or edit in the Boxe
 - Escape backslashes (`\\`), backticks (`\``), and `${` (`\${`) when embedding `.gts` or BXL inside JS template literals.
 - End a build script with `return { show: 'Type/id' };` to display the created card.
 
+## Canonical snippets
+
+```js
+const src = await realm.fs.readText('person.gts');
+await realm.fs.replace('person.gts', oldSnippet, newSnippet);
+await realm.fs.writeText('Person/ada.json', JSON.stringify(cardJson, null, 2));
+const card = await realm.cards.get('Person/ada');
+await realm.cards.update('Person/ada', { status: 'active' }); // attributes only; atomic at script end
+const { cards, truncated } = await realm.cards.search({ filter: { on: { module: realm.current.url + 'person', name: 'Person' }, eq: { status: 'active' } }, page: { size: 100, number: 0 } });
+await realm.index.invalidate(['Person/ada.json']);
+return { show: 'Person/ada' };
+```
+
 ## API Surface & On-Demand References
 
 | Need | API | Reference |

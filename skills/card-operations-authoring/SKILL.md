@@ -69,6 +69,53 @@ credential slot is filled by the realm server, from an approval its key's
 owner gave in the secure window (§2), and the free-form proxy
 (`SendRequestViaProxyCommand`) never fills one. Never put a key in card code.
 
+## Canonical syntax card
+
+Use this exact schema — never invent a `request: {}` wrapper, never interpolate `{{params.x}}` in `url`, and never wrap programs in `bxl(jq\`...\`)`:
+
+```ts
+import {
+  actor,
+  bxl as program, // distinct from `bxl` imported from `@cardstack/bxl` for `computeVia`!
+  instance,
+  operation,
+  operations,
+  params,
+  type OperationDeclaration,
+} from '@cardstack/base/operations';
+
+// 1. Transform with server-stamped input + program (either sugar clauses OR `transformations`, never both)
+@operation static revoke = {
+  base: 'transform',
+  label: 'Revoke this holding',
+  params: { at: StringField },
+  input: program`. + { at: (TEXT(NOW(); "yyyy-mm-dd") + "T" + TEXT(NOW(); "hh:mm:ss") + "Z") }`,
+  transformations: program`
+    assert(.state != "revoked"; "Already revoked");
+    .state = "revoked";
+    .revokedAt = params("at");
+  `,
+} satisfies OperationDeclaration;
+
+// 2. External HTTP call (`url`, `path`, `query`, `headers`, `json` | `form` | `graphql`, `method`, `keyKind`, `nonGrantable`, `output`)
+@operation static sendEmail = {
+  base: 'callApi',
+  label: 'Send an email',
+  params: { id: StringField, to: StringField, subject: StringField },
+  url: 'https://api.example.com/v1/domains/{id}/send', // `{name}` path segments come from `path:`
+  path: { id: params('id') },
+  method: 'POST', // optional: defaults to GET, or POST when json/form/graphql is present
+  keyKind: 'static', // 'static' | 'oauth' | 'google-service-account'
+  headers: { authorization: 'Bearer {{apiKey}}' }, // slots: {{apiKey}}, {{userKey}}, {{apiKey:name}}
+  json: { from: instance('fromAddress'), to: params('to'), subject: params('subject') },
+  nonGrantable: true,
+  output: program`{ status: .status, body: .body }`, // optional; must return an object
+} satisfies OperationDeclaration;
+```
+
+- **Two distinct `bxl` tags:** computed fields (`computeVia`) use `import { bxl } from '@cardstack/bxl'` (spreadsheet formulas like `IF(...)`); operation `input` / `transformations` / `output` use `import { bxl as program } from '@cardstack/base/operations'` (no JS `${}` interpolation; read values via `params('k')`, `actor()`, `instance()`, `realmConfig('k')`).
+- **Invoke from a template:** `await operations(card).myOp({ ... })`; gate buttons with `@context.canInvoke('myOp', card)` (and `@context.keyReadiness('myOp', card)` for keyed `callApi`).
+
 ## References (load on demand)
 
 Read only the reference matching your step:

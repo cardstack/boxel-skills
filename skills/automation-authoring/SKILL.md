@@ -41,6 +41,35 @@ An automation is two files, plus a card type for each outside call:
 
 Write the script and the card in one `run-realm-code` call. The card's isolated view shows the schedule in words, the limits and the declared milestones, so end the script with `return { show: '<card path>' }`.
 
+## Canonical syntax card
+
+Minimal `Automation` card (`adoptsFrom: @cardstack/catalog/automation/automation`, every unused trigger field set to `null`):
+
+```json
+{
+  "data": {
+    "type": "card",
+    "attributes": {
+      "cardInfo": { "name": "Weekday digest", "summary": "Runs weekdays at 8:30 AM NY." },
+      "triggers": [{ "kind": "cron", "label": "weekday-mornings", "expression": "30 8 * * 1-5", "timeZone": "America/New_York", "untilDate": null, "untilTime": null, "count": null, "date": null, "time": null, "webhookPath": null }],
+      "operations": [{ "targetType": { "module": "../repo", "name": "Repo" }, "operation": "openIssues" }],
+      "caps": { "callApiCalls": 5, "responseBytes": 2000000, "resolveCalls": 0, "aiCredits": 0, "writes": 1, "seconds": 120, "dailyCredits": 20, "monthlyCredits": 200 },
+      "params": [{ "name": "repoPath", "value": "Repo/main" }],
+      "batchedAI": false
+    },
+    "relationships": { "script": { "links": { "self": "../scripts/weekly-digest.js" } } },
+    "meta": { "adoptsFrom": { "module": "@cardstack/catalog/automation/automation", "name": "Automation" } }
+  }
+}
+```
+
+Minimal script preamble:
+```js
+realm.progress.plan(['Fetch updates', 'Write summary']);
+const { dryRun, params, trigger, scheduledAt } = realm.current.automation;
+// Check `if (dryRun)` before any mutating external `callApi` call.
+```
+
 ## References (load on demand)
 
 - [`references/automation-card-and-triggers.md`](references/automation-card-and-triggers.md) — The `Automation` card schema, cron/one-time/webhook triggers, limits, params, and monthly caps.

@@ -142,6 +142,13 @@ do not send them to a sharing panel.
   workspace can change or remove the policy (§1), so the share holds only as
   long as they leave it.
 
+## Canonical syntax card
+
+- **Link in `realm.json`:** `"policy": "https://<realm-url>/RealmPolicy/default"` (edit with `realm.fs.replace`, not `writeText`), plus optional `"config": { "collaborators": ["@user:example.org"] }` read via `realmConfig("collaborators")`.
+- **Rule & grant fields:** `targetType: { module, name }`, optional `paths: ["blog/"]`, `grants: [{ operation, where?, paths?, snapshot? }]`.
+- **Anonymous callers:** `where: "actor() == \"anonymous\""` (requires explicit `rateLimitRequests` and, for keyed `callApi`, keys that permit anonymous use).
+- **Always verify after edit:** run `validate` on the policy card and `explain` for the target Matrix id before reporting done.
+
 ## References (load on demand)
 
 Read only the sections your policy task needs:

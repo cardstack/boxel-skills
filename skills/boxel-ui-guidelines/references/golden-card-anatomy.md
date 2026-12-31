@@ -29,7 +29,7 @@ Consume Theme Contract tokens (`--background`, `--card`, `--card-foreground`, `-
 
 ## 3. Named Container Queries + Fluid Container Units (`cqi` / `cqmin`)
 
-Design `fitted` and `embedded` views to shed secondary metadata cleanly instead of clipping:
+Design `isolated`, `fitted`, and `embedded` views around **container queries** — **never** viewport `@media (max-width: ...)` rules, because cards live inside narrow panels, grids, and embeds regardless of browser window width. Shed secondary metadata cleanly instead of clipping:
 
 ```css
 .fit {

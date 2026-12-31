@@ -27,6 +27,23 @@ on the right page, says what the key is for, and gives nothing back but
 whether the window opened. The window signs in on its own, stores the key
 sealed on the realm server, and closes when the user is done.
 
+## Canonical syntax card
+
+- **Credential slots in `@operation` (`base: 'callApi'`):** write `{{apiKey}}` (workspace-shared key), `{{userKey}}` (caller's personal key), or `{{apiKey:name}}` inside `headers`, `query`, `path`, `json`, or `form`, with optional `keyKind: 'static' | 'oauth' | 'google-service-account'`.
+- **Pre-check readiness in a card:** `@context.keyReadiness('opName', @model)` → `'ready' | 'needs-connect' | 'needs-approval' | 'needs-reapproval' | 'needs-admin' | 'needs-sign-in' | 'credential-rejected' | 'rate-limited' | 'over-budget' | undefined`.
+- **Open the secure window on click** (one button for the blocked operation; the window approves all operations on the card together):
+
+```ts
+import OpenSecureWindowTool from '@cardstack/boxel-host/tools/open-secure-window';
+
+await new OpenSecureWindowTool(toolContext).execute({
+  mode: 'approve', // 'enter-key' | 'replace-key' | 'share-key' | 'swap-key' | 'connect' | 'approve' | 'review-changes'
+  cardId: this.args.model.id,
+  operation: 'forecast',
+  reason: 'Weather Station needs your forecast service key',
+});
+```
+
 ## References (load on demand)
 
 - [`references/secure-window-and-cards.md`](references/secure-window-and-cards.md) — `open-secure-window` modes (`enter-key`, `replace-key`, `share-key`, `swap-key`, `connect`, `approve`, `review-changes`), invoking from a card via `@context.toolContext`, and blocked-popup handling.
