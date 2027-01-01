@@ -44,7 +44,12 @@ that kind.** Everything below is that one idea, made operational.
    it needs replacing.
 
 Reading design or pattern references is not a substitute for searching: they
-tell you how to build well, not whether to build at all.
+tell you how to build well, not whether to build at all. Once you know what
+exists in the catalog and workspace, use
+[`ontology-and-domain-modeling.md`](../boxel/references/ontology-and-domain-modeling.md)
+to decide whether to **reuse directly**, **specialize (`extends`)**, **compose
+(`linksTo` / `contains`)**, **push down a shared `FieldDef`**, or **edit a
+component only**.
 
 ## Required workflow
 

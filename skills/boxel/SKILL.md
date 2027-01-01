@@ -41,10 +41,15 @@ You are generating idiomatic Boxel: **Card Definitions** in `.gts` (Glimmer Type
 
 ## 🧠 Decision Trees
 
-**Data shape**
+**Data shape & Ontology** (full 5-gate law: [`references/ontology-and-domain-modeling.md`](references/ontology-and-domain-modeling.md))
 
 ```
-Needs own identity / referenced from multiple places? → CardDef + linksTo
+UI/layout tweak with no new persistent data?         → Edit/extract a Glimmer Component ONLY (zero schema churn)
+Permanent specialization of existing CardDef/FieldDef?→ class Child extends Parent (never copy-paste; never for temporary states!)
+Temporary lifecycle state (Draft→Paid, Open→Resolved)?→ enumField + @operation transitions (Phase, never extends)
+Relationship with its own timestamps/terms/ops?      → Relator CardDef linking both sides (e.g. Holding, Enrollment)
+Value/unit/cluster repeated across ≥2 cards?         → Base or realm-shared FieldDef + contains (push down!)
+Needs own identity / referenced from multiple places? → CardDef + linksTo (never shadow with fooName beside linksTo(Foo)!)
 URL pointing at a card or realm file?                → linksTo / linksToMany — never StringField/UrlField (Rule 16)
 Fixed set of values (status, priority)?              → enumField(StringField, { options: [{ value, label }, …] }); exported → markDefinition(enumField(…)) (see references/enumerations.md)
 Computed from the card's other fields?               → computeVia: bxl`…`, a BXL formula — never a JavaScript function (see bxl-authoring/references/quick-cookbook.md)
@@ -100,6 +105,7 @@ Read a reference when its topic comes up — and batch: when several references 
 Core syntax and patterns (load when topic comes up):
 
 - `references/core-concept.md` — CardDef vs FieldDef, formats, inherited fields, CardInfo.
+- **`references/ontology-and-domain-modeling.md`** — **5-Gate Ontological Decision Law (OntoClean · UFO · DDD → BoxelIR):** when to Reuse, Specialize (`extends`), Compose (`linksTo`/`contains`), Push Down (`FieldDef`), model a Relator vs. Phase vs. Role, or make a Component-Only edit with zero schema churn.
 - `references/default-index-card.md` — The card at a workspace's root (`index.json`): what the default `Workspace` adoption gives you (Home / Library / Activity / Cmd+K), the fields worth setting, `entryPoints` as the supported way to pin a card to the root, and what changes for workspaces still on `CardsGrid`.
 - `references/quick-reference.md` — Core imports, UI components, helpers, icons, file types.
 - `references/common-imports.md` — Common `.gts` imports and the import preflight for `fn`, task handlers, `on`, `concat`, `get`, helpers, formatters, tasks, and host commands. Load before generating or reviewing non-trivial templates.
