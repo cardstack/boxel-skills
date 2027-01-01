@@ -2,6 +2,15 @@
 
 Use `@cardstack/pretui/components/*` as the default for controls, status indicators, and layout chrome. Every component below is layered CSS, Theme Contract compliant (light + dark), and passes `...attributes` onto its root element.
 
+> **Always use named imports — NEVER default imports:**
+> ```ts
+> // ✓ Correct
+> import { Button } from '@cardstack/pretui/components/button';
+> import { Chip } from '@cardstack/pretui/components/chip';
+> // ✗ WRONG — Pret UI modules have NO default export; this compiles but renders a blank card!
+> // import Chip from '@cardstack/pretui/components/chip';
+> ```
+
 For specialized structures or components not listed here (charts, data grids, calendars, kanban, filter sets), run the catalog component Spec search in [`boxel-ui-component-discovery`](../../boxel-ui-component-discovery/SKILL.md).
 
 ## Core Controls & Inputs
