@@ -46,6 +46,7 @@ Use this for the theme artifact itself. Use `boxel-design` when the task is prim
    - Preserve rich theme structure. Do not flatten `BrandGuide` or `StyleReference` into raw `cssVariables`, and never build on the bare `Theme` card: `StructuredTheme` is the minimum, `BrandGuide` when custom variables outside the contract are needed.
    - Include `attributes.cardInfo` for name, summary, thumbnail, and notes.
    - Omit `relationships["cardInfo.theme"]` on Theme cards themselves.
+   - **Linking a Theme onto a consuming card instance JSON:** always include `"cardInfo": { "name": null, "notes": null, "summary": null }` (or real strings) inside `attributes` alongside `"relationships": { "cardInfo.theme": { "links": { "self": "<theme URL or relative path>" } } }`. Omitting `attributes.cardInfo` prevents the nested `cardInfo.theme` relationship from hydrating on read.
    - Do not write `cssImports`; it is derived from the font fields (`boxel-ui-guidelines/references/font-loading-theme-card-owns-imports.md`).
    - Never nest `@media` blocks inside `cssVariables` — the theme parser silently skips those declarations. Dark-mode values belong in `darkModeVariables`.
    - Use absolute URLs for cross-realm theme links unless a relative path has been verified.

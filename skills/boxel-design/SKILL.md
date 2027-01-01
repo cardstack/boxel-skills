@@ -7,7 +7,21 @@ boxel:
 
 # boxel-design
 
-Visual decisions for Boxel cards.
+Visual decisions and **Design Appropriateness** for Boxel cards.
+
+## The Two-Stage Governing Style Contract (Mandatory for User-Facing Cards)
+
+Sterile token-only code generation makes an **Annual Shareholder Meeting** and a **Softball League After-Party** look like the exact same gray SaaS form. Hardcoding colors/fonts in `.gts` breaks white-labeling and dark mode. Boxel solves both with one two-stage contract:
+
+1. **Stage 1 — Governing Style Artifact (`DetailedStyleReference` or `BrandGuide`):**
+   - Pick the **Surface Mode** (`Operate`, `Read`, `Persuade`, or `Experience` — see [`references/surface-modes-and-refinement.md`](references/surface-modes-and-refinement.md)) from what the user came to do on this card.
+   - Link an existing workspace/catalog `BrandGuide` or `DetailedStyleReference`, or author one first (via [`boxel-theme-development`](../boxel-theme-development/SKILL.md)) that captures **both** the machine contract (`rootVariables`, `darkModeVariables`, Google Fonts `typography`, `--radius`) **and** the design intent (`styleName`, `visualDNA`, `geometricLanguage`, `compositionRules`, `materialVocabulary`, `contentVoice`).
+   - Run the Anti-Rut check (reject both the boring SaaS default and the reflexive oatmeal+serif "tasteful AI" opposite unless earned).
+2. **Stage 2 — Style-Informed `.gts` Code Generation:**
+   - Every generated card receives that governing `DetailedStyleReference` / `BrandGuide` and MUST do **both**:
+     1. **Consume only Theme Contract CSS vars (`var(--*)`, `color-mix(...)`, `var(--font-*)`, `var(--radius)`)** — zero hardcoded `#hex`, zero token shadowing, full Light & Dark survival.
+     2. **Generate UI composition strictly in line with that style's intent** — matching its Surface Mode, typographic scale drama, border/divider geometry, spatial rhythm, Pret UI interactive controls, and one domain-earned visual signature.
+   - Run [`references/craft-floor-and-anti-slop.md`](references/craft-floor-and-anti-slop.md) ("The Motivated Move") before shipping.
 
 ## The actual process lives in `boxel/references/design-playbook.md`
 
@@ -172,6 +186,8 @@ Choose the governing style source before stage 1:
 
 ## References this skill still owns
 
+- [`references/surface-modes-and-refinement.md`](references/surface-modes-and-refinement.md) — **Read first:** the four Surface Modes (`Operate`, `Read`, `Persuade`, `Experience`) defining how far style reaches, the anti-rut check, Skeleton/Squint tests, Working Memory `≤ 4` rule, and scoped `Bolder` / `Quieter` / `Delight` refinement registers.
+- [`references/craft-floor-and-anti-slop.md`](references/craft-floor-and-anti-slop.md) — **Read before any UI edit:** The Motivated Move rule, the 8 LLM UI Smells to refuse (eyebrows, context leakage, perpetual telemetry, purple/aurora monoculture, card inception, emojis, marketing fluff, second-order "tasteful AI" trap), and typography/contrast mechanics.
 - [`references/critical-rules.md`](references/critical-rules.md) — anti-LLM-cliché checklist ("Rounded Rectangle Syndrome", "Center-All Disease", "Card Grid Autopilot", etc.) + first-shot designs are clickable (the cheap ways to wire a control: a linked card, the host's `viewCard` side stack and edit view, a tracked filter; the main action as an `@operation` or a link) + image-URL field-routing rule + design-excellence mindset. Read alongside design-playbook stage 1 to sharpen the internal taste-maker.
 - [`references/asset-selection-guidelines.md`](references/asset-selection-guidelines.md) — concrete image-handling guidance: priority order for asset integration, format choices, fit semantics. Useful regardless of process. Images for a build's sample instances: [`sample-images.md`](../boxel-file-def/references/sample-images.md).
 - [`references/layout-vocabulary.md`](references/layout-vocabulary.md) — eight named layout moves, what each is for and not for, and how each is built in a card. Decide the sections first; zero moves is a valid answer.

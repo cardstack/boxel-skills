@@ -119,11 +119,11 @@ try {
 | `precondition-unverifiable`| A conditional write the realm could not decide                |
 | `payload-too-large`        | Over the realm's ceiling for a card or file                   |
 | `wrong-entry-point`        | Reached the operation core with a `query`, or sent a `callApi` in a read-only (`QUERY`) batch |
-| `binding-not-approved`     | A `callApi` carrying a credential slot that no approval fills for this caller in this realm (never approved, or its key or grant was removed) — nothing was sent. The key's owner approves it in the secure window ([`api-keys`](../api-keys/SKILL.md)) |
+| `binding-not-approved`     | A `callApi` carrying a credential slot that no approval fills for this caller in this realm (never approved, or its key or grant was removed) — nothing was sent. The key's owner approves it in the secure window ([`api-keys`](../../api-keys/SKILL.md)) |
 | `share-suspended`          | A slot filled from a workspace's share that is suspended (its owner lost write access, a writer suspended it, or its key was deleted) — nothing was sent; a direct writer resumes it or swaps a key in |
 | `binding-needs-reapproval` | The operation sends something other than what was approved for a slot — nothing is sent until its key's owner reviews the change in the secure window |
 | `interactive-use-not-approved` | A slotted `callApi` invoked from a card, the assistant or the CLI whose approval is for automations only — nothing was sent. The key's owner can allow it in the secure window's `approve` mode, under **On a schedule and when the card is opened** |
-| `credential-rejected`      | The key a `callApi` slot sends can't be used. Either the service rejected it (it answered 401), after which calls with that key to that service aren't sent except a periodic retry; or a key that mints its tokens couldn't get one, and nothing was sent: an OAuth connection or a Google service account (see the Google recipe above), and `err.meta.reason` says why (`rejected`: the key's owner reconnects or replaces it; `needs-admin`: the OAuth client needs its administrator; `unavailable`: try later). Stop polling; see [`api-keys`](../api-keys/SKILL.md) |
+| `credential-rejected`      | The key a `callApi` slot sends can't be used. Either the service rejected it (it answered 401), after which calls with that key to that service aren't sent except a periodic retry; or a key that mints its tokens couldn't get one, and nothing was sent: an OAuth connection or a Google service account (see the Google recipe above), and `err.meta.reason` says why (`rejected`: the key's owner reconnects or replaces it; `needs-admin`: the OAuth client needs its administrator; `unavailable`: try later). Stop polling; see [`api-keys`](../../api-keys/SKILL.md) |
 | `not-during-render`        | A `callApi` invoked while a card renders — nothing was sent   |
 | `guard-refused`            | The realm server refused the `callApi`'s destination: not https, a private address, a request outside its declared destination, or a token endpoint such as Google's, which only the platform calls, so nothing was sent; or a redirect hop that was refused or one too many (the request had already reached the vendor) |
 | `upstream-timeout`         | The outside service did not answer in time                    |
@@ -192,7 +192,7 @@ use, its 405, its 412 for a conditional write whose version moved, its 415.
 A predicate that throws is hidden from such a caller behind that 404; the
 policy's author finds it by explaining the decision, which answers
 `predicate-threw` (see
-[`realm-policy-authoring`](../realm-policy-authoring/SKILL.md)), or as a
+[`realm-policy-authoring`](../../realm-policy-authoring/SKILL.md)), or as a
 caller who may read the realm, who gets the 500.
 
 **Timing is not concealed.** A target that isn't there is refused before any
@@ -216,7 +216,7 @@ type by URL or registered prefix.
 **A card+json error body carries a status and a title, and no `code`.** Over
 those routes the status is the whole answer.
 
-[`realm-policy-authoring`](../realm-policy-authoring/SKILL.md) §13 states the
+[`realm-policy-authoring`](../../realm-policy-authoring/SKILL.md) §13 states the
 same refusals from the policy author's side.
 
 ## 6. Access posture
@@ -234,7 +234,7 @@ realm; writes, for one who may read it.
 **A policy only widens.** It admits callers the permissions declined, one
 operation and card type at a time, and never narrows what the permissions
 allow. Writing one is
-[`realm-policy-authoring`](../realm-policy-authoring/SKILL.md).
+[`realm-policy-authoring`](../../realm-policy-authoring/SKILL.md).
 
 **A caller who isn't signed in is admitted only by a grant that opts in.** For
 such a caller `actor()` is `"anonymous"`, and a grant whose `where` names it
@@ -243,7 +243,7 @@ query), admits a visitor, rate-limited and blockable by the grant's own
 `rateLimitRequests`, `rateLimitWindowSeconds` and `blocklist`. An anonymous
 write is made as the user the grant's `actingUser` expression names. Every
 other grant admits signed-in callers alone
-([`realm-policy-authoring`](../realm-policy-authoring/SKILL.md) §12).
+([`realm-policy-authoring`](../../realm-policy-authoring/SKILL.md) §12).
 
 **A write's predicate is judged under the write lock, against the state before
 the write.** The card the grant reads is the one the write changes, as it

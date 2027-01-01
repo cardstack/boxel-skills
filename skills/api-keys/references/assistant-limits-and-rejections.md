@@ -57,10 +57,10 @@ the window's `approve` mode. So:
 Once the user has approved for automations only, tell them an automation's
 runs can now send the key, and that nothing runs until a direct writer of the
 workspace switches the automation on, rather than retrying from the card. See
-[`card-operations-authoring`](../card-operations-authoring/SKILL.md) §2 for
-slotted operations, [`api-integrations`](../api-integrations/SKILL.md) for a
+[`card-operations-authoring`](../../card-operations-authoring/SKILL.md) §2 for
+slotted operations, [`api-integrations`](../../api-integrations/SKILL.md) for a
 card an automation fills, and
-[`automation-authoring`](../automation-authoring/SKILL.md) for writing the
+[`automation-authoring`](../../automation-authoring/SKILL.md) for writing the
 automation that schedules the calls.
 
 An automation that someone else switched on can wait on the user. When the

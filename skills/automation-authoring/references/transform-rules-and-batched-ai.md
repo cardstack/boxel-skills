@@ -2,7 +2,7 @@
 
 ## Reshaping data
 
-Filter, group, sum, sort or pick fields across a list of more than a few dozen items the run holds (a service's response, a JSON file, the cards a search found) with `realm.transform(input, program, { params })`, not a JavaScript loop; picking a field from a handful of items is a plain `map` in the script. Transform a whole array in one call, never one call per item. The program is BXL, jq with the Excel functions, and runs in a worker beside the script at full JavaScript speed, while the script's own loops run in an interpreter many times slower. Both spend the run's `seconds`: a program's time counts toward the run's time limit. Before the first program, read the `realm.transform` section of [`source-code-editing`](../source-code-editing/SKILL.md): it has the spelling, what a program may not do, and the limits on each call.
+Filter, group, sum, sort or pick fields across a list of more than a few dozen items the run holds (a service's response, a JSON file, the cards a search found) with `realm.transform(input, program, { params })`, not a JavaScript loop; picking a field from a handful of items is a plain `map` in the script. Transform a whole array in one call, never one call per item. The program is BXL, jq with the Excel functions, and runs in a worker beside the script at full JavaScript speed, while the script's own loops run in an interpreter many times slower. Both spend the run's `seconds`: a program's time counts toward the run's time limit. Before the first program, read the `realm.transform` section of [`source-code-editing`](../../source-code-editing/SKILL.md): it has the spelling, what a program may not do, and the limits on each call.
 
 ```js
 realm.progress.plan(["Total paid orders"]);

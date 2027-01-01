@@ -26,12 +26,12 @@ the service only issues API keys. The card can't tell which fills its slot and
 doesn't need to, unless only one of them works for the service: then declare
 it with `keyKind` (`'oauth'` or `'static'`), and only a key of that kind can
 be approved for the slot; see
-[`card-operations-authoring`](../card-operations-authoring/SKILL.md).
+[`card-operations-authoring`](../../card-operations-authoring/SKILL.md).
 
 **What a slot looks like** for a connection is no different from a pasted
 key: a `{{userKey}}` slot where the service expects its token. Whether to
 write a slotted operation at all is governed by
-[`card-operations-authoring`](../card-operations-authoring/SKILL.md) §2 and
+[`card-operations-authoring`](../../card-operations-authoring/SKILL.md) §2 and
 [What a stored key does](#what-a-stored-key-does): a slotted operation is
 sent from an automation's run, and from a card, the
 assistant or the CLI only when it is approved for interactive use. A
@@ -118,7 +118,7 @@ token. On a boxel-cli profile signed in with OAuth, each `boxel keys`
 command asks the user to sign in in the browser and runs only in their own
 terminal, never from yours. Who runs which command, and the browser sign-in
 these need, are in
-[`card-operations-authoring`](../card-operations-authoring/SKILL.md) §2:
+[`card-operations-authoring`](../../card-operations-authoring/SKILL.md) §2:
 
 ```bash
 # Add the app you registered with the service, then share it in

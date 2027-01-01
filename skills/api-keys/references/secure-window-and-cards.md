@@ -111,7 +111,7 @@ export class WeatherStation extends CardDef {
   `client_credentials` takes the setting; a sign-in app and a connection are
   each person's own sign-in and never serve visitors. Where visitors can use
   it is the workspace policy's to say. A
-  card for visitors is in [`api-integrations`](../api-integrations/SKILL.md)
+  card for visitors is in [`api-integrations`](../../api-integrations/SKILL.md)
   §2: tell the key's owner to allow anonymous use on the key.
 - To share a key into a workspace, pass `mode: 'share-key'` and `realm`. The
   window offers no choice about visitors; it reflects the workspace's policy.
@@ -127,7 +127,7 @@ export class WeatherStation extends CardDef {
   will use the key, on the key owner's quota and bill, and that the key must
   allow it. Tell by the workspace's `realm.json` `policy` card: a grant whose
   `where` is `actor() == "anonymous"` on a `callApi` operation whose every
-  credential slot is `{{apiKey}}` ([`api-integrations`](../api-integrations/SKILL.md) §2).
+  credential slot is `{{apiKey}}` ([`api-integrations`](../../api-integrations/SKILL.md) §2).
 - The other way round, a policy saved after keys were shared, asks first.
   Writing such a grant into a workspace's policy, where shared keys are
   approved for the operation it opens, makes Boxel show the person a list of
@@ -137,7 +137,7 @@ export class WeatherStation extends CardDef {
   or decline. Say so in your reply. If they choose
   **Don't save**, report that the policy wasn't saved; writing it again when
   they ask asks them again
-  ([`realm-policy-authoring`](../realm-policy-authoring/SKILL.md) §12).
+  ([`realm-policy-authoring`](../../realm-policy-authoring/SKILL.md) §12).
 - To replace the key an operation sends, pass `mode: 'replace-key'` with the
   same `cardId` and `operation` (see the last section).
 - To have the user sign in at the service instead of pasting a key, pass

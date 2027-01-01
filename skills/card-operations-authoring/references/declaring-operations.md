@@ -169,7 +169,7 @@ let { status, issues } = await operations(repo).openIssues({ label: 'bug' });
 | `form`     | A form body, `{ name: value }`, sent as `application/x-www-form-urlencoded`, for an API that takes only that (Twilio, Stripe). See below |
 | `method`   | `GET`, `POST`, `PUT`, `PATCH` or `DELETE`. Absent: `GET`, or `POST` when there is a body |
 | `perInstance` | Optional. `true` when each card needs its own approval (one webhook URL per channel card). Approved from the card (`cardId`), never the type; `keyReadiness` on the type answers `undefined` |
-| `keyKind`  | Optional. The kind of key the slots take: `'static'` (a key or token pasted as it is), `'google-service-account'` (a Google service account's key file, from which Boxel mints Google access tokens) or `'oauth'` (an account connected through a sign-in app), for every slot or by slot name (`{ token: 'oauth' }`; an unnamed slot is `userKey` or `apiKey`). Only a key of that kind is approved for the slot, and the secure window asks for that kind when the user adds one. Absent, any kind may be approved — see [`api-integrations`](../api-integrations/SKILL.md) |
+| `keyKind`  | Optional. The kind of key the slots take: `'static'` (a key or token pasted as it is), `'google-service-account'` (a Google service account's key file, from which Boxel mints Google access tokens) or `'oauth'` (an account connected through a sign-in app), for every slot or by slot name (`{ token: 'oauth' }`; an unnamed slot is `userKey` or `apiKey`). Only a key of that kind is approved for the slot, and the secure window asks for that kind when the user adds one. Absent, any kind may be approved — see [`api-integrations`](../../api-integrations/SKILL.md) |
 | `output`   | Optional. Maps the response, `{status, headers, body}`, to the object the caller gets back — an object, never a list or a bare value |
 
 A request carries one body: `json`, `graphql` or `form`. The body's content
@@ -254,7 +254,7 @@ user's key, `{{apiKey}}` for one the realm holds, `{{apiKey:name}}` for a named
 one, `|basic` for the HTTP Basic form — written inside a header, query, `path`,
 JSON body or form value string. A slot is filled only from an **approval**: the key's
 owner approves the operation, in this realm, in Boxel's secure window (every
-operation on the card at once; see [`api-keys`](../api-keys/SKILL.md)), naming
+operation on the card at once; see [`api-keys`](../../api-keys/SKILL.md)), naming
 which of their keys fills it. Until then the operation is refused
 `binding-not-approved` and nothing is sent. The approval also says where the
 operation runs: **On a schedule only**, or **On a schedule and when the card is opened** (where the window opened in the browser starts), which lets a card, the AI assistant or the CLI invoke it
@@ -262,20 +262,20 @@ too, within the key's limits. Approved for automations only, an invocation
 from a card, the assistant or the CLI is refused
 `interactive-use-not-approved`. An automation is an Automation card whose
 script the realm server runs on the card's schedule, as the person who
-switched it on ([`automation-authoring`](../automation-authoring/SKILL.md));
+switched it on ([`automation-authoring`](../../automation-authoring/SKILL.md));
 the card that declares the operation declares no schedule. A card that
 calls the operation itself is a live card, and any card the user opens, from
 any realm, can invoke an operation approved for interactive use and read the
 response, since card code is not sandboxed per realm origin. So private data
 takes the automation shape: the card renders fields an automation writes.
-[`api-integrations`](../api-integrations/SKILL.md) §2 shows both shapes. An
+[`api-integrations`](../../api-integrations/SKILL.md) §2 shows both shapes. An
 operation with no slot works without any approval. The slot rules lowering
 enforces are in §4.
 
 **A user keeps their own keys in Boxel's secure window or the Boxel CLI,
 never in a card.** Not in a field, a card's source, `realm.json` or the chat.
 In the app, a card or the assistant opens the secure window with the
-`open-secure-window` tool ([`api-keys`](../api-keys/SKILL.md)). A key belongs to the user,
+`open-secure-window` tool ([`api-keys`](../../api-keys/SKILL.md)). A key belongs to the user,
 not to a realm. The realm server stores it sealed and never hands the value
 back; `replace` swaps in a new value. A share puts a reference to one of the
 user's keys into a realm they write to:
@@ -332,7 +332,7 @@ a command line.
   with `--key-file <path>` for a file the user names. The other commands you
   can run on a profile signed in with Matrix.
 - In the app, open the secure window with the `open-secure-window` tool
-  ([`api-keys`](../api-keys/SKILL.md)); the user types the value there.
+  ([`api-keys`](../../api-keys/SKILL.md)); the user types the value there.
 
 **A Google service account is a key whose token is what gets sent.** The
 slot rules above apply unchanged: an operation carrying a slot is sent only
@@ -466,7 +466,7 @@ marker to nothing.
 A `realmConfig` value is set in `realm.json`'s `config`. From a boxel-cli
 profile signed in with OAuth the realm refuses that change: write out the
 `config` entries and ask the user to set them in the Boxel app, as
-[`realm-policy-authoring`](../realm-policy-authoring/SKILL.md) §1 ("From a
+[`realm-policy-authoring`](../../realm-policy-authoring/SKILL.md) §1 ("From a
 boxel-cli profile signed in with OAuth") describes.
 
 ### The sugar clauses
@@ -778,7 +778,7 @@ withheld.
 It is a claim about what a format draws, not a mechanism. An edit that starts
 drawing a linked card in a format left shareable falsifies it silently — the
 realm's policy reach warnings are what notice (see
-[`realm-policy-authoring`](../realm-policy-authoring/SKILL.md) §9).
+[`realm-policy-authoring`](../../realm-policy-authoring/SKILL.md) §9).
 
 **A declaration applies uniformly.** The same request answers a realm writer
 and a caller a policy grant admitted with the same document: `links` and `html`

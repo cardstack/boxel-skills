@@ -250,7 +250,7 @@ searches the request's. A realm's own `_search` searches that realm alone.
 **`query` is not a saved search's name.** It is reserved: `@operation` refuses
 it, and lowering records `reserved-name`. A grant on `query` is the grant for
 ad-hoc searches — see
-[`realm-policy-authoring`](../realm-policy-authoring/SKILL.md) §7.
+[`realm-policy-authoring`](../../realm-policy-authoring/SKILL.md) §7.
 
 | Request                                                              | Answer                      |
 | -------------------------------------------------------------------- | --------------------------- |
@@ -495,7 +495,7 @@ the target; a card target answers `false`, as invoking the query on a card is
 refused. A caller who may read the realm is told `true`. A signed-in caller who
 may not is judged as the search that runs the query judges them: `true` where
 the realm's policy holds a grant on it for that type that compiles to a search
-filter (see [`realm-policy-authoring`](../realm-policy-authoring/SKILL.md) §7),
+filter (see [`realm-policy-authoring`](../../realm-policy-authoring/SKILL.md) §7),
 otherwise `false`. That `true` says the search will run, not that it will match
 anything: a caller the filter matches no rows for is told `true` and sees an
 empty list. A request that authenticated nobody, from a caller who may not

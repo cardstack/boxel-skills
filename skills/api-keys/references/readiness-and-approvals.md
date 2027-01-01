@@ -47,7 +47,7 @@ answers `ready` and the card calls the operation. A card an automation fills
 renders what the automation writes and offers setup as an action that is
 always there rather than one gated on readiness; a live card calls the
 operation on `ready`. Which to build, and why private data takes the
-automation, is in [`api-integrations`](../api-integrations/SKILL.md) §2 and
+automation, is in [`api-integrations`](../../api-integrations/SKILL.md) §2 and
 §4.
 
 **`undefined` is never "not ready".** It is the answer while the realm is
@@ -187,7 +187,7 @@ or another workspace's, even another card calling the same service.
   opens the card can make these calls; where the key doesn't allow them, it
   notes that people who aren't signed in are asked to sign in. Card
   code is not sandboxed per realm origin, which is why the window warns:
-  [`api-integrations`](../api-integrations/SKILL.md) §2 has the whole of it.
+  [`api-integrations`](../../api-integrations/SKILL.md) §2 has the whole of it.
 - **`review-changes`** is the same flow with only the operations whose request
   changed since they were approved, each showing what changed, field by field.
   Changing an operation's `label` or `output` changes nothing that needs
@@ -195,12 +195,12 @@ or another workspace's, even another card calling the same service.
 - The user can also approve a key for a card ahead of time, from the key's
   page in the window (**Use with a card…**), or from a terminal with
   `boxel keys approve` (see
-  [`api-integrations`](../api-integrations/SKILL.md) §8), which confirms a
+  [`api-integrations`](../../api-integrations/SKILL.md) §8), which confirms a
   key's first send to a host in this window too.
 - **From a terminal, `boxel keys approve <name>` names what fills the slot:**
   one of the user's keys by its name for a `{{userKey}}` slot, and their
   share in the workspace by the share's **label** for an `{{apiKey}}` or
-  `{{apiKey:name}}` slot. [`api-integrations`](../api-integrations/SKILL.md)
+  `{{apiKey:name}}` slot. [`api-integrations`](../../api-integrations/SKILL.md)
   §8 has the whole of it.
 
 ## Approving a workspace's waiting automations
@@ -257,4 +257,4 @@ secure window groups requests from automations that make the same calls, so
 one approval covers all of them. From a terminal, `boxel automations changes
 --realm <url>` prints the lines and the code, and `boxel automations approve
 --realm <url>` opens the page once for all of them
-([`api-integrations`](../api-integrations/SKILL.md) §8).
+([`api-integrations`](../../api-integrations/SKILL.md) §8).

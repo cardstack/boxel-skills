@@ -86,7 +86,7 @@ Specific/detailed request                        → skip the sprint, implement 
 
 1. **Architecture** — 1 primary CardDef (max 3 for navigation), 3–5 supporting FieldDefs, relationship map, and the file layout: one module per CardDef, plus a module for each shared FieldDef, large format component, and helper set that is shared or runs to a few hundred lines (see `references/module-structure.md`).
 2. **Distinction** — Unique angle, 2–3 clever fields, smart computations, interaction hooks.
-3. **Design** — Mood, theme tokens, typography, one visual signature. (Consult `boxel-design`.)
+3. **Design** — Pick the Surface Mode (`Operate` / `Read` / `Persuade` / `Experience`) and link or author a governing `DetailedStyleReference` / `BrandGuide` first so generated `.gts` honors **both** Theme Contract CSS vars and the style's `visualDNA`/`compositionRules`. (Consult `boxel-design` + `boxel-design/references/craft-floor-and-anti-slop.md`.)
 4. **Scenario** — 3–4 personas, believable org, specific data, pain point, success metric.
 
 Then emit code. Success order: **Runnable → Correct → Attractive → Evolvable.**
