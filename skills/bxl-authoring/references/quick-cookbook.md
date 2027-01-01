@@ -73,6 +73,11 @@ import { bxl, jq } from '@cardstack/bxl';
 });
 ```
 
+## Common BXL Syntax Traps (Do Not Write)
+
+- **Logical operators:** In formula `` bxl`…` ``, use `AND(a, b)`, `OR(a, b)`, `NOT(a)` — **never** JS `&&`, `||`, or spaced `| |` (the BXL parser rejects `&` and `| |`). Inside `bxl(jq\`…\`)`, use `and`, `or`, `not`.
+- **Argument separators:** Use commas inside formula calls (`IF(cond, a, b)`), and keep `IFS(...)` concise (≤ 6 condition/value pairs; for larger maps, use `bxl(jq\`…\`)`).
+
 ## When NOT to Use `computeVia`
 
 - **Current time (`TODAY()`, `NOW()`) or current user (`@User`)**: banned in the `derive` profile because indexed values would go stale. Compute "3 days ago" or "is overdue" in a component getter instead.

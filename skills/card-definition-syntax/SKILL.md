@@ -119,6 +119,15 @@ export class Invoice extends CardDef {
 }
 ```
 
+### Exact Platform Import Paths (Prevent Compile 404s & Blank Renders)
+
+- **Base field modules (default exports, exact slugs):** `@cardstack/base/string`, `@cardstack/base/number`, `@cardstack/base/boolean`, `@cardstack/base/date`, `@cardstack/base/datetime` (**no hyphen** — never `date-time`), `@cardstack/base/markdown`, `@cardstack/base/url`, `@cardstack/base/email`, `@cardstack/base/phone-number`, `@cardstack/base/currency`, `@cardstack/base/percentage` — never append `-field` (not `string-field` or `number-field`).
+- **`enumField`:** default export — `import enumField from '@cardstack/base/enum'`, called as `enumField(StringField, { options: ['a', 'b'] })`.
+- **Icons (`@cardstack/boxel-icons`):** per-icon subpath default import (`import TrophyIcon from '@cardstack/boxel-icons/trophy'`) — **never** barrel-import `from '@cardstack/boxel-icons'`.
+- **Pret UI (`@cardstack/pretui/components/*`):** **named** import (`import { Chip } from '@cardstack/pretui/components/chip'`) — never default-import (compiles 200 OK but renders blank).
+
+**Always use thunk form `linksTo(() => Target)` / `linksToMany(() => Target)` on mutually linked or self-referencing cards.** Static TypeScript does not catch eager ESM cycles (`linksTo(Target)`), but live `boxel_index` fails at runtime with an undefined class error when modules evaluate in a cycle.
+
 ## Computed value: formula, getter or template?
 
 - If it is searched, sorted, filtered, or read by another field or card, write a `computeVia` formula in BXL. [`bxl-authoring`](../bxl-authoring/SKILL.md) covers writing one.
