@@ -9,7 +9,7 @@ validated: source-proven
 **Sibling pattern:** [`integrate-capture-card-format`](../integrate-capture-card-format/README.md) — for *actual captures* of rendered cards (Puppeteer-driven settled PNG capture). Use that when the user wants a real picture of how the card looks; use **this** pattern when the user wants an AI-designed icon or stylised representation. Most catalog-style "card hero image" flows want this one; doc/audit/Open-Graph flows want the capture one.
 
 **When to use:**
-- **Catalog listing thumbnails** — the canonical case. `listing-create.ts` calls this command with a prompt like *"Create a square thumbnail for X. Top 70%: large flat icon. Bottom 30%: name in bold uppercase sans-serif."*
+- **Catalog listing thumbnails** — not with the prompt or the arguments below. An app, card, component or field listing's tile is a 4:3 redraw of its own example, made with another model and linked only once someone has looked at it: follow [`listing-thumbnail.md`](../../../catalog-listing/references/listing-thumbnail.md).
 - **Theme / brand cards** — auto-generated palette swatches, mood-board tiles, brand-mark thumbnails.
 - **Persona / character cards** — auto-generated avatars from a description.
 - **Recipe / product cards** — stylised hero images when a real photograph isn't available.
@@ -21,7 +21,7 @@ validated: source-proven
 2. **Data-URL → realm file** via `WriteBinaryFileCommand` — parses MIME + base64, writes to `<targetRealm>/<targetPath>/<slug>-<uuid>.<ext>`, returns a `fileIdentifier`.
 3. **Optional `cardInfo.cardThumbnail` patch** via `PatchCardInstanceCommand` when `targetCardId` is set — wires the new ImageDef into the target card's CardInfo relationship in one step.
 
-You can stop after step 1 (just need the image) or stop after step 2 (write the file but don't auto-patch). Step 3 is the production shape used by `listing-create.autoGenerateThumbnail`.
+You can stop after step 1 (just need the image) or stop after step 2 (write the file but don't auto-patch). Step 3 is the shape the host's former `autoGenerateThumbnail` used.
 
 ## Recipe shape
 
@@ -53,7 +53,7 @@ let result = await new GenerateThumbnailCommand(toolContext).execute({
 
 | Input field | Type | Required | Notes |
 |---|---|---|---|
-| `prompt` | `string` | yes | Text prompt for the AI. The catalog's listing thumbnail prompt is a strong starting template (see "Prompt template" below). |
+| `prompt` | `string` | yes | Text prompt for the AI. See "Prompt template" below for a starting point. |
 | `sourceImageUrl` | `string` | no | URL or `data:image/...` reference image to riff on. The command fetches non-data URLs and converts to base64 for the OpenRouter request. |
 | `targetRealmIdentifier` | `string` | yes | Realm to write the file to. Usually `targetCard[realmURL].href`. |
 | `targetPath` | `string` | no | Subdirectory inside the realm (e.g. `'Thumbnails'`, `'ListingThumbnails'`). Trailing slash trimmed. Omit for realm-root. |
@@ -84,7 +84,8 @@ End-to-end flow (from `packages/host/app/tools/generate-thumbnail.ts`):
 
 Adapted from the host's former `autoGenerateThumbnail` caller (in the
 since-retired `listing-create` command — CS-11372 moved listing commands to
-the catalog realm), preserved here as an illustrative caller:
+the catalog realm), preserved here as an illustrative caller. Its flat-icon
+prompt is no longer how catalog tiles are made:
 
 ```ts
 private async autoGenerateThumbnail(
@@ -110,7 +111,7 @@ Notable choices the catalog made:
 - **`targetPath: 'ListingThumbnails'`.** All catalog thumbnails wrapped in one folder to keep the realm tidy. Pick a stable folder name per use case.
 - **Prompt is highly structured.** "Top 70% / Bottom 30%" composition language, explicit "no gradients / no shadows / no borders" — model output quality on Gemini Flash Image is very sensitive to negative constraints.
 
-## Prompt template (catalog-tested)
+## Prompt template
 
 Starting template that produces consistent square thumbnails:
 

@@ -20,6 +20,13 @@ boxel:
         module: '@cardstack/catalog/commands/listing-remix'
         name: default
       requiresApproval: false
+    - codeRef:
+        module: '@cardstack/boxel-host/tools/capture'
+        name: default
+      requiresApproval: false
+    - codeRef:
+        module: '@cardstack/boxel-host/tools/generate-thumbnail'
+        name: default
 ---
 
 # catalog-listing
@@ -42,6 +49,7 @@ boxel:
 
 - `references/submission-workflow.md` — catalog "Make a PR" submission flow. Load when the user asks to submit a listing, make a catalog PR, retry a failed submission, or inspect a SubmissionWorkflowCard.
 - `references/listing-summary.md` — the rules for a listing's name, summary and hero image. Load when the user asks to write or rewrite them, and before a submission.
+- `references/listing-thumbnail.md` — the prompts and steps for a listing's catalog thumbnail, a zoomed-in redraw of its live example, made with the capture and generate-thumbnail tools. Load when the user asks to make or redo a thumbnail.
 
 ---
 

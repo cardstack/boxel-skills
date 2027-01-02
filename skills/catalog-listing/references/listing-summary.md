@@ -41,7 +41,7 @@ The name says what the person does with it, not what the thing is. "Player" mean
 
 ## 4. Fix the hero and the example
 
-The listing's `images.0` and `cardInfo.cardThumbnail` are the hero. They show the output in use. If the product moves, the hero moves: an animated GIF from the card itself. Both fields hold images only, so not a video. If the product is a phone layout, show the phone frame beside the desktop. A cover photo or a logo is not a hero. A capture the card declares itself ([`automate-declared-captures`](../../boxel-patterns/patterns/automate-declared-captures/README.md)) stays current as the card changes.
+The listing's `images.0` is the hero, and `cardInfo.cardThumbnail` is its tile in the catalog. Both show the output in use. If the product moves, the hero moves: an animated GIF from the card itself in `images.0`. The tile stays a still image. Both fields hold images only, so not a video. If the product is a phone layout, show the phone frame beside the desktop. A cover photo or a logo is not a hero. A capture the card declares itself ([`automate-declared-captures`](../../boxel-patterns/patterns/automate-declared-captures/README.md)) stays current as the card changes. To make the tile in the catalog's house style, follow [`listing-thumbnail.md`](listing-thumbnail.md).
 
 On the example instance, fill every headline field the summary mentions. If the summary says "two languages", both are populated. If it says "swap in your own", a second example proves it.
 
