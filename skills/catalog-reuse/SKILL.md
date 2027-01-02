@@ -523,6 +523,8 @@ replacing with its catalog equivalent. Only then is it done.
 
 ## Related
 
+- `boxel-ontology` — how the cards on the step 1 list link, and which operations
+  and commands act on them. This skill finds the parts; that one maps how they fit.
 - `boxel-ui-component-discovery` — the specialized front-end for UI primitives;
   use it whenever the task is writing template UI. This skill is the general form.
 - `catalog-listing` — install / remix / update mechanics for Listings.
